@@ -162,6 +162,212 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/estimation/roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Roles */
+        get: operations["list_roles_api_v1_estimation_roles_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/prospects/{prospect_id}/estimates/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Draft Estimate */
+        post: operations["draft_estimate_api_v1_prospects__prospect_id__estimates_draft_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/prospects/{prospect_id}/estimates/current": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Current */
+        get: operations["get_current_api_v1_prospects__prospect_id__estimates_current_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/prospects/{prospect_id}/estimates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Versions */
+        get: operations["list_versions_api_v1_prospects__prospect_id__estimates_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/prospects/{prospect_id}/estimates/{estimate_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Version */
+        get: operations["get_version_api_v1_prospects__prospect_id__estimates__estimate_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Estimate */
+        patch: operations["update_estimate_api_v1_prospects__prospect_id__estimates__estimate_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/prospects/{prospect_id}/estimates/{estimate_id}/recalculate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Recalculate */
+        post: operations["recalculate_api_v1_prospects__prospect_id__estimates__estimate_id__recalculate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/prospects/{prospect_id}/estimates/{estimate_id}/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Task */
+        post: operations["add_task_api_v1_prospects__prospect_id__estimates__estimate_id__tasks_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/prospects/{prospect_id}/estimates/{estimate_id}/tasks/{task_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Task */
+        delete: operations["delete_task_api_v1_prospects__prospect_id__estimates__estimate_id__tasks__task_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Task */
+        patch: operations["update_task_api_v1_prospects__prospect_id__estimates__estimate_id__tasks__task_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/prospects/{prospect_id}/estimates/{estimate_id}/third-party-costs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Third Party Cost */
+        post: operations["add_third_party_cost_api_v1_prospects__prospect_id__estimates__estimate_id__third_party_costs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/prospects/{prospect_id}/estimates/{estimate_id}/third-party-costs/{cost_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Third Party Cost */
+        delete: operations["delete_third_party_cost_api_v1_prospects__prospect_id__estimates__estimate_id__third_party_costs__cost_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/prospects/{prospect_id}/estimates/{estimate_id}/discounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Discount */
+        post: operations["add_discount_api_v1_prospects__prospect_id__estimates__estimate_id__discounts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/prospects/{prospect_id}/estimates/{estimate_id}/discounts/{discount_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Discount */
+        delete: operations["delete_discount_api_v1_prospects__prospect_id__estimates__estimate_id__discounts__discount_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health/live": {
         parameters: {
             query?: never;
@@ -338,6 +544,94 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/rate-cards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Rate Cards */
+        get: operations["list_rate_cards_api_v1_admin_rate_cards_get"];
+        put?: never;
+        /** Create Rate Card */
+        post: operations["create_rate_card_api_v1_admin_rate_cards_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/rate-cards/{rate_card_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Rate Card */
+        get: operations["get_rate_card_api_v1_admin_rate_cards__rate_card_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Rate Card */
+        delete: operations["delete_rate_card_api_v1_admin_rate_cards__rate_card_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Rate Card */
+        patch: operations["update_rate_card_api_v1_admin_rate_cards__rate_card_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/admin/rate-cards/{rate_card_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve Rate Card */
+        post: operations["approve_rate_card_api_v1_admin_rate_cards__rate_card_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/rate-cards/{rate_card_id}/retire": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Retire Rate Card */
+        post: operations["retire_rate_card_api_v1_admin_rate_cards__rate_card_id__retire_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/rate-cards/{rate_card_id}/new-version": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** New Rate Card Version */
+        post: operations["new_rate_card_version_api_v1_admin_rate_cards__rate_card_id__new_version_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -458,6 +752,216 @@ export interface components {
             /** Recent Prospects */
             recent_prospects: components["schemas"]["ProspectSummary"][];
         };
+        /** DiscountIn */
+        DiscountIn: {
+            /** Description */
+            description: string;
+            kind: components["schemas"]["DiscountKind"];
+            /** Value */
+            value: number | string;
+        };
+        /**
+         * DiscountKind
+         * @enum {string}
+         */
+        DiscountKind: "percent" | "amount";
+        /** DiscountOut */
+        DiscountOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Description */
+            description: string;
+            kind: components["schemas"]["DiscountKind"];
+            /** Value */
+            value: string;
+        };
+        /** DraftRequest */
+        DraftRequest: {
+            /**
+             * Mode
+             * @default auto
+             * @enum {string}
+             */
+            mode: "auto" | "template";
+        };
+        /** EstimateDetail */
+        EstimateDetail: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Prospect Id
+             * Format: uuid
+             */
+            prospect_id: string;
+            /** Version Number */
+            version_number: number;
+            state: components["schemas"]["EstimateState"];
+            /** Source */
+            source: string;
+            /** Pricing Status */
+            pricing_status: string;
+            /** Currency */
+            currency: string;
+            /** Total Base */
+            total_base: string | null;
+            /** Rate Card Version */
+            rate_card_version: string | null;
+            /** Input Hash */
+            input_hash: string;
+            /** Created By */
+            created_by: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Version */
+            version: number;
+            /**
+             * Start Date
+             * Format: date
+             */
+            start_date: string;
+            /** Allocation */
+            allocation: {
+                [key: string]: string;
+            };
+            /** Assumptions */
+            assumptions: string[];
+            /** Exclusions */
+            exclusions: string[];
+            /** Rate Card Id */
+            rate_card_id: string | null;
+            /** Estimator Version */
+            estimator_version: string;
+            /** Analysis Run Id */
+            analysis_run_id: string | null;
+            /** Tasks */
+            tasks: components["schemas"]["TaskOut"][];
+            /** Third Party Costs */
+            third_party_costs: components["schemas"]["ThirdPartyCostOut"][];
+            /** Discounts */
+            discounts: components["schemas"]["DiscountOut"][];
+            result: components["schemas"]["EstimateResult"];
+            /**
+             * Rate Card Outdated
+             * @default false
+             */
+            rate_card_outdated: boolean;
+        };
+        /** EstimateResult */
+        EstimateResult: {
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+            /** Estimator Version */
+            estimator_version: string;
+            status: components["schemas"]["EstimateStatus"];
+            /** Currency */
+            currency: string;
+            /** Rate Card Id */
+            rate_card_id: string | null;
+            /** Rate Card Version */
+            rate_card_version: string | null;
+            /** Input Hash */
+            input_hash: string;
+            /** Scenarios */
+            scenarios: [
+                components["schemas"]["Scenario"],
+                components["schemas"]["Scenario"],
+                components["schemas"]["Scenario"]
+            ];
+            /** Roles */
+            roles: components["schemas"]["RoleLine"][];
+            /** Phases */
+            phases: components["schemas"]["PhasePlan"][];
+            /** Assumptions */
+            assumptions: string[];
+            /** Exclusions */
+            exclusions: string[];
+            /**
+             * Tax Note
+             * @default Taxes extra and subject to confirmation.
+             */
+            tax_note: string;
+        };
+        /**
+         * EstimateState
+         * @enum {string}
+         */
+        EstimateState: "current" | "superseded";
+        /**
+         * EstimateStatus
+         * @enum {string}
+         */
+        EstimateStatus: "priced" | "commercial_estimate_pending";
+        /** EstimateSummary */
+        EstimateSummary: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Prospect Id
+             * Format: uuid
+             */
+            prospect_id: string;
+            /** Version Number */
+            version_number: number;
+            state: components["schemas"]["EstimateState"];
+            /** Source */
+            source: string;
+            /** Pricing Status */
+            pricing_status: string;
+            /** Currency */
+            currency: string;
+            /** Total Base */
+            total_base: string | null;
+            /** Rate Card Version */
+            rate_card_version: string | null;
+            /** Input Hash */
+            input_hash: string;
+            /** Created By */
+            created_by: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** EstimateUpdate */
+        EstimateUpdate: {
+            /** Start Date */
+            start_date?: string | null;
+            /** Allocation */
+            allocation?: {
+                [key: string]: number | string;
+            } | null;
+            /** Assumptions */
+            assumptions?: string[] | null;
+            /** Exclusions */
+            exclusions?: string[] | null;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -474,6 +978,18 @@ export interface components {
             checks: {
                 [key: string]: string;
             };
+        };
+        /**
+         * JobAccepted
+         * @description Response body of every `202 Accepted` job-creating endpoint.
+         */
+        JobAccepted: {
+            /**
+             * Job Id
+             * Format: uuid
+             */
+            job_id: string;
+            status: components["schemas"]["JobStatus"];
         };
         /** JobOut */
         JobOut: {
@@ -582,6 +1098,13 @@ export interface components {
             /** Next Cursor */
             next_cursor?: string | null;
         };
+        /** Page[EstimateSummary] */
+        Page_EstimateSummary_: {
+            /** Items */
+            items: components["schemas"]["EstimateSummary"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
         /** Page[JobOut] */
         Page_JobOut_: {
             /** Items */
@@ -596,11 +1119,48 @@ export interface components {
             /** Next Cursor */
             next_cursor?: string | null;
         };
+        /** Page[RateCardSummary] */
+        Page_RateCardSummary_: {
+            /** Items */
+            items: components["schemas"]["RateCardSummary"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** Page[RoleOut] */
+        Page_RoleOut_: {
+            /** Items */
+            items: components["schemas"]["RoleOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
         /**
          * Permission
          * @enum {string}
          */
         Permission: "prospect:read" | "prospect:write" | "document:write" | "analysis:run" | "estimate:edit" | "proposal:read" | "proposal:edit" | "proposal:submit" | "proposal:approve" | "proposal:send" | "catalog:read" | "catalog:manage" | "rate_card:manage" | "user:manage" | "audit:read";
+        /** PhasePlan */
+        PhasePlan: {
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /** Start Week */
+            start_week: number;
+            /** End Week */
+            end_week: number;
+            /**
+             * Depends On
+             * @default []
+             */
+            depends_on: string[];
+            /** Effort Hours */
+            effort_hours: string;
+            /**
+             * Roles
+             * @default []
+             */
+            roles: string[];
+        };
         /** ProspectCreate */
         ProspectCreate: {
             /** Website */
@@ -715,11 +1275,366 @@ export interface components {
             /** Owner Id */
             owner_id?: string | null;
         };
+        /** RateCardCreate */
+        RateCardCreate: {
+            /** Name */
+            name: string;
+            /** Currency */
+            currency: string;
+            /**
+             * Effective From
+             * Format: date
+             */
+            effective_from: string;
+            /**
+             * Notes
+             * @default
+             */
+            notes: string;
+            /** Lines */
+            lines?: components["schemas"]["RateCardLineIn"][];
+        };
+        /** RateCardDetail */
+        RateCardDetail: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Version Number */
+            version_number: number;
+            /** Version Label */
+            version_label: string;
+            status: components["schemas"]["RateCardStatus"];
+            /** Currency */
+            currency: string;
+            /**
+             * Effective From
+             * Format: date
+             */
+            effective_from: string;
+            /** Is Sample */
+            is_sample: boolean;
+            /** Created By */
+            created_by: string | null;
+            /** Approved By */
+            approved_by: string | null;
+            /** Approved At */
+            approved_at: string | null;
+            /** Retired At */
+            retired_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Version */
+            version: number;
+            /** Notes */
+            notes: string;
+            /** Lines */
+            lines: components["schemas"]["RateCardLineOut"][];
+        };
+        /** RateCardLineIn */
+        RateCardLineIn: {
+            /** Role Key */
+            role_key: string;
+            seniority: components["schemas"]["Seniority"];
+            /** Hourly Rate */
+            hourly_rate: number | string;
+        };
+        /** RateCardLineOut */
+        RateCardLineOut: {
+            /** Role Key */
+            role_key: string;
+            seniority: components["schemas"]["Seniority"];
+            /** Hourly Rate */
+            hourly_rate: string;
+        };
+        /**
+         * RateCardStatus
+         * @enum {string}
+         */
+        RateCardStatus: "draft" | "approved" | "retired";
+        /** RateCardSummary */
+        RateCardSummary: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Version Number */
+            version_number: number;
+            /** Version Label */
+            version_label: string;
+            status: components["schemas"]["RateCardStatus"];
+            /** Currency */
+            currency: string;
+            /**
+             * Effective From
+             * Format: date
+             */
+            effective_from: string;
+            /** Is Sample */
+            is_sample: boolean;
+            /** Created By */
+            created_by: string | null;
+            /** Approved By */
+            approved_by: string | null;
+            /** Approved At */
+            approved_at: string | null;
+            /** Retired At */
+            retired_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Version */
+            version: number;
+        };
+        /** RateCardUpdate */
+        RateCardUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Currency */
+            currency?: string | null;
+            /** Effective From */
+            effective_from?: string | null;
+            /** Notes */
+            notes?: string | null;
+            /** Lines */
+            lines?: components["schemas"]["RateCardLineIn"][] | null;
+        };
         /**
          * Role
          * @enum {string}
          */
         Role: "admin" | "sales" | "approver" | "reviewer";
+        /** RoleLine */
+        RoleLine: {
+            /** Role Key */
+            role_key: string;
+            /** Role Name */
+            role_name: string;
+            seniority: components["schemas"]["Seniority"];
+            /** Headcount */
+            headcount: string;
+            /** Hours */
+            hours: string;
+            /** Person Days */
+            person_days: string;
+            /** Hourly Rate */
+            hourly_rate: string | null;
+            /** Cost */
+            cost: string | null;
+        };
+        /** RoleOut */
+        RoleOut: {
+            /** Role Key */
+            role_key: string;
+            /** Name */
+            name: string;
+            /** Responsibility */
+            responsibility: string;
+            default_seniority: components["schemas"]["Seniority"];
+            /** Experience Band */
+            experience_band: string;
+            /** Default Allocation */
+            default_allocation: string;
+            /** Sort Order */
+            sort_order: number;
+        };
+        /** Scenario */
+        Scenario: {
+            /**
+             * Name
+             * @enum {string}
+             */
+            name: "low" | "base" | "high";
+            /** Effort Hours */
+            effort_hours: string;
+            /** Person Days */
+            person_days: string;
+            /** Duration Weeks */
+            duration_weeks: number;
+            /** Contingency Pct */
+            contingency_pct: string;
+            /** Labour Cost */
+            labour_cost: string | null;
+            /** Third Party Cost */
+            third_party_cost: string | null;
+            /** Contingency Amount */
+            contingency_amount: string | null;
+            /** Discount Amount */
+            discount_amount: string | null;
+            /** Total */
+            total: string | null;
+        };
+        /**
+         * Seniority
+         * @enum {string}
+         */
+        Seniority: "junior" | "mid" | "senior" | "lead" | "specialist";
+        /** TaskCreate */
+        TaskCreate: {
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /**
+             * Deliverable
+             * @default
+             */
+            deliverable: string;
+            /**
+             * Acceptance Criteria
+             * @default
+             */
+            acceptance_criteria: string;
+            /** Phase */
+            phase: string;
+            category: components["schemas"]["WorkCategory"];
+            /** Role Key */
+            role_key: string;
+            seniority: components["schemas"]["Seniority"];
+            /** Effort Low Hours */
+            effort_low_hours: number | string;
+            /** Effort Likely Hours */
+            effort_likely_hours: number | string;
+            /** Effort High Hours */
+            effort_high_hours: number | string;
+            /** Depends On */
+            depends_on?: string[];
+            /** Requirement Codes */
+            requirement_codes?: string[];
+            /**
+             * Uncertainty
+             * @default medium
+             * @enum {string}
+             */
+            uncertainty: "low" | "medium" | "high";
+            /**
+             * Rationale
+             * @default
+             */
+            rationale: string;
+        };
+        /** TaskOut */
+        TaskOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Position */
+            position: number;
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Description */
+            description: string;
+            /** Deliverable */
+            deliverable: string;
+            /** Acceptance Criteria */
+            acceptance_criteria: string;
+            /** Phase */
+            phase: string;
+            category: components["schemas"]["WorkCategory"];
+            /** Role Key */
+            role_key: string;
+            seniority: components["schemas"]["Seniority"];
+            /** Effort Low Hours */
+            effort_low_hours: string;
+            /** Effort Likely Hours */
+            effort_likely_hours: string;
+            /** Effort High Hours */
+            effort_high_hours: string;
+            /** Depends On */
+            depends_on: string[];
+            /** Requirement Codes */
+            requirement_codes: string[];
+            /** Uncertainty */
+            uncertainty: string;
+            /** Rationale */
+            rationale: string;
+        };
+        /**
+         * TaskUpdate
+         * @description PATCH: omitted fields stay unchanged; null is rejected (422).
+         */
+        TaskUpdate: {
+            /** Code */
+            code?: string | null;
+            /** Name */
+            name?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Deliverable */
+            deliverable?: string | null;
+            /** Acceptance Criteria */
+            acceptance_criteria?: string | null;
+            /** Phase */
+            phase?: string | null;
+            category?: components["schemas"]["WorkCategory"] | null;
+            /** Role Key */
+            role_key?: string | null;
+            seniority?: components["schemas"]["Seniority"] | null;
+            /** Effort Low Hours */
+            effort_low_hours?: number | string | null;
+            /** Effort Likely Hours */
+            effort_likely_hours?: number | string | null;
+            /** Effort High Hours */
+            effort_high_hours?: number | string | null;
+            /** Depends On */
+            depends_on?: string[] | null;
+            /** Requirement Codes */
+            requirement_codes?: string[] | null;
+            /** Uncertainty */
+            uncertainty?: ("low" | "medium" | "high") | null;
+            /** Rationale */
+            rationale?: string | null;
+        };
+        /** ThirdPartyCostIn */
+        ThirdPartyCostIn: {
+            /** Description */
+            description: string;
+            /** Amount */
+            amount: number | string;
+            /** Currency */
+            currency?: string | null;
+            /**
+             * Recurring
+             * @default false
+             */
+            recurring: boolean;
+        };
+        /** ThirdPartyCostOut */
+        ThirdPartyCostOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Description */
+            description: string;
+            /** Amount */
+            amount: string;
+            /** Currency */
+            currency: string;
+            /** Recurring */
+            recurring: boolean;
+        };
         /** TokenOut */
         TokenOut: {
             /** Access Token */
@@ -758,6 +1673,11 @@ export interface components {
             /** Context */
             ctx?: Record<string, never>;
         };
+        /**
+         * WorkCategory
+         * @enum {string}
+         */
+        WorkCategory: "discovery" | "design" | "configuration" | "integration" | "migration" | "custom_development" | "ai" | "qa" | "security" | "devops" | "delivery_management" | "training";
         /** WorkspaceOut */
         WorkspaceOut: {
             /**
@@ -1092,6 +2012,490 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ChatReplyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_roles_api_v1_estimation_roles_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_RoleOut_"];
+                };
+            };
+        };
+    };
+    draft_estimate_api_v1_prospects__prospect_id__estimates_draft_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string | null;
+            };
+            path: {
+                prospect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["DraftRequest"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobAccepted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_current_api_v1_prospects__prospect_id__estimates_current_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prospect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstimateDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_versions_api_v1_prospects__prospect_id__estimates_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                prospect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_EstimateSummary_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_version_api_v1_prospects__prospect_id__estimates__estimate_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prospect_id: string;
+                estimate_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstimateDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_estimate_api_v1_prospects__prospect_id__estimates__estimate_id__patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "if-match"?: string | null;
+            };
+            path: {
+                prospect_id: string;
+                estimate_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EstimateUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstimateDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    recalculate_api_v1_prospects__prospect_id__estimates__estimate_id__recalculate_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "if-match"?: string | null;
+            };
+            path: {
+                prospect_id: string;
+                estimate_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstimateDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_task_api_v1_prospects__prospect_id__estimates__estimate_id__tasks_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "if-match"?: string | null;
+            };
+            path: {
+                prospect_id: string;
+                estimate_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TaskCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstimateDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_task_api_v1_prospects__prospect_id__estimates__estimate_id__tasks__task_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "if-match"?: string | null;
+            };
+            path: {
+                prospect_id: string;
+                estimate_id: string;
+                task_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstimateDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_task_api_v1_prospects__prospect_id__estimates__estimate_id__tasks__task_id__patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "if-match"?: string | null;
+            };
+            path: {
+                prospect_id: string;
+                estimate_id: string;
+                task_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TaskUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstimateDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_third_party_cost_api_v1_prospects__prospect_id__estimates__estimate_id__third_party_costs_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "if-match"?: string | null;
+            };
+            path: {
+                prospect_id: string;
+                estimate_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ThirdPartyCostIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstimateDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_third_party_cost_api_v1_prospects__prospect_id__estimates__estimate_id__third_party_costs__cost_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "if-match"?: string | null;
+            };
+            path: {
+                prospect_id: string;
+                estimate_id: string;
+                cost_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstimateDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_discount_api_v1_prospects__prospect_id__estimates__estimate_id__discounts_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "if-match"?: string | null;
+            };
+            path: {
+                prospect_id: string;
+                estimate_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DiscountIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstimateDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_discount_api_v1_prospects__prospect_id__estimates__estimate_id__discounts__discount_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "if-match"?: string | null;
+            };
+            path: {
+                prospect_id: string;
+                estimate_id: string;
+                discount_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstimateDetail"];
                 };
             };
             /** @description Validation Error */
@@ -1470,6 +2874,268 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DashboardSummary"];
+                };
+            };
+        };
+    };
+    list_rate_cards_api_v1_admin_rate_cards_get: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["RateCardStatus"] | null;
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_RateCardSummary_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_rate_card_api_v1_admin_rate_cards_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RateCardCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateCardDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_rate_card_api_v1_admin_rate_cards__rate_card_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rate_card_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateCardDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_rate_card_api_v1_admin_rate_cards__rate_card_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "if-match"?: string | null;
+            };
+            path: {
+                rate_card_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_rate_card_api_v1_admin_rate_cards__rate_card_id__patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "if-match"?: string | null;
+            };
+            path: {
+                rate_card_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RateCardUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateCardDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approve_rate_card_api_v1_admin_rate_cards__rate_card_id__approve_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "if-match"?: string | null;
+            };
+            path: {
+                rate_card_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateCardDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    retire_rate_card_api_v1_admin_rate_cards__rate_card_id__retire_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "if-match"?: string | null;
+            };
+            path: {
+                rate_card_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateCardDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    new_rate_card_version_api_v1_admin_rate_cards__rate_card_id__new_version_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rate_card_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateCardDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
