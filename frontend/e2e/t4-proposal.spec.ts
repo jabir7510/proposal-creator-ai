@@ -1,12 +1,6 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
 
-import { login, PASSWORD, unique, users } from "./helpers";
-
-async function apiToken(request: APIRequestContext, email: string): Promise<string> {
-  const r = await request.post("/api/v1/auth/login", { data: { email, password: PASSWORD } });
-  expect(r.ok()).toBeTruthy();
-  return ((await r.json()) as { access_token: string }).access_token;
-}
+import { apiToken, login, unique, users } from "./helpers";
 
 async function createLead(request: APIRequestContext, token: string): Promise<string> {
   const r = await request.post("/api/v1/prospects", {

@@ -214,7 +214,7 @@ class PhasePlan(Contract):
     key: str
     name: str
     start_week: int  # 0-based offset from project start
-    end_week: int
+    end_week: int  # 0-based and inclusive (a one-week phase has start_week == end_week)
     depends_on: tuple[str, ...] = ()
     effort_hours: Decimal
     roles: tuple[str, ...] = ()
@@ -225,7 +225,7 @@ class Scenario(Contract):
     effort_hours: Decimal
     person_days: Decimal
     duration_weeks: int
-    contingency_pct: Decimal
+    contingency_pct: Decimal  # a fraction: 0.15 means 15 %
     labour_cost: Decimal | None
     third_party_cost: Decimal | None
     contingency_amount: Decimal | None

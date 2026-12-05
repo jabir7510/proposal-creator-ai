@@ -2,7 +2,7 @@ import uuid
 from datetime import date, datetime
 from typing import Annotated, Literal
 
-from pydantic import AfterValidator, Field, HttpUrl, StringConstraints
+from pydantic import AfterValidator, Field, HttpUrl, PlainSerializer, StringConstraints
 
 from app.models.knowledge import CapabilityKind, CapabilityStatus
 from app.schemas.common import InputSchema, Schema
@@ -20,7 +20,8 @@ def _official(url: HttpUrl) -> str:
     return str(url)
 
 
-SourceUrl = Annotated[HttpUrl, AfterValidator(_official)]
+# Validated as an HttpUrl on the official domain, then stored and serialised as a plain string.
+SourceUrl = Annotated[HttpUrl, AfterValidator(_official), PlainSerializer(str, return_type=str)]
 
 
 class CapabilityFields(InputSchema):

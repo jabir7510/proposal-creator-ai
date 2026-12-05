@@ -69,3 +69,22 @@ def test_render_sources_cannot_break_out_of_the_data_element() -> None:
     )
     assert out.count("<source ") == 1 and out.count("</source>") == 1
     assert 'injected="1' not in out and "<instructions>" not in out
+
+
+@pytest.mark.parametrize(
+    ("start", "target", "end"),
+    [
+        ("new", "proposal_in_progress", "proposal_in_progress"),
+        ("analysis_ready", "proposal_sent", "proposal_sent"),
+        ("proposal_sent", "proposal_in_progress", "proposal_sent"),  # never backwards
+        ("closed_lost", "proposal_sent", "closed_lost"),  # closed stays closed
+        ("archived", "proposal_in_progress", "archived"),
+    ],
+)
+def test_lead_status_only_advances(start: str, target: str, end: str) -> None:
+    from app.models.prospects import Prospect, ProspectStatus
+    from app.services.prospects import advance_status
+
+    p = Prospect(status=ProspectStatus(start))
+    advance_status(p, ProspectStatus(target))
+    assert p.status == ProspectStatus(end)

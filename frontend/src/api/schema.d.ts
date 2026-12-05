@@ -128,6 +128,159 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/proposals/{proposal_id}/approval": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Approval */
+        get: operations["get_approval_api_v1_proposals__proposal_id__approval_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/proposals/{proposal_id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit */
+        post: operations["submit_api_v1_proposals__proposal_id__submit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/proposals/{proposal_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve */
+        post: operations["approve_api_v1_proposals__proposal_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/proposals/{proposal_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject */
+        post: operations["reject_api_v1_proposals__proposal_id__reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/proposals/{proposal_id}/email-draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save Email Draft */
+        put: operations["save_email_draft_api_v1_proposals__proposal_id__email_draft_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/proposals/{proposal_id}/email-deliveries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Email Deliveries */
+        get: operations["list_email_deliveries_api_v1_proposals__proposal_id__email_deliveries_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/proposals/{proposal_id}/email-deliveries/{delivery_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Email Delivery */
+        get: operations["get_email_delivery_api_v1_proposals__proposal_id__email_deliveries__delivery_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/proposals/{proposal_id}/email-deliveries/{delivery_id}/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send Email */
+        post: operations["send_email_api_v1_proposals__proposal_id__email_deliveries__delivery_id__send_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/proposals/{proposal_id}/email-deliveries/{delivery_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel Email */
+        post: operations["cancel_email_api_v1_proposals__proposal_id__email_deliveries__delivery_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/audit-events": {
         parameters: {
             query?: never;
@@ -320,6 +473,335 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/prospects/{prospect_id}/uploads/presign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Presign Upload */
+        post: operations["presign_upload_api_v1_prospects__prospect_id__uploads_presign_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/prospects/{prospect_id}/uploads/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Complete Upload */
+        post: operations["complete_upload_api_v1_prospects__prospect_id__uploads_complete_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/prospects/{prospect_id}/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Documents */
+        get: operations["list_documents_api_v1_prospects__prospect_id__documents_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/prospects/{prospect_id}/documents/{document_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Document */
+        get: operations["get_document_api_v1_prospects__prospect_id__documents__document_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Document */
+        delete: operations["delete_document_api_v1_prospects__prospect_id__documents__document_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/prospects/{prospect_id}/documents/{document_id}/download-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Document Download Url
+         * @description POST because it writes an audit row (`document.downloaded`).
+         */
+        post: operations["document_download_url_api_v1_prospects__prospect_id__documents__document_id__download_url_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/prospects/{prospect_id}/crawl-jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start Crawl */
+        post: operations["start_crawl_api_v1_prospects__prospect_id__crawl_jobs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/prospects/{prospect_id}/crawl-pages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Crawl Pages */
+        get: operations["list_crawl_pages_api_v1_prospects__prospect_id__crawl_pages_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/estimation/roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Roles */
+        get: operations["list_roles_api_v1_estimation_roles_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/prospects/{prospect_id}/estimates/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Draft Estimate */
+        post: operations["draft_estimate_api_v1_prospects__prospect_id__estimates_draft_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/prospects/{prospect_id}/estimates/current": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Current */
+        get: operations["get_current_api_v1_prospects__prospect_id__estimates_current_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/prospects/{prospect_id}/estimates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Versions */
+        get: operations["list_versions_api_v1_prospects__prospect_id__estimates_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/prospects/{prospect_id}/estimates/{estimate_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Version */
+        get: operations["get_version_api_v1_prospects__prospect_id__estimates__estimate_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Estimate */
+        patch: operations["update_estimate_api_v1_prospects__prospect_id__estimates__estimate_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/prospects/{prospect_id}/estimates/{estimate_id}/recalculate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Recalculate */
+        post: operations["recalculate_api_v1_prospects__prospect_id__estimates__estimate_id__recalculate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/prospects/{prospect_id}/estimates/{estimate_id}/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Task */
+        post: operations["add_task_api_v1_prospects__prospect_id__estimates__estimate_id__tasks_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/prospects/{prospect_id}/estimates/{estimate_id}/tasks/{task_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Task */
+        delete: operations["delete_task_api_v1_prospects__prospect_id__estimates__estimate_id__tasks__task_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Task */
+        patch: operations["update_task_api_v1_prospects__prospect_id__estimates__estimate_id__tasks__task_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/prospects/{prospect_id}/estimates/{estimate_id}/third-party-costs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Third Party Cost */
+        post: operations["add_third_party_cost_api_v1_prospects__prospect_id__estimates__estimate_id__third_party_costs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/prospects/{prospect_id}/estimates/{estimate_id}/third-party-costs/{cost_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Third Party Cost */
+        delete: operations["delete_third_party_cost_api_v1_prospects__prospect_id__estimates__estimate_id__third_party_costs__cost_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/prospects/{prospect_id}/estimates/{estimate_id}/discounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Discount */
+        post: operations["add_discount_api_v1_prospects__prospect_id__estimates__estimate_id__discounts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/prospects/{prospect_id}/estimates/{estimate_id}/discounts/{discount_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Discount */
+        delete: operations["delete_discount_api_v1_prospects__prospect_id__estimates__estimate_id__discounts__discount_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health/live": {
         parameters: {
             query?: never;
@@ -409,6 +891,126 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/prospects/{prospect_id}/proposals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Proposals */
+        get: operations["list_proposals_api_v1_prospects__prospect_id__proposals_get"];
+        put?: never;
+        /** Create Proposal */
+        post: operations["create_proposal_api_v1_prospects__prospect_id__proposals_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/proposals/{proposal_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Proposal */
+        get: operations["get_proposal_api_v1_proposals__proposal_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/proposals/{proposal_id}/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Edit Draft */
+        patch: operations["edit_draft_api_v1_proposals__proposal_id__draft_patch"];
+        trace?: never;
+    };
+    "/api/v1/proposals/{proposal_id}/revisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Revisions */
+        get: operations["list_revisions_api_v1_proposals__proposal_id__revisions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/proposals/{proposal_id}/revisions/{number}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Revision */
+        get: operations["get_revision_api_v1_proposals__proposal_id__revisions__number__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/proposals/{proposal_id}/generate-artifacts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Generate Artifacts */
+        post: operations["generate_artifacts_api_v1_proposals__proposal_id__generate_artifacts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/proposals/{proposal_id}/artifacts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Artifacts */
+        get: operations["list_artifacts_api_v1_proposals__proposal_id__artifacts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/prospects": {
         parameters: {
             query?: never;
@@ -490,6 +1092,94 @@ export interface paths {
         get: operations["dashboard_api_v1_dashboard_summary_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/rate-cards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Rate Cards */
+        get: operations["list_rate_cards_api_v1_admin_rate_cards_get"];
+        put?: never;
+        /** Create Rate Card */
+        post: operations["create_rate_card_api_v1_admin_rate_cards_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/rate-cards/{rate_card_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Rate Card */
+        get: operations["get_rate_card_api_v1_admin_rate_cards__rate_card_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Rate Card */
+        delete: operations["delete_rate_card_api_v1_admin_rate_cards__rate_card_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Rate Card */
+        patch: operations["update_rate_card_api_v1_admin_rate_cards__rate_card_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/admin/rate-cards/{rate_card_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve Rate Card */
+        post: operations["approve_rate_card_api_v1_admin_rate_cards__rate_card_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/rate-cards/{rate_card_id}/retire": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Retire Rate Card */
+        post: operations["retire_rate_card_api_v1_admin_rate_cards__rate_card_id__retire_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/rate-cards/{rate_card_id}/new-version": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** New Rate Card Version */
+        post: operations["new_rate_card_version_api_v1_admin_rate_cards__rate_card_id__new_version_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -672,6 +1362,115 @@ export interface components {
              * @default []
              */
             references: components["schemas"]["EvidenceRef"][];
+        };
+        /**
+         * ApprovalDecision
+         * @enum {string}
+         */
+        ApprovalDecision: "submitted" | "approved" | "rejected" | "invalidated";
+        /** ApprovalEventOut */
+        ApprovalEventOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Revision Id
+             * Format: uuid
+             */
+            revision_id: string;
+            decision: components["schemas"]["ApprovalDecision"];
+            /** Actor Id */
+            actor_id: string | null;
+            /** Actor Name */
+            actor_name?: string | null;
+            /** Revision Hash */
+            revision_hash: string;
+            /** Artifact Sha256 */
+            artifact_sha256: string | null;
+            /** Recipient Email */
+            recipient_email: string | null;
+            /** Subject */
+            subject: string | null;
+            /** Body Sha256 */
+            body_sha256: string | null;
+            /** Comment */
+            comment: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** ApprovalView */
+        ApprovalView: {
+            proposal: components["schemas"]["ProposalBrief"];
+            revision: components["schemas"]["RevisionBrief"] | null;
+            pdf: components["schemas"]["PdfLink"] | null;
+            /** Previews */
+            previews: components["schemas"]["PreviewLink"][];
+            binding: components["schemas"]["ApprovalEventOut"] | null;
+            /** History */
+            history: components["schemas"]["ApprovalEventOut"][];
+            email: components["schemas"]["EmailDeliveryOut"] | null;
+            /** Email Send Enabled */
+            email_send_enabled: boolean;
+            /** Approval Requires Second Person */
+            approval_requires_second_person: boolean;
+        };
+        /**
+         * ArtifactKind
+         * @enum {string}
+         */
+        ArtifactKind: "pptx" | "pdf" | "preview_png";
+        /** ArtifactOut */
+        ArtifactOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            kind: components["schemas"]["ArtifactKind"];
+            /** Page */
+            page: number;
+            /** Sha256 */
+            sha256: string;
+            /** Size Bytes */
+            size_bytes: number;
+            /** Template Version */
+            template_version: string;
+            /** Renderer Version */
+            renderer_version: string;
+            /** Slide Count */
+            slide_count: number | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Url */
+            url: string;
+        };
+        /** ArtifactSet */
+        ArtifactSet: {
+            /**
+             * Revision Id
+             * Format: uuid
+             */
+            revision_id: string;
+            /** Revision Number */
+            revision_number: number;
+            /** Content Hash */
+            content_hash: string;
+            pptx: components["schemas"]["ArtifactOut"] | null;
+            pdf: components["schemas"]["ArtifactOut"] | null;
+            /** Previews */
+            previews: components["schemas"]["ArtifactOut"][];
+            /** Warnings */
+            warnings: string[];
+            /** Url Expires In Seconds */
+            url_expires_in_seconds: number;
         };
         /** AuditEventOut */
         AuditEventOut: {
@@ -861,6 +1660,26 @@ export interface components {
              */
             evidence: components["schemas"]["EvidenceRef"][];
         };
+        /** ClaimIn */
+        ClaimIn: {
+            /** Text */
+            text: string;
+            /**
+             * Basis
+             * @enum {string}
+             */
+            basis: "evidence" | "assumption" | "recommendation";
+            /** Evidence */
+            evidence?: components["schemas"]["EvidenceRefIn"][];
+        };
+        /** CompleteUploadRequest */
+        CompleteUploadRequest: {
+            /**
+             * Document Id
+             * Format: uuid
+             */
+            document_id: string;
+        };
         /**
          * ConsentStatus
          * @enum {string}
@@ -918,6 +1737,60 @@ export interface components {
          * @enum {string}
          */
         ConversationStatus: "open" | "completed" | "declined" | "expired";
+        /** CrawlPageOut */
+        CrawlPageOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Job Id
+             * Format: uuid
+             */
+            job_id: string;
+            /** Url */
+            url: string;
+            /** Final Url */
+            final_url: string | null;
+            /** Depth */
+            depth: number;
+            status: components["schemas"]["CrawlPageStatus"];
+            /** Http Status */
+            http_status: number | null;
+            /** Content Type */
+            content_type: string | null;
+            /** Title */
+            title: string | null;
+            /** Content Hash */
+            content_hash: string | null;
+            /** Byte Size */
+            byte_size: number | null;
+            /** Error Code */
+            error_code: string | null;
+            /** Fetched At */
+            fetched_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /**
+         * CrawlPageStatus
+         * @enum {string}
+         */
+        CrawlPageStatus: "fetched" | "unchanged" | "skipped" | "blocked" | "failed";
+        /**
+         * CrawlRequest
+         * @description Optional tighter limits; the configured maximums always apply.
+         */
+        CrawlRequest: {
+            /** Max Pages */
+            max_pages?: number | null;
+            /** Max Depth */
+            max_depth?: number | null;
+        };
         /** DashboardSummary */
         DashboardSummary: {
             /** Total Prospects */
@@ -928,6 +1801,370 @@ export interface components {
             };
             /** Recent Prospects */
             recent_prospects: components["schemas"]["ProspectSummary"][];
+        };
+        /** DecisionIn */
+        DecisionIn: {
+            /** Comment */
+            comment?: string | null;
+        };
+        /** DiscountIn */
+        DiscountIn: {
+            /** Description */
+            description: string;
+            kind: components["schemas"]["DiscountKind"];
+            /** Value */
+            value: number | string;
+        };
+        /**
+         * DiscountKind
+         * @enum {string}
+         */
+        DiscountKind: "percent" | "amount";
+        /** DiscountOut */
+        DiscountOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Description */
+            description: string;
+            kind: components["schemas"]["DiscountKind"];
+            /** Value */
+            value: string;
+        };
+        /** DocumentOut */
+        DocumentOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Prospect Id
+             * Format: uuid
+             */
+            prospect_id: string;
+            /** Original Filename */
+            original_filename: string;
+            /** Extension */
+            extension: string;
+            /** Content Type */
+            content_type: string;
+            /** Declared Size */
+            declared_size: number;
+            /** Byte Size */
+            byte_size: number | null;
+            status: components["schemas"]["DocumentStatus"];
+            /** Reject Reason */
+            reject_reason: string | null;
+            /** Revision */
+            revision: number;
+            /** Parser Version */
+            parser_version: string | null;
+            /** Extraction Status */
+            extraction_status: string | null;
+            /** Coverage */
+            coverage: number | null;
+            /** Unit Count */
+            unit_count: number | null;
+            /** Block Count */
+            block_count: number | null;
+            /** Warning Count */
+            warning_count: number;
+            /** Last Job Id */
+            last_job_id: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Reject Message */
+            readonly reject_message: string | null;
+        };
+        /**
+         * DocumentStatus
+         * @enum {string}
+         */
+        DocumentStatus: "pending_upload" | "uploaded" | "validating" | "rejected" | "extracting" | "extracted" | "ocr_required" | "failed";
+        /** DownloadUrl */
+        DownloadUrl: {
+            /** Url */
+            url: string;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+        };
+        /** DraftRequest */
+        DraftRequest: {
+            /**
+             * Mode
+             * @default auto
+             * @enum {string}
+             */
+            mode: "auto" | "template";
+        };
+        /** EmailDeliveryOut */
+        EmailDeliveryOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Proposal Id
+             * Format: uuid
+             */
+            proposal_id: string;
+            /**
+             * Revision Id
+             * Format: uuid
+             */
+            revision_id: string;
+            /** Approval Event Id */
+            approval_event_id: string | null;
+            status: components["schemas"]["EmailDeliveryStatus"];
+            /** Recipient Email */
+            recipient_email: string;
+            /** Subject */
+            subject: string;
+            /** Body */
+            body: string;
+            /** Body Sha256 */
+            body_sha256: string;
+            /** Artifact Sha256 */
+            artifact_sha256: string;
+            /** Provider Message Id */
+            provider_message_id: string | null;
+            /** Safe Error Code */
+            safe_error_code: string | null;
+            /** Attempted At */
+            attempted_at: string | null;
+            /** Sent At */
+            sent_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
+         * EmailDeliveryStatus
+         * @enum {string}
+         */
+        EmailDeliveryStatus: "draft" | "approval_pending" | "approved" | "queued" | "sending" | "sent" | "failed" | "needs_review" | "cancelled";
+        /** EmailDraftIn */
+        EmailDraftIn: {
+            /**
+             * Recipient Email
+             * Format: email
+             */
+            recipient_email: string;
+            /** Subject */
+            subject: string;
+            /** Body */
+            body: string;
+        };
+        /** EmailSendAccepted */
+        EmailSendAccepted: {
+            /**
+             * Job Id
+             * Format: uuid
+             */
+            job_id: string;
+            status: components["schemas"]["JobStatus"];
+            /**
+             * Delivery Id
+             * Format: uuid
+             */
+            delivery_id: string;
+        };
+        /** EstimateDetail */
+        EstimateDetail: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Prospect Id
+             * Format: uuid
+             */
+            prospect_id: string;
+            /** Version Number */
+            version_number: number;
+            state: components["schemas"]["EstimateState"];
+            /** Source */
+            source: string;
+            /** Pricing Status */
+            pricing_status: string;
+            /** Currency */
+            currency: string;
+            /** Total Base */
+            total_base: string | null;
+            /** Rate Card Version */
+            rate_card_version: string | null;
+            /** Input Hash */
+            input_hash: string;
+            /** Created By */
+            created_by: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Version */
+            version: number;
+            /**
+             * Start Date
+             * Format: date
+             */
+            start_date: string;
+            /** Allocation */
+            allocation: {
+                [key: string]: string;
+            };
+            /** Assumptions */
+            assumptions: string[];
+            /** Exclusions */
+            exclusions: string[];
+            /** Rate Card Id */
+            rate_card_id: string | null;
+            /** Estimator Version */
+            estimator_version: string;
+            /** Analysis Run Id */
+            analysis_run_id: string | null;
+            /** Tasks */
+            tasks: components["schemas"]["TaskOut"][];
+            /** Third Party Costs */
+            third_party_costs: components["schemas"]["ThirdPartyCostOut"][];
+            /** Discounts */
+            discounts: components["schemas"]["DiscountOut"][];
+            result: components["schemas"]["EstimateResult"];
+            /**
+             * Rate Card Outdated
+             * @default false
+             */
+            rate_card_outdated: boolean;
+        };
+        /** EstimateResult */
+        EstimateResult: {
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+            /** Estimator Version */
+            estimator_version: string;
+            status: components["schemas"]["EstimateStatus"];
+            /** Currency */
+            currency: string;
+            /** Rate Card Id */
+            rate_card_id: string | null;
+            /** Rate Card Version */
+            rate_card_version: string | null;
+            /** Input Hash */
+            input_hash: string;
+            /** Scenarios */
+            scenarios: [
+                components["schemas"]["Scenario"],
+                components["schemas"]["Scenario"],
+                components["schemas"]["Scenario"]
+            ];
+            /** Roles */
+            roles: components["schemas"]["RoleLine"][];
+            /** Phases */
+            phases: components["schemas"]["PhasePlan"][];
+            /** Assumptions */
+            assumptions: string[];
+            /** Exclusions */
+            exclusions: string[];
+            /**
+             * Tax Note
+             * @default Taxes extra and subject to confirmation.
+             */
+            tax_note: string;
+        };
+        /**
+         * EstimateState
+         * @enum {string}
+         */
+        EstimateState: "current" | "superseded";
+        /**
+         * EstimateStatus
+         * @enum {string}
+         */
+        EstimateStatus: "priced" | "commercial_estimate_pending";
+        /** EstimateSummary */
+        EstimateSummary: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Prospect Id
+             * Format: uuid
+             */
+            prospect_id: string;
+            /** Version Number */
+            version_number: number;
+            state: components["schemas"]["EstimateState"];
+            /** Source */
+            source: string;
+            /** Pricing Status */
+            pricing_status: string;
+            /** Currency */
+            currency: string;
+            /** Total Base */
+            total_base: string | null;
+            /** Rate Card Version */
+            rate_card_version: string | null;
+            /** Input Hash */
+            input_hash: string;
+            /** Created By */
+            created_by: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** EstimateUpdate */
+        EstimateUpdate: {
+            /** Start Date */
+            start_date?: string | null;
+            /** Allocation */
+            allocation?: {
+                [key: string]: number | string;
+            } | null;
+            /** Assumptions */
+            assumptions?: string[] | null;
+            /** Exclusions */
+            exclusions?: string[] | null;
         };
         /** EvidenceLink */
         EvidenceLink: {
@@ -986,6 +2223,19 @@ export interface components {
             /** Label */
             label: string;
         };
+        /** EvidenceRefIn */
+        EvidenceRefIn: {
+            /**
+             * Evidence Id
+             * Format: uuid
+             */
+            evidence_id: string;
+            /**
+             * Label
+             * @default
+             */
+            label: string;
+        };
         /** FitOut */
         FitOut: {
             /**
@@ -1018,6 +2268,30 @@ export interface components {
         };
         /** FitRow */
         FitRow: {
+            /** Requirement */
+            requirement: string;
+            /** Capability */
+            capability: string | null;
+            /** Match Type */
+            match_type: string;
+            /**
+             * Confidence
+             * @enum {string}
+             */
+            confidence: "high" | "medium" | "low";
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+            /**
+             * Needs Confirmation
+             * @default false
+             */
+            needs_confirmation: boolean;
+        };
+        /** FitRowIn */
+        FitRowIn: {
             /** Requirement */
             requirement: string;
             /** Capability */
@@ -1193,10 +2467,45 @@ export interface components {
             /** Next Cursor */
             next_cursor?: string | null;
         };
+        /** Page[CrawlPageOut] */
+        Page_CrawlPageOut_: {
+            /** Items */
+            items: components["schemas"]["CrawlPageOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** Page[DocumentOut] */
+        Page_DocumentOut_: {
+            /** Items */
+            items: components["schemas"]["DocumentOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** Page[EmailDeliveryOut] */
+        Page_EmailDeliveryOut_: {
+            /** Items */
+            items: components["schemas"]["EmailDeliveryOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** Page[EstimateSummary] */
+        Page_EstimateSummary_: {
+            /** Items */
+            items: components["schemas"]["EstimateSummary"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
         /** Page[JobOut] */
         Page_JobOut_: {
             /** Items */
             items: components["schemas"]["JobOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** Page[ProposalOut] */
+        Page_ProposalOut_: {
+            /** Items */
+            items: components["schemas"]["ProposalOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
         };
@@ -1207,6 +2516,13 @@ export interface components {
             /** Next Cursor */
             next_cursor?: string | null;
         };
+        /** Page[RateCardSummary] */
+        Page_RateCardSummary_: {
+            /** Items */
+            items: components["schemas"]["RateCardSummary"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
         /** Page[RequirementOut] */
         Page_RequirementOut_: {
             /** Items */
@@ -1214,11 +2530,358 @@ export interface components {
             /** Next Cursor */
             next_cursor?: string | null;
         };
+        /** Page[RevisionSummary] */
+        Page_RevisionSummary_: {
+            /** Items */
+            items: components["schemas"]["RevisionSummary"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** Page[RoleOut] */
+        Page_RoleOut_: {
+            /** Items */
+            items: components["schemas"]["RoleOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** PdfLink */
+        PdfLink: {
+            /** Sha256 */
+            sha256: string;
+            /** Size Bytes */
+            size_bytes: number;
+            /** Url */
+            url: string;
+            /** Url Expires In Seconds */
+            url_expires_in_seconds: number;
+        };
         /**
          * Permission
          * @enum {string}
          */
         Permission: "prospect:read" | "prospect:write" | "document:write" | "analysis:run" | "estimate:edit" | "proposal:read" | "proposal:edit" | "proposal:submit" | "proposal:approve" | "proposal:send" | "catalog:read" | "catalog:manage" | "rate_card:manage" | "user:manage" | "audit:read";
+        /** PhasePlan */
+        PhasePlan: {
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /** Start Week */
+            start_week: number;
+            /** End Week */
+            end_week: number;
+            /**
+             * Depends On
+             * @default []
+             */
+            depends_on: string[];
+            /** Effort Hours */
+            effort_hours: string;
+            /**
+             * Roles
+             * @default []
+             */
+            roles: string[];
+        };
+        /** PresignRequest */
+        PresignRequest: {
+            /** Filename */
+            filename: string;
+            /** Size Bytes */
+            size_bytes: number;
+        };
+        /** PresignResponse */
+        PresignResponse: {
+            /**
+             * Document Id
+             * Format: uuid
+             */
+            document_id: string;
+            /** Upload Url */
+            upload_url: string;
+            /**
+             * Method
+             * @default PUT
+             */
+            method: string;
+            /** Headers */
+            headers: {
+                [key: string]: string;
+            };
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+        };
+        /** PreviewLink */
+        PreviewLink: {
+            /** Page */
+            page: number;
+            /** Url */
+            url: string;
+        };
+        /** ProposalBrief */
+        ProposalBrief: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Prospect Id
+             * Format: uuid
+             */
+            prospect_id: string;
+            /** Title */
+            title: string;
+            status: components["schemas"]["ProposalStatus"];
+            /** Current Revision Number */
+            current_revision_number: number;
+            /** Version */
+            version: number;
+        };
+        /**
+         * ProposalContent
+         * @description Validated proposal JSON (spec stage 7). The renderer reads only this; it never calls AI.
+         */
+        ProposalContent: {
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+            /** Title */
+            title: string;
+            /** Prospect Name */
+            prospect_name: string;
+            /** Proposal Date */
+            proposal_date: string;
+            /** Valid Until */
+            valid_until: string;
+            /** Revision Number */
+            revision_number: number;
+            /**
+             * Demo Label
+             * @default Demonstration proposal - subject to AInsurtech review and approval
+             */
+            demo_label: string;
+            /** Executive Summary */
+            executive_summary: components["schemas"]["Claim"][];
+            /** Understanding */
+            understanding: components["schemas"]["Claim"][];
+            /**
+             * Pain Points
+             * @default []
+             */
+            pain_points: components["schemas"]["Claim"][];
+            /**
+             * Objectives
+             * @default []
+             */
+            objectives: components["schemas"]["Claim"][];
+            /**
+             * Success Metrics
+             * @default []
+             */
+            success_metrics: string[];
+            /**
+             * Solution Overview
+             * @default []
+             */
+            solution_overview: components["schemas"]["Claim"][];
+            /**
+             * Fit Matrix
+             * @default []
+             */
+            fit_matrix: components["schemas"]["FitRow"][];
+            /**
+             * Architecture Components
+             * @default []
+             */
+            architecture_components: string[];
+            /**
+             * Integrations
+             * @default []
+             */
+            integrations: string[];
+            /**
+             * In Scope
+             * @default []
+             */
+            in_scope: string[];
+            /**
+             * Out Of Scope
+             * @default []
+             */
+            out_of_scope: string[];
+            /**
+             * Deliverables
+             * @default []
+             */
+            deliverables: string[];
+            estimate?: components["schemas"]["EstimateResult"] | null;
+            /**
+             * Risks
+             * @default []
+             */
+            risks: string[];
+            /**
+             * Assumptions
+             * @default []
+             */
+            assumptions: string[];
+            /**
+             * Dependencies
+             * @default []
+             */
+            dependencies: string[];
+            /**
+             * Open Questions
+             * @default []
+             */
+            open_questions: string[];
+            /**
+             * Next Steps
+             * @default []
+             */
+            next_steps: string[];
+            /** Contact Name */
+            contact_name?: string | null;
+            /** Contact Email */
+            contact_email?: string | null;
+            /**
+             * References
+             * @default []
+             */
+            references: components["schemas"]["EvidenceRef"][];
+        };
+        /** ProposalCreate */
+        ProposalCreate: {
+            /** Title */
+            title?: string | null;
+        };
+        /** ProposalDetail */
+        ProposalDetail: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Prospect Id
+             * Format: uuid
+             */
+            prospect_id: string;
+            /** Title */
+            title: string;
+            status: components["schemas"]["ProposalStatus"];
+            /** Current Revision Number */
+            current_revision_number: number;
+            /** Template Version */
+            template_version: string;
+            /** Owner Id */
+            owner_id: string | null;
+            /** Version */
+            version: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            current_revision: components["schemas"]["RevisionDetail"];
+        };
+        /**
+         * ProposalDraftEdit
+         * @description Wording edits. Omitted sections are unchanged. Dates, revision number, the demo label and
+         *     the estimate (including all money fields) are not accepted: they come from the application
+         *     and the estimator only.
+         */
+        ProposalDraftEdit: {
+            /** Title */
+            title?: string | null;
+            /** Executive Summary */
+            executive_summary?: components["schemas"]["ClaimIn"][] | null;
+            /** Understanding */
+            understanding?: components["schemas"]["ClaimIn"][] | null;
+            /** Pain Points */
+            pain_points?: components["schemas"]["ClaimIn"][] | null;
+            /** Objectives */
+            objectives?: components["schemas"]["ClaimIn"][] | null;
+            /** Success Metrics */
+            success_metrics?: string[] | null;
+            /** Solution Overview */
+            solution_overview?: components["schemas"]["ClaimIn"][] | null;
+            /** Fit Matrix */
+            fit_matrix?: components["schemas"]["FitRowIn"][] | null;
+            /** Architecture Components */
+            architecture_components?: string[] | null;
+            /** Integrations */
+            integrations?: string[] | null;
+            /** In Scope */
+            in_scope?: string[] | null;
+            /** Out Of Scope */
+            out_of_scope?: string[] | null;
+            /** Deliverables */
+            deliverables?: string[] | null;
+            /** Risks */
+            risks?: string[] | null;
+            /** Assumptions */
+            assumptions?: string[] | null;
+            /** Dependencies */
+            dependencies?: string[] | null;
+            /** Open Questions */
+            open_questions?: string[] | null;
+            /** Next Steps */
+            next_steps?: string[] | null;
+            /** Change Summary */
+            change_summary?: string | null;
+        };
+        /** ProposalOut */
+        ProposalOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Prospect Id
+             * Format: uuid
+             */
+            prospect_id: string;
+            /** Title */
+            title: string;
+            status: components["schemas"]["ProposalStatus"];
+            /** Current Revision Number */
+            current_revision_number: number;
+            /** Template Version */
+            template_version: string;
+            /** Owner Id */
+            owner_id: string | null;
+            /** Version */
+            version: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
+         * ProposalStatus
+         * @enum {string}
+         */
+        ProposalStatus: "draft" | "approval_pending" | "approved" | "rejected" | "sent" | "archived";
         /** ProspectCreate */
         ProspectCreate: {
             /** Website */
@@ -1333,6 +2996,146 @@ export interface components {
             /** Owner Id */
             owner_id?: string | null;
         };
+        /** RateCardCreate */
+        RateCardCreate: {
+            /** Name */
+            name: string;
+            /** Currency */
+            currency: string;
+            /**
+             * Effective From
+             * Format: date
+             */
+            effective_from: string;
+            /**
+             * Notes
+             * @default
+             */
+            notes: string;
+            /** Lines */
+            lines?: components["schemas"]["RateCardLineIn"][];
+        };
+        /** RateCardDetail */
+        RateCardDetail: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Version Number */
+            version_number: number;
+            /** Version Label */
+            version_label: string;
+            status: components["schemas"]["RateCardStatus"];
+            /** Currency */
+            currency: string;
+            /**
+             * Effective From
+             * Format: date
+             */
+            effective_from: string;
+            /** Is Sample */
+            is_sample: boolean;
+            /** Created By */
+            created_by: string | null;
+            /** Approved By */
+            approved_by: string | null;
+            /** Approved At */
+            approved_at: string | null;
+            /** Retired At */
+            retired_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Version */
+            version: number;
+            /** Notes */
+            notes: string;
+            /** Lines */
+            lines: components["schemas"]["RateCardLineOut"][];
+        };
+        /** RateCardLineIn */
+        RateCardLineIn: {
+            /** Role Key */
+            role_key: string;
+            seniority: components["schemas"]["Seniority"];
+            /** Hourly Rate */
+            hourly_rate: number | string;
+        };
+        /** RateCardLineOut */
+        RateCardLineOut: {
+            /** Role Key */
+            role_key: string;
+            seniority: components["schemas"]["Seniority"];
+            /** Hourly Rate */
+            hourly_rate: string;
+        };
+        /**
+         * RateCardStatus
+         * @enum {string}
+         */
+        RateCardStatus: "draft" | "approved" | "retired";
+        /** RateCardSummary */
+        RateCardSummary: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Version Number */
+            version_number: number;
+            /** Version Label */
+            version_label: string;
+            status: components["schemas"]["RateCardStatus"];
+            /** Currency */
+            currency: string;
+            /**
+             * Effective From
+             * Format: date
+             */
+            effective_from: string;
+            /** Is Sample */
+            is_sample: boolean;
+            /** Created By */
+            created_by: string | null;
+            /** Approved By */
+            approved_by: string | null;
+            /** Approved At */
+            approved_at: string | null;
+            /** Retired At */
+            retired_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Version */
+            version: number;
+        };
+        /** RateCardUpdate */
+        RateCardUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Currency */
+            currency?: string | null;
+            /** Effective From */
+            effective_from?: string | null;
+            /** Notes */
+            notes?: string | null;
+            /** Lines */
+            lines?: components["schemas"]["RateCardLineIn"][] | null;
+        };
+        /** RenderRequest */
+        RenderRequest: {
+            /** Revision Number */
+            revision_number?: number | null;
+        };
         /** RequirementOut */
         RequirementOut: {
             /**
@@ -1400,16 +3203,312 @@ export interface components {
          * @enum {string}
          */
         RequirementUserStatus: "proposed" | "accepted" | "edited" | "rejected";
+        /** RevisionBrief */
+        RevisionBrief: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Number */
+            number: number;
+            /** Content Hash */
+            content_hash: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** RevisionDetail */
+        RevisionDetail: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Number */
+            number: number;
+            /** Content Hash */
+            content_hash: string;
+            /** Change Summary */
+            change_summary: string | null;
+            /** Analysis Run Id */
+            analysis_run_id: string | null;
+            /** Estimator Version */
+            estimator_version: string | null;
+            /** Currency */
+            currency: string | null;
+            /** Total Base */
+            total_base: string | null;
+            /** Created By */
+            created_by: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            content: components["schemas"]["ProposalContent"];
+        };
+        /** RevisionSummary */
+        RevisionSummary: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Number */
+            number: number;
+            /** Content Hash */
+            content_hash: string;
+            /** Change Summary */
+            change_summary: string | null;
+            /** Analysis Run Id */
+            analysis_run_id: string | null;
+            /** Estimator Version */
+            estimator_version: string | null;
+            /** Currency */
+            currency: string | null;
+            /** Total Base */
+            total_base: string | null;
+            /** Created By */
+            created_by: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
         /**
          * Role
          * @enum {string}
          */
         Role: "admin" | "sales" | "approver" | "reviewer";
+        /** RoleLine */
+        RoleLine: {
+            /** Role Key */
+            role_key: string;
+            /** Role Name */
+            role_name: string;
+            seniority: components["schemas"]["Seniority"];
+            /** Headcount */
+            headcount: string;
+            /** Hours */
+            hours: string;
+            /** Person Days */
+            person_days: string;
+            /** Hourly Rate */
+            hourly_rate: string | null;
+            /** Cost */
+            cost: string | null;
+        };
+        /** RoleOut */
+        RoleOut: {
+            /** Role Key */
+            role_key: string;
+            /** Name */
+            name: string;
+            /** Responsibility */
+            responsibility: string;
+            default_seniority: components["schemas"]["Seniority"];
+            /** Experience Band */
+            experience_band: string;
+            /** Default Allocation */
+            default_allocation: string;
+            /** Sort Order */
+            sort_order: number;
+        };
+        /** Scenario */
+        Scenario: {
+            /**
+             * Name
+             * @enum {string}
+             */
+            name: "low" | "base" | "high";
+            /** Effort Hours */
+            effort_hours: string;
+            /** Person Days */
+            person_days: string;
+            /** Duration Weeks */
+            duration_weeks: number;
+            /** Contingency Pct */
+            contingency_pct: string;
+            /** Labour Cost */
+            labour_cost: string | null;
+            /** Third Party Cost */
+            third_party_cost: string | null;
+            /** Contingency Amount */
+            contingency_amount: string | null;
+            /** Discount Amount */
+            discount_amount: string | null;
+            /** Total */
+            total: string | null;
+        };
+        /**
+         * Seniority
+         * @enum {string}
+         */
+        Seniority: "junior" | "mid" | "senior" | "lead" | "specialist";
         /**
          * SourceType
          * @enum {string}
          */
         SourceType: "website" | "pdf" | "docx" | "xlsx" | "csv" | "pptx" | "text" | "manual_catalog";
+        /** TaskCreate */
+        TaskCreate: {
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /**
+             * Deliverable
+             * @default
+             */
+            deliverable: string;
+            /**
+             * Acceptance Criteria
+             * @default
+             */
+            acceptance_criteria: string;
+            /** Phase */
+            phase: string;
+            category: components["schemas"]["WorkCategory"];
+            /** Role Key */
+            role_key: string;
+            seniority: components["schemas"]["Seniority"];
+            /** Effort Low Hours */
+            effort_low_hours: number | string;
+            /** Effort Likely Hours */
+            effort_likely_hours: number | string;
+            /** Effort High Hours */
+            effort_high_hours: number | string;
+            /** Depends On */
+            depends_on?: string[];
+            /** Requirement Codes */
+            requirement_codes?: string[];
+            /**
+             * Uncertainty
+             * @default medium
+             * @enum {string}
+             */
+            uncertainty: "low" | "medium" | "high";
+            /**
+             * Rationale
+             * @default
+             */
+            rationale: string;
+        };
+        /** TaskOut */
+        TaskOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Position */
+            position: number;
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Description */
+            description: string;
+            /** Deliverable */
+            deliverable: string;
+            /** Acceptance Criteria */
+            acceptance_criteria: string;
+            /** Phase */
+            phase: string;
+            category: components["schemas"]["WorkCategory"];
+            /** Role Key */
+            role_key: string;
+            seniority: components["schemas"]["Seniority"];
+            /** Effort Low Hours */
+            effort_low_hours: string;
+            /** Effort Likely Hours */
+            effort_likely_hours: string;
+            /** Effort High Hours */
+            effort_high_hours: string;
+            /** Depends On */
+            depends_on: string[];
+            /** Requirement Codes */
+            requirement_codes: string[];
+            /** Uncertainty */
+            uncertainty: string;
+            /** Rationale */
+            rationale: string;
+        };
+        /**
+         * TaskUpdate
+         * @description PATCH: omitted fields stay unchanged; null is rejected (422).
+         */
+        TaskUpdate: {
+            /** Code */
+            code?: string | null;
+            /** Name */
+            name?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Deliverable */
+            deliverable?: string | null;
+            /** Acceptance Criteria */
+            acceptance_criteria?: string | null;
+            /** Phase */
+            phase?: string | null;
+            category?: components["schemas"]["WorkCategory"] | null;
+            /** Role Key */
+            role_key?: string | null;
+            seniority?: components["schemas"]["Seniority"] | null;
+            /** Effort Low Hours */
+            effort_low_hours?: number | string | null;
+            /** Effort Likely Hours */
+            effort_likely_hours?: number | string | null;
+            /** Effort High Hours */
+            effort_high_hours?: number | string | null;
+            /** Depends On */
+            depends_on?: string[] | null;
+            /** Requirement Codes */
+            requirement_codes?: string[] | null;
+            /** Uncertainty */
+            uncertainty?: ("low" | "medium" | "high") | null;
+            /** Rationale */
+            rationale?: string | null;
+        };
+        /** ThirdPartyCostIn */
+        ThirdPartyCostIn: {
+            /** Description */
+            description: string;
+            /** Amount */
+            amount: number | string;
+            /** Currency */
+            currency?: string | null;
+            /**
+             * Recurring
+             * @default false
+             */
+            recurring: boolean;
+        };
+        /** ThirdPartyCostOut */
+        ThirdPartyCostOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Description */
+            description: string;
+            /** Amount */
+            amount: string;
+            /** Currency */
+            currency: string;
+            /** Recurring */
+            recurring: boolean;
+        };
         /** TokenOut */
         TokenOut: {
             /** Access Token */
@@ -1448,6 +3547,11 @@ export interface components {
             /** Context */
             ctx?: Record<string, never>;
         };
+        /**
+         * WorkCategory
+         * @enum {string}
+         */
+        WorkCategory: "discovery" | "design" | "configuration" | "integration" | "migration" | "custom_development" | "ai" | "qa" | "security" | "devops" | "delivery_management" | "training";
         /** WorkspaceOut */
         WorkspaceOut: {
             /**
@@ -1740,6 +3844,309 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EvidenceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_approval_api_v1_proposals__proposal_id__approval_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                proposal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApprovalView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    submit_api_v1_proposals__proposal_id__submit_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                proposal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecisionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApprovalEventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approve_api_v1_proposals__proposal_id__approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                proposal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecisionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApprovalEventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reject_api_v1_proposals__proposal_id__reject_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                proposal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecisionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApprovalEventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_email_draft_api_v1_proposals__proposal_id__email_draft_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                proposal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmailDraftIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmailDeliveryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_email_deliveries_api_v1_proposals__proposal_id__email_deliveries_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                proposal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_EmailDeliveryOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_email_delivery_api_v1_proposals__proposal_id__email_deliveries__delivery_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                proposal_id: string;
+                delivery_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmailDeliveryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    send_email_api_v1_proposals__proposal_id__email_deliveries__delivery_id__send_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string | null;
+            };
+            path: {
+                proposal_id: string;
+                delivery_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmailSendAccepted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_email_api_v1_proposals__proposal_id__email_deliveries__delivery_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                proposal_id: string;
+                delivery_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmailDeliveryOut"];
                 };
             };
             /** @description Validation Error */
@@ -2164,6 +4571,764 @@ export interface operations {
             };
         };
     };
+    presign_upload_api_v1_prospects__prospect_id__uploads_presign_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prospect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PresignRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PresignResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    complete_upload_api_v1_prospects__prospect_id__uploads_complete_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string | null;
+            };
+            path: {
+                prospect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompleteUploadRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobAccepted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_documents_api_v1_prospects__prospect_id__documents_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                prospect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_DocumentOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_document_api_v1_prospects__prospect_id__documents__document_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prospect_id: string;
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_document_api_v1_prospects__prospect_id__documents__document_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prospect_id: string;
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobAccepted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    document_download_url_api_v1_prospects__prospect_id__documents__document_id__download_url_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prospect_id: string;
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DownloadUrl"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_crawl_api_v1_prospects__prospect_id__crawl_jobs_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string | null;
+            };
+            path: {
+                prospect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CrawlRequest"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobAccepted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_crawl_pages_api_v1_prospects__prospect_id__crawl_pages_get: {
+        parameters: {
+            query?: {
+                job_id?: string | null;
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                prospect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_CrawlPageOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_roles_api_v1_estimation_roles_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_RoleOut_"];
+                };
+            };
+        };
+    };
+    draft_estimate_api_v1_prospects__prospect_id__estimates_draft_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string | null;
+            };
+            path: {
+                prospect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["DraftRequest"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobAccepted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_current_api_v1_prospects__prospect_id__estimates_current_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prospect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstimateDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_versions_api_v1_prospects__prospect_id__estimates_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                prospect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_EstimateSummary_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_version_api_v1_prospects__prospect_id__estimates__estimate_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prospect_id: string;
+                estimate_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstimateDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_estimate_api_v1_prospects__prospect_id__estimates__estimate_id__patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "if-match"?: string | null;
+            };
+            path: {
+                prospect_id: string;
+                estimate_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EstimateUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstimateDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    recalculate_api_v1_prospects__prospect_id__estimates__estimate_id__recalculate_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "if-match"?: string | null;
+            };
+            path: {
+                prospect_id: string;
+                estimate_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstimateDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_task_api_v1_prospects__prospect_id__estimates__estimate_id__tasks_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "if-match"?: string | null;
+            };
+            path: {
+                prospect_id: string;
+                estimate_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TaskCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstimateDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_task_api_v1_prospects__prospect_id__estimates__estimate_id__tasks__task_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "if-match"?: string | null;
+            };
+            path: {
+                prospect_id: string;
+                estimate_id: string;
+                task_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstimateDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_task_api_v1_prospects__prospect_id__estimates__estimate_id__tasks__task_id__patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "if-match"?: string | null;
+            };
+            path: {
+                prospect_id: string;
+                estimate_id: string;
+                task_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TaskUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstimateDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_third_party_cost_api_v1_prospects__prospect_id__estimates__estimate_id__third_party_costs_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "if-match"?: string | null;
+            };
+            path: {
+                prospect_id: string;
+                estimate_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ThirdPartyCostIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstimateDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_third_party_cost_api_v1_prospects__prospect_id__estimates__estimate_id__third_party_costs__cost_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "if-match"?: string | null;
+            };
+            path: {
+                prospect_id: string;
+                estimate_id: string;
+                cost_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstimateDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_discount_api_v1_prospects__prospect_id__estimates__estimate_id__discounts_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "if-match"?: string | null;
+            };
+            path: {
+                prospect_id: string;
+                estimate_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DiscountIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstimateDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_discount_api_v1_prospects__prospect_id__estimates__estimate_id__discounts__discount_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "if-match"?: string | null;
+            };
+            path: {
+                prospect_id: string;
+                estimate_id: string;
+                discount_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstimateDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     live_api_v1_health_live_get: {
         parameters: {
             query?: never;
@@ -2295,6 +5460,279 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_proposals_api_v1_prospects__prospect_id__proposals_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                prospect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_ProposalOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_proposal_api_v1_prospects__prospect_id__proposals_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prospect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProposalCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProposalDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_proposal_api_v1_proposals__proposal_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                proposal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProposalDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    edit_draft_api_v1_proposals__proposal_id__draft_patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "if-match"?: string | null;
+            };
+            path: {
+                proposal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProposalDraftEdit"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProposalDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_revisions_api_v1_proposals__proposal_id__revisions_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                proposal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_RevisionSummary_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_revision_api_v1_proposals__proposal_id__revisions__number__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                proposal_id: string;
+                number: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevisionDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    generate_artifacts_api_v1_proposals__proposal_id__generate_artifacts_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string | null;
+            };
+            path: {
+                proposal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["RenderRequest"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobAccepted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_artifacts_api_v1_proposals__proposal_id__artifacts_get: {
+        parameters: {
+            query?: {
+                revision_number?: number | null;
+            };
+            header?: never;
+            path: {
+                proposal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ArtifactSet"];
+                };
             };
             /** @description Validation Error */
             422: {
@@ -2529,6 +5967,268 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DashboardSummary"];
+                };
+            };
+        };
+    };
+    list_rate_cards_api_v1_admin_rate_cards_get: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["RateCardStatus"] | null;
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_RateCardSummary_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_rate_card_api_v1_admin_rate_cards_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RateCardCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateCardDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_rate_card_api_v1_admin_rate_cards__rate_card_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rate_card_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateCardDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_rate_card_api_v1_admin_rate_cards__rate_card_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "if-match"?: string | null;
+            };
+            path: {
+                rate_card_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_rate_card_api_v1_admin_rate_cards__rate_card_id__patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "if-match"?: string | null;
+            };
+            path: {
+                rate_card_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RateCardUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateCardDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approve_rate_card_api_v1_admin_rate_cards__rate_card_id__approve_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "if-match"?: string | null;
+            };
+            path: {
+                rate_card_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateCardDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    retire_rate_card_api_v1_admin_rate_cards__rate_card_id__retire_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "if-match"?: string | null;
+            };
+            path: {
+                rate_card_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateCardDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    new_rate_card_version_api_v1_admin_rate_cards__rate_card_id__new_version_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rate_card_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RateCardDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

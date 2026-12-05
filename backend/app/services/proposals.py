@@ -27,6 +27,7 @@ from app.schemas.proposals import (
 )
 from app.services import analysis_read, audit, estimate_read, proposal_state
 from app.services import jobs as job_service
+from app.services import prospects as prospect_service
 
 RENDER_TASK = "documents.render_proposal"
 RENDER_QUEUE = "documents"
@@ -136,6 +137,7 @@ async def create_proposal(
         change_summary="Created from the latest analysis and estimate",
     )
     session.add_all([proposal, revision])  # flush orders inserts by foreign key
+    prospect_service.advance_status(prospect, ProspectStatus.PROPOSAL_IN_PROGRESS)
     audit.record(
         session,
         principal=principal,

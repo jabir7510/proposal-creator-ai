@@ -13,6 +13,7 @@ from app.models.prospects import (
     LeadSource,
     Prospect,
     ProspectContact,
+    ProspectStatus,
 )
 from app.repositories import identity as identity_repo
 from app.repositories import prospects as repo
@@ -199,3 +200,25 @@ async def _commit_contact(session: AsyncSession) -> None:
     except IntegrityError as exc:
         await session.rollback()
         raise ConflictError("A contact with this email already exists for this lead") from exc
+
+
+# Automatic pipeline progress: a lead only moves forward, never out of a closed or archived state.
+_PIPELINE = (
+    ProspectStatus.NEW,
+    ProspectStatus.QUALIFIED,
+    ProspectStatus.IN_ANALYSIS,
+    ProspectStatus.ANALYSIS_READY,
+    ProspectStatus.PROPOSAL_IN_PROGRESS,
+    ProspectStatus.PROPOSAL_SENT,
+)
+
+
+def advance_status(prospect: Prospect, target: ProspectStatus) -> bool:
+    """Moves the lead forward to `target` when it is earlier in the pipeline. Returns True if
+    changed. Closed, archived or later leads are left as they are."""
+    if prospect.status not in _PIPELINE or target not in _PIPELINE:
+        return False
+    if _PIPELINE.index(prospect.status) >= _PIPELINE.index(target):
+        return False
+    prospect.status = target
+    return True

@@ -24,6 +24,7 @@ from app.models.proposals import (
     Proposal,
     ProposalStatus,
 )
+from app.models.prospects import Prospect, ProspectStatus
 from app.providers.email import (
     EmailOutcomeUnknownError,
     EmailProvider,
@@ -37,6 +38,7 @@ from app.providers.storage import get_storage, safe_filename
 from app.repositories import approval as repo
 from app.schemas.approval import EmailDraftIn, EmailSendAccepted
 from app.services import audit, email_state, jobs, proposal_state
+from app.services import prospects as prospect_service
 from app.services.approval import (
     ApprovalCheckError,
     binding_problem,
@@ -458,6 +460,11 @@ async def deliver(
             )
             if prop.status == ProposalStatus.APPROVED:
                 proposal_state.transition(prop, ProposalStatus.SENT)
+                lead = await session.get(
+                    Prospect, prop.prospect_id, with_for_update=True, populate_existing=True
+                )
+                if lead is not None and lead.workspace_id == prop.workspace_id:
+                    prospect_service.advance_status(lead, ProspectStatus.PROPOSAL_SENT)
                 audit.record(
                     session,
                     action="proposal.sent",

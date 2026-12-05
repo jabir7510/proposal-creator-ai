@@ -1,0 +1,8 @@
+**
+!assets/**
+!backend/pyproject.toml
+!backend/uv.lock
+!backend/alembic.ini
+!backend/alembic/**
+!backend/app/**
+**/__pycache__

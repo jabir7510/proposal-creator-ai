@@ -1,8 +1,8 @@
 import { execFileSync } from "node:child_process";
 
-import { type APIRequestContext, expect, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
-import { login, PASSWORD, unique, users } from "./helpers";
+import { apiToken, login, unique, users } from "./helpers";
 
 /**
  * T2: capability catalogue review and the AI analysis tab. Runs against the fake AI provider, so
@@ -12,25 +12,31 @@ test.describe.configure({ mode: "serial" });
 
 let leadId = "";
 
-async function apiToken(request: APIRequestContext, email: string): Promise<string> {
-  const response = await request.post("/api/v1/auth/login", {
-    data: { email, password: PASSWORD },
+test("admin filters drafts and approves one capability", async ({ page, request }) => {
+  // The demo seed approves the public catalogue, so create this test's own draft first.
+  const token = await apiToken(request, users.admin);
+  const name = unique("E2E capability");
+  const created = await request.post("/api/v1/admin/capabilities", {
+    headers: { Authorization: `Bearer ${token}` },
+    data: {
+      key: `e2e-${Date.now().toString(36)}`,
+      name,
+      kind: "service",
+      category: "Test",
+      summary: "Draft created by the browser test.",
+      source_urls: ["https://ainsurtek.com/"],
+    },
   });
-  expect(response.ok()).toBeTruthy();
-  return ((await response.json()) as { access_token: string }).access_token;
-}
+  expect(created.status()).toBe(201);
 
-test("admin filters drafts and approves one capability", async ({ page }) => {
   await login(page, users.admin);
   await page.goto("/admin/capabilities");
   await expect(page.getByRole("heading", { name: "Capability catalogue" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Import public catalogue" })).toBeVisible();
 
   await page.getByLabel("Status").selectOption("draft");
-  const approve = page.getByRole("button", { name: /^Approve / }).first();
+  const approve = page.getByRole("button", { name: `Approve ${name}`, exact: true });
   await expect(approve).toBeVisible();
-  const name = ((await approve.getAttribute("aria-label")) ?? "").replace(/^Approve /, "");
-  expect(name).not.toBe("");
   const row = () =>
     page.getByRole("row").filter({ has: page.getByRole("rowheader", { name, exact: true }) });
 

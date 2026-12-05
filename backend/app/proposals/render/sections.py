@@ -387,8 +387,8 @@ def architecture(ctx: Ctx, content: ProposalContent) -> list[PageSpec]:
 
 
 def _weeks(start: int, end: int) -> tuple[int, int]:
-    """Phase weeks as 1-based inclusive labels; end_week is exclusive (0-based offsets)."""
-    return start + 1, max(end, start + 1)
+    """Phase weeks as 1-based inclusive labels. PhasePlan weeks are 0-based and inclusive."""
+    return start + 1, max(end, start) + 1
 
 
 def timeline(ctx: Ctx, content: ProposalContent) -> list[PageSpec]:
@@ -460,8 +460,8 @@ def _num(value: Decimal) -> str:
 
 
 def _pct(value: Decimal) -> str:
-    """Contingency may be a fraction (0.15) or a percentage (15); both display as 15 %."""
-    return f"{_num(value * 100 if value <= 1 else value)} %"
+    """Scenario.contingency_pct is a fraction (0.15 -> 15 %)."""
+    return f"{_num(value * 100)} %"
 
 
 def _money(value: Decimal | None, currency: str) -> str:

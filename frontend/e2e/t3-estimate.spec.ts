@@ -1,15 +1,13 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
 
-import { login, PASSWORD, unique, users } from "./helpers";
+import { apiToken, login, unique, users } from "./helpers";
 
 const API = "/api/v1";
 // API calls use a second sales user so the UI user's login rate limit is not consumed twice.
 const SALES2 = "sales2@ainsurtech-demo.example.com";
 
 async function token(request: APIRequestContext, email: string): Promise<Record<string, string>> {
-  const r = await request.post(`${API}/auth/login`, { data: { email, password: PASSWORD } });
-  expect(r.ok()).toBeTruthy();
-  return { Authorization: `Bearer ${(await r.json()).access_token}` };
+  return { Authorization: `Bearer ${await apiToken(request, email)}` };
 }
 
 interface Card {
