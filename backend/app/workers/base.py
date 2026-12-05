@@ -26,7 +26,7 @@ from sqlalchemy.pool import NullPool
 
 from app.core.config import get_settings
 from app.models.jobs import TERMINAL_JOB_STATUSES, Job, JobStatus
-from app.services.jobs import transition
+from app.services.jobs import publish_job_event, transition
 from app.workers.celery_app import celery_app
 
 log = structlog.get_logger("worker")
@@ -76,6 +76,7 @@ class JobContext:
                 job.progress_percent = max(0, min(99, percent))
                 job.current_stage = stage
                 await session.commit()
+                await publish_job_event(job)
 
     async def is_cancelled(self) -> bool:
         async with self.sessionmaker() as session:
@@ -127,6 +128,7 @@ async def run_job(
                     job.safe_error_code = "worker_crashed"
                     job.safe_error_message = "Processing stopped unexpectedly"
                     await session.commit()
+                    await publish_job_event(job)
                     return None
             if (
                 job is None
@@ -139,6 +141,7 @@ async def run_job(
             transition(job, JobStatus.RUNNING)
             ctx = JobContext(job.id, job.workspace_id, job.prospect_id, job.entity_id, sm)
             await session.commit()
+            await publish_job_event(job)
 
         tokens = structlog.contextvars.bind_contextvars(
             correlation_id=job.correlation_id,
@@ -177,6 +180,7 @@ async def run_job(
                 if summary:
                     job.result = summary
                 await session.commit()
+                await publish_job_event(job)
                 log.info("job_finished", status=status.value, error_code=code)
             return delay
         finally:

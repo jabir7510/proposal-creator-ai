@@ -74,7 +74,7 @@ export const GUIDE: Record<GuideKey, GuideEntry> = {
     steps: [
       "Upload PDF, DOCX, XLSX, PPTX, CSV or TXT (up to 25 MB each).",
       "Wait for Extracted. Rejected files show the reason (for example a renamed executable).",
-      "Optionally Crawl website: same site only, robots.txt respected, private addresses refused.",
+      "Optionally Crawl website: supports both static and JavaScript-rendered sites (same site only, robots.txt respected, private addresses refused).",
     ],
     who: "Super Admin and Staff.",
     safety:
@@ -102,8 +102,8 @@ export const GUIDE: Record<GuideKey, GuideEntry> = {
       "A work breakdown (tasks, roles, effort) is drafted from the requirements; deterministic code calculates effort, schedule and price from the approved rate card.",
     steps: [
       "Click Draft estimate.",
-      "Edit task hours, roles or dependencies; totals recalculate on save.",
-      "Add third-party costs or a discount if needed.",
+      "Edit task hours (single Hours field), roles or dependencies; totals recalculate on save.",
+      "Add third-party costs or an Extra discount (%) if needed (0–100%).",
       "No approved rate card? The estimate shows Commercial estimate pending, with no prices.",
     ],
     who: "Super Admin and Staff.",
@@ -116,9 +116,9 @@ export const GUIDE: Record<GuideKey, GuideEntry> = {
     purpose:
       "The proposal is assembled from the analysis and the estimate, then rendered to a branded PowerPoint and PDF with page previews.",
     steps: [
-      "Create proposal, then Render slides and check the previews.",
+      "Create proposal, then Render slides (automatically fitted within 15 pages) and check the previews.",
       "Edit wording where needed. Each edit creates a new revision; older revisions never change.",
-      "Download the PPTX or PDF, then Go to approval.",
+      "Download the PPTX or PDF, then click the green Go to approval button.",
     ],
     who: "Super Admin and Staff.",
     safety:
@@ -128,11 +128,11 @@ export const GUIDE: Record<GuideKey, GuideEntry> = {
   approval: {
     title: "Step 5 · Approval and sending",
     purpose:
-      "A second person approves the exact revision, PDF, recipient, subject and message. Only then can it be sent.",
+      "Super Admin reviews and approves the exact revision, PDF, recipient, subject and message before the email can be sent.",
     steps: [
-      "Write the email and Submit for approval.",
-      "Check the binding and the PDF, then Approve or Reject.",
-      "Send email and confirm the exact recipient and subject.",
+      "Write the email and Submit for approval (or cancel before sending if needed).",
+      "Review the PDF preview, recipient, subject and message, then Approve or Reject.",
+      "Send email and confirm the exact recipient and subject. Once sent, it cannot be cancelled.",
       "If the outcome is ever unknown, record what you checked; it is never resent automatically.",
     ],
     who: "Super Admin and Staff can submit; only Super Admin can approve, reject and send.",
@@ -146,10 +146,10 @@ export const GUIDE: Record<GuideKey, GuideEntry> = {
       "AInsurtech's own products and services, taken from official public sources. Only approved records are used in analysis.",
     steps: [
       "Filter by status. Draft records are not used yet.",
-      "Admins review each record against its source and approve or reject it.",
+      "Review each record against its source and approve or reject it.",
       "Add verified features, integrations and exclusions so capability fit can match them.",
     ],
-    who: "Everyone can read; admins manage.",
+    who: "Super Admin and Staff.",
     safety: "Never add features the official sources do not support.",
   },
   "rate-cards": {
@@ -161,7 +161,7 @@ export const GUIDE: Record<GuideKey, GuideEntry> = {
       "Create a new version to change rates; approved cards are not edited in place.",
       "Retire a card to stop pricing with it.",
     ],
-    who: "Admins.",
+    who: "Super Admin and Staff.",
   },
   users: {
     title: "Users",

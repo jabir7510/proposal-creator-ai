@@ -1,10 +1,12 @@
 """Celery application. Task modules only delegate to services."""
 
+import asyncio
 import pkgutil
+import threading
 from typing import Any
 
 from celery import Celery
-from celery.signals import setup_logging
+from celery.signals import setup_logging, worker_ready, worker_shutdown
 from kombu import Queue
 
 from app.core.config import get_settings
@@ -50,3 +52,32 @@ def _json_logging(**_: Any) -> None:
     """Workers log the same scrubbed JSON as the API (connecting here stops Celery from
     installing its own console format)."""
     configure_logging(settings.log_level)
+
+
+_relay_stop = threading.Event()
+_relay_thread: threading.Thread | None = None
+
+
+@worker_ready.connect
+def _start_outbox_relay(**_: Any) -> None:
+    """Runs the event-driven LISTEN/NOTIFY outbox relay inside the worker process."""
+    global _relay_thread
+    if _relay_thread is not None and _relay_thread.is_alive():
+        return
+    _relay_stop.clear()
+
+    def _runner() -> None:
+        from app.db.session import get_sessionmaker
+        from app.services.outbox import run_relay
+
+        asyncio.run(run_relay(get_sessionmaker(), stop_event=_relay_stop))
+
+    _relay_thread = threading.Thread(target=_runner, name="outbox-relay", daemon=True)
+    _relay_thread.start()
+
+
+@worker_shutdown.connect
+def _stop_outbox_relay(**_: Any) -> None:
+    _relay_stop.set()
+    if _relay_thread is not None:
+        _relay_thread.join(timeout=2.0)

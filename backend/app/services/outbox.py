@@ -1,19 +1,24 @@
-"""Transactional outbox relay: publishes committed events to Celery (at-least-once)."""
+"""Transactional outbox relay: listens for Postgres NOTIFY and publishes to Celery."""
 
 import asyncio
+import contextlib
+import threading
 from collections.abc import Callable
 from datetime import UTC, datetime
 from typing import Any
 
+import asyncpg
 import structlog
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from app.core.config import get_settings
 from app.models.jobs import OutboxEvent
 
 log = structlog.get_logger("outbox")
 Sender = Callable[[str, str, dict[str, Any], str | None], None]
 BATCH = 50
+OUTBOX_CHANNEL = "outbox_events"
 
 
 async def publish_pending(session: AsyncSession, send: Sender) -> int:
@@ -33,7 +38,7 @@ async def publish_pending(session: AsyncSession, send: Sender) -> int:
         event.attempts += 1
         try:
             send(event.task_name, event.queue, event.payload, event.correlation_id)
-        except Exception as exc:  # broker down: keep the row, retry next poll
+        except Exception as exc:  # broker down: keep the row, retry next wake
             log.warning("outbox_publish_failed", event_id=event.id, error=type(exc).__name__)
             break
         event.published_at = datetime.now(UTC)
@@ -47,14 +52,39 @@ def celery_sender(task_name: str, queue: str, payload: dict[str, Any], cid: str 
     celery_app.send_task(task_name, kwargs=payload, queue=queue, headers={"correlation_id": cid})
 
 
-async def run_relay(sessionmaker: async_sessionmaker[AsyncSession], interval: float = 0.5) -> None:
-    log.info("outbox_relay_started")
+async def _drain(sessionmaker: async_sessionmaker[AsyncSession]) -> None:
     while True:
-        try:
-            async with sessionmaker() as session:
-                published = await publish_pending(session, celery_sender)
-        except Exception as exc:  # database restart etc.: log and keep polling
-            log.error("outbox_relay_error", error=type(exc).__name__)
-            published = 0
+        async with sessionmaker() as session:
+            published = await publish_pending(session, celery_sender)
         if published < BATCH:
-            await asyncio.sleep(interval)
+            return
+
+
+async def run_relay(
+    sessionmaker: async_sessionmaker[AsyncSession],
+    *,
+    sweep_interval: float = 30.0,
+    stop_event: threading.Event | None = None,
+) -> None:
+    """Event-driven Postgres LISTEN/NOTIFY relay with a slow safety sweep for broker recovery."""
+    dsn = get_settings().database_url.get_secret_value().replace("+asyncpg", "")
+    log.info("outbox_relay_started", mode="listen_notify")
+    while not (stop_event and stop_event.is_set()):
+        conn: asyncpg.Connection | None = None
+        try:
+            conn = await asyncpg.connect(dsn)
+            wake = asyncio.Event()
+            await conn.add_listener(OUTBOX_CHANNEL, lambda *_, w=wake: w.set())
+            await _drain(sessionmaker)
+            while not (stop_event and stop_event.is_set()):
+                with contextlib.suppress(TimeoutError):
+                    await asyncio.wait_for(wake.wait(), timeout=sweep_interval)
+                wake.clear()
+                await _drain(sessionmaker)
+        except Exception as exc:
+            log.error("outbox_relay_error", error=type(exc).__name__)
+            await asyncio.sleep(2.0)
+        finally:
+            if conn is not None:
+                with contextlib.suppress(Exception):
+                    await conn.close()

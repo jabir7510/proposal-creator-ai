@@ -1,16 +1,20 @@
 """Job creation and the single state-transition function for jobs (CLAUDE.md section 12)."""
 
+import contextlib
 import uuid
 from datetime import UTC, datetime
 from typing import Any
 
 import structlog
+from redis.asyncio import Redis
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import get_settings
 from app.core.errors import ConflictError, NotFoundError
 from app.core.principal import Principal
 from app.models.jobs import TERMINAL_JOB_STATUSES, Job, JobStatus, OutboxEvent
+from app.schemas.jobs import JobOut
 
 ALLOWED: dict[JobStatus, frozenset[JobStatus]] = {
     JobStatus.QUEUED: frozenset({JobStatus.RUNNING, JobStatus.CANCELLED, JobStatus.FAILED}),
@@ -91,3 +95,23 @@ async def get_job_or_404(session: AsyncSession, principal: Principal, job_id: uu
     if job is None:
         raise NotFoundError("Job not found")
     return job
+
+
+def job_channel(job_id: uuid.UUID) -> str:
+    return f"job_events:{job_id}"
+
+
+async def publish_job_event(job: Job) -> None:
+    """Best-effort Redis Pub/Sub push so SSE listeners wake immediately without DB polling."""
+    payload = JobOut.model_validate(job).model_dump_json()
+    client: Redis | None = None
+    with contextlib.suppress(Exception):
+        client = Redis.from_url(
+            get_settings().redis_url.get_secret_value(),
+            socket_connect_timeout=1.0,
+            socket_timeout=1.0,
+        )
+        await client.publish(job_channel(job.id), payload)
+    if client is not None:
+        with contextlib.suppress(Exception):
+            await client.aclose()

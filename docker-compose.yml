@@ -146,11 +146,7 @@ services:
       redis: { condition: service_healthy }
       garage-init: { condition: service_completed_successfully }
 
-  outbox-relay: # publishes committed outbox events to Celery
-    <<: *worker
-    command: ["python", "-m", "app.workers.outbox_relay"]
-
-  worker: # single Celery worker for crawl, ingestion, analysis, documents, email
+  worker: # single Celery worker (runs LISTEN/NOTIFY outbox relay + all 5 queues)
     <<: *worker
     image: proposal-ai-worker:local
     build:
