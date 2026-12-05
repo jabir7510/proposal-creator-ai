@@ -70,6 +70,17 @@ class Settings(BaseSettings):
     email_require_approval: bool = True
     approval_requires_second_person: bool = True
 
+    # Uploads (phase 2). Files go to storage by presigned URL; the API never receives bytes.
+    upload_max_bytes: int = Field(25 * 1024 * 1024, ge=1024)
+    upload_max_files_per_prospect: int = Field(50, ge=1, le=1000)
+    archive_max_uncompressed_bytes: int = Field(200 * 1024 * 1024, ge=1024)
+    archive_max_ratio: int = Field(100, ge=2)
+    archive_max_entries: int = Field(10_000, ge=1)
+    malware_scanner: Literal["none", "clamav"] = "none"
+    clamav_host: str = "localhost"
+    clamav_port: int = 3310
+    # -- ingestion track settings: append above this line --
+
     crawler_max_pages: int = Field(50, ge=1, le=500)
     crawler_max_depth: int = Field(2, ge=0, le=5)
     crawler_per_host_concurrency: int = Field(2, ge=1, le=8)
@@ -83,6 +94,22 @@ class Settings(BaseSettings):
     estimation_contingency_base: Decimal = Decimal("0.15")
     estimation_contingency_high: Decimal = Decimal("0.25")
     proposal_validity_days: int = Field(30, ge=1, le=365)
+    # -- estimation track settings: append above this line --
+
+    # RAG and analysis (phases 4-5)
+    rag_top_k: int = Field(8, ge=1, le=50)
+    rag_candidate_k: int = Field(40, ge=1, le=200)
+    rag_chunk_tokens: int = Field(700, ge=100, le=2000)
+    rag_chunk_overlap_tokens: int = Field(80, ge=0, le=500)
+    analysis_max_input_tokens: int = Field(60_000, ge=1000)
+    # -- rag/analysis track settings: append above this line --
+
+    # Proposal rendering (phase 7)
+    renderer_timeout_seconds: int = Field(120, ge=10, le=900)
+    # -- proposal track settings: append above this line --
+
+    # Approval and email (phase 8)
+    # -- approval/email track settings: append above this line --
 
     @property
     def cors_origin_list(self) -> list[str]:
