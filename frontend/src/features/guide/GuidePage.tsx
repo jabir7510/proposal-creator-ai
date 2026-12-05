@@ -6,11 +6,11 @@ const ADMIN: GuideKey[] = ["capabilities", "rate-cards", "users"];
 const ROLES = [
   [
     "Super Admin",
-    "Full access to every operation: leads, documents, analysis, estimates, proposals, approval, sending, capabilities, rate cards, users and custom roles.",
+    "Full access to every operation, including approving and sending proposal emails.",
   ],
   [
-    "Custom roles",
-    "Created by Super Admin from Users & roles with any combination of permissions for your team.",
+    "Staff",
+    "Can perform all workspace operations except approving, rejecting, or sending proposal emails.",
   ],
 ] as const;
 

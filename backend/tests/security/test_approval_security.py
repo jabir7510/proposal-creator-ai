@@ -6,10 +6,11 @@ import pytest
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.permissions import Role
 from tests.approval_fixtures import *  # noqa: F403
 from tests.approval_fixtures import Team, approve_flow, draft
 from tests.approval_support import create_proposal
-from tests.integration.conftest import MakeMember, MakeWorkspace, Role, login
+from tests.integration.conftest import MakeMember, MakeWorkspace, login
 
 Z = "00000000-0000-0000-0000-000000000000"
 
@@ -47,7 +48,7 @@ async def test_other_workspace_gets_identical_404(
     make_member: MakeMember,
 ) -> None:
     delivery_id = await approve_flow(client, team)
-    outsider = await make_member(await make_workspace(), Role.ADMIN)
+    outsider = await make_member(await make_workspace(), Role.SUPER_ADMIN)
     headers = {**(await login(client, outsider)), "Idempotency-Key": "k1"}
     # The outsider's own workspace has a proposal too: IDs from it must not unlock ours.
     await create_proposal(session, outsider.workspace_id)
@@ -61,20 +62,20 @@ async def test_other_workspace_gets_identical_404(
 
 ALLOWED: dict[str, set[Role]] = {
     "approval": set(Role),
-    "submit": {Role.ADMIN, Role.SALES},
-    "approve": {Role.ADMIN, Role.APPROVER},
-    "reject": {Role.ADMIN, Role.APPROVER},
-    "email-draft": {Role.ADMIN, Role.SALES},
+    "submit": {Role.SUPER_ADMIN, Role.STAFF},
+    "approve": {Role.SUPER_ADMIN, Role.SUPER_ADMIN},
+    "reject": {Role.SUPER_ADMIN, Role.SUPER_ADMIN},
+    "email-draft": {Role.SUPER_ADMIN, Role.STAFF},
     "email-deliveries": set(Role),
     "delivery": set(Role),
-    "send": {Role.ADMIN, Role.APPROVER},
-    "cancel": {Role.ADMIN, Role.SALES, Role.APPROVER},
+    "send": {Role.SUPER_ADMIN, Role.SUPER_ADMIN},
+    "cancel": {Role.SUPER_ADMIN, Role.STAFF, Role.SUPER_ADMIN},
 }
 
 
 @pytest.mark.parametrize("role", list(Role))
 async def test_rbac_per_role(client: AsyncClient, team: Team, role: Role) -> None:
-    did = (await draft(client, team.headers[Role.SALES], team.pid)).json()["id"]
+    did = (await draft(client, team.headers[Role.STAFF], team.pid)).json()["id"]
     headers = {**team.headers[role], "Idempotency-Key": f"k-{role.value}"}
     for method, path in _endpoints(team.pid, did):
         name = path.rsplit("/", 1)[-1]
@@ -109,7 +110,7 @@ async def test_rbac_per_role(client: AsyncClient, team: Team, role: Role) -> Non
 async def test_email_draft_rejects_header_injection_and_bad_input(
     client: AsyncClient, team: Team, field: str, value: str | None
 ) -> None:
-    r = await draft(client, team.headers[Role.SALES], team.pid, **{field: value})
+    r = await draft(client, team.headers[Role.STAFF], team.pid, **{field: value})
     assert r.status_code == 422, r.text
     assert r.json()["error"]["code"] == "validation_error"
     assert any(
@@ -118,7 +119,7 @@ async def test_email_draft_rejects_header_injection_and_bad_input(
 
 
 async def test_email_draft_extra_fields_and_unicode(client: AsyncClient, team: Team) -> None:
-    sales = team.headers[Role.SALES]
+    sales = team.headers[Role.STAFF]
     r = await draft(client, sales, team.pid, bcc="victim@example.com")
     assert r.status_code == 422
     r = await draft(
@@ -135,15 +136,13 @@ async def test_recipient_domain_allowlist(
     from app.core.config import get_settings
 
     monkeypatch.setattr(get_settings(), "email_recipient_domain_allowlist", "example.org")
-    r = await draft(client, team.headers[Role.SALES], team.pid)
+    r = await draft(client, team.headers[Role.STAFF], team.pid)
     assert r.status_code == 400 and r.json()["error"]["code"] == "recipient_domain_not_allowed"
-    r = await draft(client, team.headers[Role.SALES], team.pid, recipient_email="cl@example.org")
+    r = await draft(client, team.headers[Role.STAFF], team.pid, recipient_email="cl@example.org")
     assert r.status_code == 200
 
 
 async def test_reviewer_is_read_only(client: AsyncClient, team: Team) -> None:
-    r = await client.get(
-        f"/api/v1/proposals/{team.pid}/approval", headers=team.headers[Role.REVIEWER]
-    )
+    r = await client.get(f"/api/v1/proposals/{team.pid}/approval", headers=team.headers[Role.STAFF])
     assert r.status_code == 200
     assert uuid.UUID(r.json()["proposal"]["id"]) == uuid.UUID(team.pid)

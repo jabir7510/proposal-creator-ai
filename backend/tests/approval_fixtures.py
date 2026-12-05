@@ -9,10 +9,11 @@ from httpx import AsyncClient, Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
+from app.core.permissions import Role
 from app.providers.email import OutgoingEmail
 from app.workers import tasks_email
 from tests.approval_support import SeededProposal, create_proposal
-from tests.integration.conftest import MakeMember, MakeWorkspace, Member, Role, login
+from tests.integration.conftest import MakeMember, MakeWorkspace, Member, login
 
 __all__ = [
     "FakeEmailProvider",
@@ -54,7 +55,7 @@ async def team(
     ws = await make_workspace()
     members = {role: await make_member(ws, role) for role in Role}
     headers = {role: await login(client, m) for role, m in members.items()}
-    proposal = await create_proposal(session, ws, owner_id=members[Role.SALES].user_id)
+    proposal = await create_proposal(session, ws, owner_id=members[Role.STAFF].user_id)
     return Team(ws, members, headers, proposal)
 
 
@@ -105,20 +106,20 @@ async def draft(
 
 async def approve_flow(client: AsyncClient, team: Team) -> str:
     """Sales drafts and submits; the approver approves. Returns the delivery id."""
-    r = await draft(client, team.headers[Role.SALES], team.pid)
+    r = await draft(client, team.headers[Role.STAFF], team.pid)
     assert r.status_code == 200, r.text
     r = await client.post(
-        f"/api/v1/proposals/{team.pid}/submit", json={}, headers=team.headers[Role.SALES]
+        f"/api/v1/proposals/{team.pid}/submit", json={}, headers=team.headers[Role.STAFF]
     )
     assert r.status_code == 200, r.text
     r = await client.post(
         f"/api/v1/proposals/{team.pid}/approve",
         json={"comment": "Looks right"},
-        headers=team.headers[Role.APPROVER],
+        headers=team.headers[Role.SUPER_ADMIN],
     )
     assert r.status_code == 200, r.text
     view = await client.get(
-        f"/api/v1/proposals/{team.pid}/approval", headers=team.headers[Role.SALES]
+        f"/api/v1/proposals/{team.pid}/approval", headers=team.headers[Role.STAFF]
     )
     delivery_id: str = view.json()["email"]["id"]
     return delivery_id
@@ -127,7 +128,7 @@ async def approve_flow(client: AsyncClient, team: Team) -> str:
 async def send(
     client: AsyncClient, team: Team, delivery_id: str, key: str | None = "send-1"
 ) -> Response:
-    headers = dict(team.headers[Role.APPROVER])
+    headers = dict(team.headers[Role.SUPER_ADMIN])
     if key is not None:
         headers["Idempotency-Key"] = key
     return await client.post(

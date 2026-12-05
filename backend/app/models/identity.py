@@ -1,20 +1,13 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import (
-    Boolean,
-    DateTime,
-    ForeignKey,
-    ForeignKeyConstraint,
-    Index,
-    String,
-    UniqueConstraint,
-)
+from sqlalchemy import Boolean, DateTime, ForeignKey, Index, String, UniqueConstraint
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
+from app.core.permissions import Role
 from app.db.base import Base
-from app.models.mixins import CreatedAt, Timestamps, UUIDPrimaryKey
+from app.models.mixins import CreatedAt, Timestamps, UUIDPrimaryKey, enum_column
 
 
 class Workspace(UUIDPrimaryKey, Timestamps, Base):
@@ -36,33 +29,9 @@ class User(UUIDPrimaryKey, Timestamps, Base):
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
 
 
-class WorkspaceRole(UUIDPrimaryKey, Timestamps, Base):
-    """Custom role created from the dashboard for a workspace."""
-
-    __tablename__ = "workspace_roles"
-    __table_args__ = (
-        UniqueConstraint("workspace_id", "name"),
-        UniqueConstraint("workspace_id", "id"),
-    )
-
-    workspace_id: Mapped[uuid.UUID] = mapped_column(
-        ForeignKey("workspaces.id", ondelete="CASCADE"), index=True
-    )
-    name: Mapped[str] = mapped_column(String(80))
-    description: Mapped[str] = mapped_column(String(300), default="")
-    permissions: Mapped[list[str]] = mapped_column(JSONB, default=list)
-
-
 class WorkspaceMembership(UUIDPrimaryKey, CreatedAt, Base):
     __tablename__ = "workspace_memberships"
-    __table_args__ = (
-        UniqueConstraint("workspace_id", "user_id"),
-        ForeignKeyConstraint(
-            ["workspace_id", "custom_role_id"],
-            ["workspace_roles.workspace_id", "workspace_roles.id"],
-            ondelete="RESTRICT",
-        ),
-    )
+    __table_args__ = (UniqueConstraint("workspace_id", "user_id"),)
 
     workspace_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("workspaces.id", ondelete="CASCADE"), index=True
@@ -70,8 +39,7 @@ class WorkspaceMembership(UUIDPrimaryKey, CreatedAt, Base):
     user_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("users.id", ondelete="CASCADE"), index=True
     )
-    is_super_admin: Mapped[bool] = mapped_column(Boolean, default=False)
-    custom_role_id: Mapped[uuid.UUID | None] = mapped_column(nullable=True, index=True)
+    role: Mapped[Role] = mapped_column(enum_column(Role, "role"))
 
 
 class RefreshToken(UUIDPrimaryKey, CreatedAt, Base):

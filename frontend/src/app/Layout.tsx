@@ -31,7 +31,7 @@ export function Layout() {
           <NavLink to="/leads">Leads</NavLink>
           <NavLink to="/admin/capabilities">Capabilities</NavLink>
           {isAdmin && <NavLink to="/admin/rate-cards">Rate cards</NavLink>}
-          {isAdmin && <NavLink to="/admin/users">Users &amp; roles</NavLink>}
+          {isAdmin && <NavLink to="/admin/users">Users</NavLink>}
           <NavLink to="/guide">Guide</NavLink>
         </nav>
         <CurrencySelect />
@@ -41,7 +41,9 @@ export function Layout() {
           </span>
           <span className="user-name">
             {me?.user.full_name}{" "}
-            <span className="user-role">{me?.is_super_admin ? "Super Admin" : me?.role}</span>
+            <span className="user-role">
+              {me?.role === "super_admin" ? "Super Admin" : "Staff"}
+            </span>
           </span>
           <button type="button" className="link" onClick={() => logout.mutate()}>
             Sign out

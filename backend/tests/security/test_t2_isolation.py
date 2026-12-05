@@ -6,7 +6,8 @@ import uuid
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from tests.integration.conftest import MakeMember, MakeWorkspace, Role, login
+from app.core.permissions import Role
+from tests.integration.conftest import MakeMember, MakeWorkspace, login
 from tests.t2_support import make_prospect, seed_results
 
 CAP = {
@@ -26,8 +27,8 @@ async def test_other_workspace_gets_404_everywhere(
     make_member: MakeMember,
 ) -> None:
     ws_owner, ws_other = await make_workspace(), await make_workspace()
-    owner = await login(client, await make_member(ws_owner, Role.ADMIN))
-    outsider = await login(client, await make_member(ws_other, Role.ADMIN))
+    owner = await login(client, await make_member(ws_owner, Role.SUPER_ADMIN))
+    outsider = await login(client, await make_member(ws_other, Role.SUPER_ADMIN))
     prospect = await make_prospect(session, ws_owner, problem_statement="x")
     _, req, evidence = await seed_results(session, ws_owner, prospect.id)
     cap = (await client.post("/api/v1/admin/capabilities", json=CAP, headers=owner)).json()
@@ -67,7 +68,7 @@ async def test_requirements_of_another_prospect_are_not_listed(
     make_member: MakeMember,
 ) -> None:
     ws = await make_workspace()
-    h = await login(client, await make_member(ws, Role.SALES))
+    h = await login(client, await make_member(ws, Role.STAFF))
     p1 = await make_prospect(session, ws)
     p2 = await make_prospect(session, ws)
     run1, _, _ = await seed_results(session, ws, p1.id)

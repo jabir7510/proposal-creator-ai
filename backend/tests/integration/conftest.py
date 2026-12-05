@@ -5,20 +5,19 @@ import subprocess
 import uuid
 from collections.abc import AsyncIterator, Awaitable, Callable, Iterator
 from dataclasses import dataclass
-from enum import StrEnum
 
 import asyncpg
 import pytest
 from httpx import ASGITransport, AsyncClient
-from sqlalchemy import event, select, text
+from sqlalchemy import event, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings, get_settings
-from app.core.permissions import Permission
+from app.core.permissions import Role
 from app.core.security import hash_password
 from app.db import session as db_session
 from app.main import create_app
-from app.models.identity import User, Workspace, WorkspaceMembership, WorkspaceRole
+from app.models.identity import User, Workspace, WorkspaceMembership
 from app.services.rate_limit import MemoryRateLimiter, get_rate_limiter
 
 PASSWORD = "correct-horse-battery-1"
@@ -86,35 +85,6 @@ async def client() -> AsyncIterator[AsyncClient]:
         yield c
 
 
-class Role(StrEnum):
-    """Test-only role presets mapped to Super Admin or workspace custom roles."""
-
-    ADMIN = "admin"
-    SALES = "sales"
-    APPROVER = "approver"
-    REVIEWER = "reviewer"
-
-
-_READ = {Permission.PROSPECT_READ, Permission.PROPOSAL_READ, Permission.CATALOG_READ}
-_TEST_ROLE_PERMISSIONS: dict[Role, list[str]] = {
-    Role.SALES: sorted(
-        _READ
-        | {
-            Permission.PROSPECT_WRITE,
-            Permission.DOCUMENT_WRITE,
-            Permission.ANALYSIS_RUN,
-            Permission.ESTIMATE_EDIT,
-            Permission.PROPOSAL_EDIT,
-            Permission.PROPOSAL_SUBMIT,
-        }
-    ),
-    Role.APPROVER: sorted(
-        _READ | {Permission.PROPOSAL_APPROVE, Permission.PROPOSAL_SEND, Permission.AUDIT_READ}
-    ),
-    Role.REVIEWER: sorted(_READ),
-}
-
-
 @dataclass
 class Member:
     user_id: uuid.UUID
@@ -147,40 +117,7 @@ def make_member(session: AsyncSession) -> MakeMember:
         )
         session.add(user)
         await session.flush()
-        if role == Role.ADMIN:
-            session.add(
-                WorkspaceMembership(
-                    workspace_id=workspace_id,
-                    user_id=user.id,
-                    is_super_admin=True,
-                    custom_role_id=None,
-                )
-            )
-        else:
-            custom_role = await session.scalar(
-                select(WorkspaceRole).where(
-                    WorkspaceRole.workspace_id == workspace_id,
-                    WorkspaceRole.name == role.value,
-                )
-            )
-            if custom_role is None:
-                custom_role = WorkspaceRole(
-                    id=uuid.uuid4(),
-                    workspace_id=workspace_id,
-                    name=role.value,
-                    description=f"Test {role.value} role",
-                    permissions=_TEST_ROLE_PERMISSIONS[role],
-                )
-                session.add(custom_role)
-                await session.flush()
-            session.add(
-                WorkspaceMembership(
-                    workspace_id=workspace_id,
-                    user_id=user.id,
-                    is_super_admin=False,
-                    custom_role_id=custom_role.id,
-                )
-            )
+        session.add(WorkspaceMembership(workspace_id=workspace_id, user_id=user.id, role=role))
         await session.commit()
         return Member(user.id, workspace_id, email, role)
 

@@ -10,6 +10,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import ConflictError
+from app.core.permissions import Role
 from app.core.principal import Principal
 from app.models.jobs import Job, JobStatus, OutboxEvent
 from app.providers.ai.base import EmbedKind, StructuredRequest
@@ -20,12 +21,12 @@ from app.services.idempotency import run_idempotent
 from app.services.outbox import publish_pending
 from app.workers.base import JobContext, PermanentJobError, TransientJobError, run_job
 from tests.fakes import FakeAIProvider, register_fake
-from tests.integration.conftest import MakeMember, MakeWorkspace, Role
+from tests.integration.conftest import MakeMember, MakeWorkspace
 
 
 async def _principal(make_workspace: MakeWorkspace, make_member: MakeMember) -> Principal:
-    m = await make_member(await make_workspace(), Role.ADMIN)
-    return Principal(m.user_id, m.workspace_id, "super_admin", m.email, "x", is_super_admin=True)
+    m = await make_member(await make_workspace(), Role.SUPER_ADMIN)
+    return Principal(m.user_id, m.workspace_id, m.role, m.email, "x")
 
 
 async def _job(session: AsyncSession, p: Principal, max_retries: int = 2) -> Job:

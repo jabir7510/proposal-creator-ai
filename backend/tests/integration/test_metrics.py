@@ -10,10 +10,11 @@ from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 from structlog.testing import capture_logs
 
+from app.core.permissions import Role
 from app.models.jobs import Job
 from app.services.jobs import create_job
 from app.workers.base import JobContext, run_job
-from tests.integration.conftest import MakeMember, MakeWorkspace, Member, QueryCounter, Role, login
+from tests.integration.conftest import MakeMember, MakeWorkspace, Member, QueryCounter, login
 
 API = "/api/v1"
 UUID_RE = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", re.I)
@@ -22,7 +23,7 @@ LEAD = {"company_name": "Acme Mutual", "problem_statement": "Slow quotes."}
 
 @pytest.fixture
 async def admin(make_workspace: MakeWorkspace, make_member: MakeMember) -> Member:
-    return await make_member(await make_workspace(), Role.ADMIN)
+    return await make_member(await make_workspace(), Role.SUPER_ADMIN)
 
 
 async def _scrape(client: AsyncClient, member: Member) -> str:
@@ -45,13 +46,13 @@ async def test_admin_gets_prometheus_text(client: AsyncClient, admin: Member) ->
         assert f"# TYPE {family}" in r.text
 
 
-@pytest.mark.parametrize("role", [Role.SALES, Role.APPROVER, Role.REVIEWER])
-async def test_non_admin_forbidden(
+@pytest.mark.parametrize("role", [Role.SUPER_ADMIN, Role.STAFF])
+async def test_metrics_accessible_to_workspace_roles(
     client: AsyncClient, make_workspace: MakeWorkspace, make_member: MakeMember, role: Role
 ) -> None:
     member = await make_member(await make_workspace(), role)
     r = await client.get(f"{API}/admin/metrics", headers=await login(client, member))
-    assert r.status_code == 403
+    assert r.status_code == 200
     assert (await client.get(f"{API}/admin/metrics")).status_code == 401
 
 

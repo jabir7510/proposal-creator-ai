@@ -8,10 +8,11 @@ import pytest
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.permissions import Role
 from app.models.crawl import CrawlPage, CrawlPageStatus
 from app.models.jobs import Job, JobStatus
 from tests import sample_files as files
-from tests.integration.conftest import MakeMember, MakeWorkspace, Role, login
+from tests.integration.conftest import MakeMember, MakeWorkspace, login
 from tests.integration.test_t1_documents import API, Flow, api, storage  # noqa: F401
 
 pytestmark = pytest.mark.usefixtures("database")
@@ -30,7 +31,7 @@ async def _setup(
     make_member: MakeMember,
 ) -> tuple[Flow, str, str, str, dict[str, str], dict[str, str]]:
     ws = await make_workspace()
-    owner = Flow(api, session, storage, await login(api, await make_member(ws, Role.SALES)))
+    owner = Flow(api, session, storage, await login(api, await make_member(ws, Role.STAFF)))
     pid = await owner.prospect()
     other_pid = await owner.prospect()
     doc_id, _ = await owner.upload(pid, "a.txt", b"confidential")
@@ -58,8 +59,8 @@ async def _setup(
         )
     )
     await session.commit()
-    outsider = await login(api, await make_member(await make_workspace(), Role.ADMIN))
-    same_ws_admin = await login(api, await make_member(ws, Role.ADMIN))
+    outsider = await login(api, await make_member(await make_workspace(), Role.SUPER_ADMIN))
+    same_ws_admin = await login(api, await make_member(ws, Role.SUPER_ADMIN))
     return owner, pid, other_pid, doc_id, outsider, same_ws_admin
 
 

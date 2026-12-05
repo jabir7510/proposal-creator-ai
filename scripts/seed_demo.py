@@ -20,6 +20,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
+from app.core.permissions import Role
 from app.core.security import hash_password_async
 from app.db.session import get_engine, get_sessionmaker
 from app.models.identity import User, Workspace, WorkspaceMembership
@@ -31,7 +32,7 @@ DEMO_PROSPECT = "Northwind Mutual Insurance (fictional)"
 
 WORKSPACE_SLUG = "ainsurtech-demo"
 USERS = [
-    ("admin@ainsurtech-demo.example.com", "Demo Admin"),
+    ("admin@ainsurtech-demo.example.com", "Demo Admin", Role.SUPER_ADMIN),
 ]
 
 
@@ -57,7 +58,7 @@ async def main() -> int:
         await session.execute(
             insert(User)
             .values(
-                [{"email": e, "full_name": n, "password_hash": password_hash} for e, n in USERS]
+                [{"email": e, "full_name": n, "password_hash": password_hash} for e, n, _ in USERS]
             )
             .on_conflict_do_nothing(index_elements=["email"])
         )
@@ -71,15 +72,7 @@ async def main() -> int:
         await session.execute(
             insert(WorkspaceMembership)
             .values(
-                [
-                    {
-                        "workspace_id": workspace_id,
-                        "user_id": ids[e],
-                        "is_super_admin": True,
-                        "custom_role_id": None,
-                    }
-                    for e, _ in USERS
-                ]
+                [{"workspace_id": workspace_id, "user_id": ids[e], "role": r} for e, _, r in USERS]
             )
             .on_conflict_do_nothing(index_elements=["workspace_id", "user_id"])
         )

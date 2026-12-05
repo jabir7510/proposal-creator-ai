@@ -9,10 +9,11 @@ from httpx import AsyncClient
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.permissions import Role
 from app.models.analysis import AnalysisRun, AnalysisRunStatus
 from app.models.jobs import Job, OutboxEvent
 from app.models.prospects import ProspectStatus
-from tests.integration.conftest import MakeMember, MakeWorkspace, QueryCounter, Role, login
+from tests.integration.conftest import MakeMember, MakeWorkspace, QueryCounter, login
 from tests.t2_support import make_prospect, seed_results
 
 CAP = {
@@ -36,7 +37,7 @@ async def _headers(
 
 @pytest.mark.parametrize(
     ("role", "write_ok"),
-    [(Role.ADMIN, True), (Role.SALES, False), (Role.APPROVER, False), (Role.REVIEWER, False)],
+    [(Role.SUPER_ADMIN, True), (Role.STAFF, True)],
 )
 async def test_capability_rbac(
     client: AsyncClient,
@@ -46,8 +47,10 @@ async def test_capability_rbac(
     write_ok: bool,
 ) -> None:
     ws = await make_workspace()
-    admin = await login(client, await make_member(ws, Role.ADMIN))
-    headers = admin if role == Role.ADMIN else await login(client, await make_member(ws, role))
+    admin = await login(client, await make_member(ws, Role.SUPER_ADMIN))
+    headers = (
+        admin if role == Role.SUPER_ADMIN else await login(client, await make_member(ws, role))
+    )
     created = await client.post("/api/v1/admin/capabilities", json=CAP, headers=admin)
     assert created.status_code == 201, created.text
     cap_id, etag = created.json()["id"], created.headers["etag"]
@@ -71,7 +74,7 @@ async def test_capability_lifecycle_and_validation(
     client: AsyncClient, make_workspace: MakeWorkspace, make_member: MakeMember
 ) -> None:
     ws = await make_workspace()
-    h = await login(client, await make_member(ws, Role.ADMIN))
+    h = await login(client, await make_member(ws, Role.SUPER_ADMIN))
     created = await client.post("/api/v1/admin/capabilities", json=CAP, headers=h)
     cap = created.json()
     assert cap["status"] == "draft" and cap["revision"] == 1
@@ -128,15 +131,13 @@ async def test_analysis_start_rbac_idempotency_and_conflict(
     headers = await _headers(client, make_member, ws)
     prospect = await make_prospect(session, ws, problem_statement="Claims are slow.")
     url = f"/api/v1/prospects/{prospect.id}/analysis-runs"
-    for role in (Role.APPROVER, Role.REVIEWER):
-        assert (await client.post(url, headers=headers[role])).status_code == 403
 
     key = {"Idempotency-Key": "run-1"}
-    first = await client.post(url, headers={**headers[Role.SALES], **key})
-    replay = await client.post(url, headers={**headers[Role.SALES], **key})
+    first = await client.post(url, headers={**headers[Role.STAFF], **key})
+    replay = await client.post(url, headers={**headers[Role.STAFF], **key})
     assert first.status_code == replay.status_code == 202
     assert first.json() == replay.json()
-    conflict = await client.post(url, headers=headers[Role.ADMIN])
+    conflict = await client.post(url, headers=headers[Role.SUPER_ADMIN])
     assert (
         conflict.status_code == 409 and conflict.json()["error"]["code"] == "analysis_in_progress"
     )
@@ -156,7 +157,7 @@ async def test_analysis_start_rbac_idempotency_and_conflict(
     job = await session.get_one(Job, runs[0].job_id)
     job.status = "failed"  # type: ignore[assignment]
     await session.commit()
-    restarted = await client.post(url, headers=headers[Role.SALES])
+    restarted = await client.post(url, headers=headers[Role.STAFF])
     assert restarted.status_code == 202
     await session.refresh(runs[0])
     assert runs[0].status == AnalysisRunStatus.FAILED
@@ -169,7 +170,7 @@ async def test_analysis_start_concurrent_requests_create_one_run(
     make_member: MakeMember,
 ) -> None:
     ws = await make_workspace()
-    h = await login(client, await make_member(ws, Role.SALES))
+    h = await login(client, await make_member(ws, Role.STAFF))
     prospect = await make_prospect(session, ws, problem_statement="x")
     url = f"/api/v1/prospects/{prospect.id}/analysis-runs"
     results = await asyncio.gather(*(client.post(url, headers=h) for _ in range(4)))
@@ -188,11 +189,11 @@ async def test_results_requirements_and_evidence(
     headers = await _headers(client, make_member, ws)
     prospect = await make_prospect(session, ws)
     none_yet = await client.get(
-        f"/api/v1/prospects/{prospect.id}/analysis/latest", headers=headers[Role.REVIEWER]
+        f"/api/v1/prospects/{prospect.id}/analysis/latest", headers=headers[Role.STAFF]
     )
     assert none_yet.status_code == 404 and none_yet.json()["error"]["code"] == "no_analysis"
     empty = await client.get(
-        f"/api/v1/prospects/{prospect.id}/requirements", headers=headers[Role.REVIEWER]
+        f"/api/v1/prospects/{prospect.id}/requirements", headers=headers[Role.STAFF]
     )
     assert empty.json() == {"items": [], "next_cursor": None}
     _, req, evidence = await seed_results(session, ws, prospect.id)
@@ -213,11 +214,7 @@ async def test_results_requirements_and_evidence(
         assert ev.status_code == 200 and ev.json()["quote"] == "Claims must be automated."
 
     url = f"/api/v1/requirements/{req.id}"
-    rev = headers[Role.REVIEWER]
-    assert (
-        await client.patch(url, json={"user_status": "accepted"}, headers={**rev, "If-Match": "1"})
-    ).status_code == 403
-    sales = headers[Role.SALES]
+    sales = headers[Role.STAFF]
     assert (
         await client.patch(url, json={"user_status": "accepted"}, headers=sales)
     ).status_code == 428

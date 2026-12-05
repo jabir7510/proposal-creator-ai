@@ -2,7 +2,7 @@ import uuid
 from dataclasses import dataclass
 
 from app.core.errors import PermissionDeniedError
-from app.core.permissions import ALL_PERMISSIONS, Permission
+from app.core.permissions import ROLE_PERMISSIONS, Permission, Role
 
 
 @dataclass(frozen=True)
@@ -11,18 +11,16 @@ class Principal:
 
     user_id: uuid.UUID
     workspace_id: uuid.UUID
-    role: str
+    role: Role
     email: str
     full_name: str
-    is_super_admin: bool = False
-    permissions: frozenset[Permission] = frozenset()
-    custom_role_id: uuid.UUID | None = None
 
-    def effective_permissions(self) -> frozenset[Permission]:
-        return ALL_PERMISSIONS if self.is_super_admin else self.permissions
+    @property
+    def is_super_admin(self) -> bool:
+        return self.role == Role.SUPER_ADMIN
 
     def can(self, permission: Permission) -> bool:
-        return self.is_super_admin or permission in self.permissions
+        return permission in ROLE_PERMISSIONS[self.role]
 
     def require(self, permission: Permission) -> None:
         if not self.can(permission):

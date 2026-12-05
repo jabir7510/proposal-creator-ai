@@ -3,17 +3,18 @@ from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from tests.integration.conftest import PASSWORD, MakeMember, MakeWorkspace, Role, login
+from app.core.permissions import Role
+from tests.integration.conftest import PASSWORD, MakeMember, MakeWorkspace, login
 
 
 async def test_login_me_refresh_logout(
     client: AsyncClient, make_workspace: MakeWorkspace, make_member: MakeMember
 ) -> None:
-    member = await make_member(await make_workspace(), Role.SALES)
+    member = await make_member(await make_workspace(), Role.STAFF)
     headers = await login(client, member)
     me = await client.get("/api/v1/me", headers=headers)
     assert me.status_code == 200
-    assert me.json()["role"] == "sales"
+    assert me.json()["role"] == "staff"
     assert "proposal:approve" not in me.json()["permissions"]
 
     csrf = client.cookies["pa_csrf"]
@@ -34,7 +35,7 @@ async def test_login_me_refresh_logout(
 async def test_invalid_credentials_are_generic(
     client: AsyncClient, make_workspace: MakeWorkspace, make_member: MakeMember
 ) -> None:
-    member = await make_member(await make_workspace(), Role.SALES)
+    member = await make_member(await make_workspace(), Role.STAFF)
     wrong = await client.post(
         "/api/v1/auth/login", json={"email": member.email, "password": "x" * 20}
     )
@@ -67,7 +68,7 @@ async def test_audit_log_is_append_only(
     make_workspace: MakeWorkspace,
     make_member: MakeMember,
 ) -> None:
-    member = await make_member(await make_workspace(), Role.SALES)
+    member = await make_member(await make_workspace(), Role.STAFF)
     await login(client, member)
     for statement in ("UPDATE audit_events SET action = 'x'", "DELETE FROM audit_events"):
         try:
@@ -82,7 +83,7 @@ async def test_failed_logins_elsewhere_do_not_lock_out_the_user(
     client: AsyncClient, make_workspace: MakeWorkspace, make_member: MakeMember
 ) -> None:
     """Finding 6: the email limit is keyed by email+IP."""
-    member = await make_member(await make_workspace(), Role.SALES)
+    member = await make_member(await make_workspace(), Role.STAFF)
     attacker = {"X-Forwarded-For": "ignored"}  # client IP is never taken from headers
     for _ in range(12):
         await client.post(

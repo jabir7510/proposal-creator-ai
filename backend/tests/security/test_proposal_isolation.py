@@ -4,7 +4,8 @@ import uuid
 
 from httpx import AsyncClient
 
-from tests.integration.conftest import MakeMember, MakeWorkspace, Role, login
+from app.core.permissions import Role
+from tests.integration.conftest import MakeMember, MakeWorkspace, login
 
 API = "/api/v1"
 
@@ -12,8 +13,8 @@ API = "/api/v1"
 async def test_other_workspace_gets_identical_404(
     client: AsyncClient, make_workspace: MakeWorkspace, make_member: MakeMember
 ) -> None:
-    owner = await login(client, await make_member(await make_workspace(), Role.SALES))
-    outsider = await login(client, await make_member(await make_workspace(), Role.ADMIN))
+    owner = await login(client, await make_member(await make_workspace(), Role.STAFF))
+    outsider = await login(client, await make_member(await make_workspace(), Role.SUPER_ADMIN))
     lead = await client.post(f"{API}/prospects", json={"company_name": "Acme"}, headers=owner)
     pid = lead.json()["id"]
     created = await client.post(f"{API}/prospects/{pid}/proposals", json={}, headers=owner)
@@ -48,7 +49,7 @@ async def test_other_workspace_gets_identical_404(
 async def test_workspace_or_estimate_in_body_is_rejected(
     client: AsyncClient, make_workspace: MakeWorkspace, make_member: MakeMember
 ) -> None:
-    owner = await login(client, await make_member(await make_workspace(), Role.SALES))
+    owner = await login(client, await make_member(await make_workspace(), Role.STAFF))
     lead = await client.post(f"{API}/prospects", json={"company_name": "Acme"}, headers=owner)
     pid = lead.json()["id"]
     r = await client.post(

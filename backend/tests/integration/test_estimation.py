@@ -15,6 +15,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
+from app.core.permissions import Role
 from app.domain.contracts import EstimateStatus, RequirementRef, WbsDraft
 from app.models.audit import AuditEvent
 from app.models.estimation import Estimate, EstimateState
@@ -23,7 +24,7 @@ from app.providers.ai.base import AIProviderError, StructuredRequest, Usage
 from app.services import analysis_read, estimate_read, wbs_drafting
 from app.workers.base import run_job
 from app.workers.tasks_estimation import draft_wbs
-from tests.integration.conftest import MakeMember, MakeWorkspace, Member, QueryCounter, Role, login
+from tests.integration.conftest import MakeMember, MakeWorkspace, Member, QueryCounter, login
 
 pytestmark = pytest.mark.usefixtures("database")
 API = "/api/v1"
@@ -58,8 +59,8 @@ async def setup_ws(
     make_member: MakeMember,
 ) -> Ctx:
     ws = await make_workspace()
-    sales, admin = await make_member(ws, Role.SALES), await make_member(ws, Role.ADMIN)
-    approver = await make_member(ws, Role.APPROVER)
+    sales, admin = await make_member(ws, Role.STAFF), await make_member(ws, Role.SUPER_ADMIN)
+    approver = await make_member(ws, Role.SUPER_ADMIN)
     await seed.seed_estimation(session, ws, admin.user_id, approver.user_id)
     h_sales, h_admin = await login(client, sales), await login(client, admin)
     created = await client.post(
@@ -495,10 +496,8 @@ async def test_get_current_query_count(
 @pytest.mark.parametrize(
     ("role", "read", "edit", "manage_cards"),
     [
-        (Role.ADMIN, 200, 202, 200),
-        (Role.SALES, 200, 202, 403),
-        (Role.APPROVER, 200, 403, 403),
-        (Role.REVIEWER, 200, 403, 403),
+        (Role.SUPER_ADMIN, 200, 202, 200),
+        (Role.STAFF, 200, 202, 200),
     ],
 )
 async def test_rbac(
@@ -621,7 +620,7 @@ async def test_rate_card_four_eyes(
     url, etag = f"{base}/{created.json()['id']}/approve", created.headers["ETag"]
     same = await client.post(url, headers={**ctx.h_admin, "If-Match": etag})
     assert same.status_code == 409 and same.json()["error"]["code"] == "same_person_approval"
-    other = await login(client, await make_member(ctx.ws, Role.ADMIN))
+    other = await login(client, await make_member(ctx.ws, Role.SUPER_ADMIN))
     ok = await client.post(url, headers={**other, "If-Match": etag})
     assert ok.status_code == 200 and ok.json()["approved_by"] != ok.json()["created_by"]
 

@@ -10,6 +10,7 @@ from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
+from app.core.permissions import Role
 from app.db.session import get_sessionmaker
 from app.models.audit import AuditEvent
 from app.models.identity import PasswordResetRequest, RefreshToken, User
@@ -17,7 +18,7 @@ from app.models.jobs import OutboxEvent
 from app.providers.email import EmailUnavailableError
 from app.services import password_reset
 from tests.approval_fixtures import FakeEmailProvider
-from tests.integration.conftest import PASSWORD, MakeMember, MakeWorkspace, Role, login
+from tests.integration.conftest import PASSWORD, MakeMember, MakeWorkspace, login
 
 NEW_PASSWORD = "a-brand-new-passphrase-7"
 
@@ -48,7 +49,7 @@ async def test_full_reset_flow_and_link_is_single_use(
     make_workspace: MakeWorkspace,
     make_member: MakeMember,
 ) -> None:
-    member = await make_member(await make_workspace(), Role.SALES)
+    member = await make_member(await make_workspace(), Role.STAFF)
     await login(client, member)  # an existing session that must end after the reset
     await request(client, member.email)
     outbox = await session.scalar(
@@ -94,7 +95,7 @@ async def test_unknown_or_inactive_email_gets_the_same_answer_and_nothing_is_sen
     make_workspace: MakeWorkspace,
     make_member: MakeMember,
 ) -> None:
-    member = await make_member(await make_workspace(), Role.SALES)
+    member = await make_member(await make_workspace(), Role.STAFF)
     await session.execute(update(User).where(User.id == member.user_id).values(is_active=False))
     await session.commit()
     await request(client, "nobody-here@example.com")
@@ -122,7 +123,7 @@ async def test_expired_link_is_refused(
     make_workspace: MakeWorkspace,
     make_member: MakeMember,
 ) -> None:
-    member = await make_member(await make_workspace(), Role.APPROVER)
+    member = await make_member(await make_workspace(), Role.SUPER_ADMIN)
     await request(client, member.email)
     _, token = await deliver(session)
     await session.execute(
@@ -141,7 +142,7 @@ async def test_send_is_idempotent_and_a_failed_connection_sends_nothing(
     make_workspace: MakeWorkspace,
     make_member: MakeMember,
 ) -> None:
-    member = await make_member(await make_workspace(), Role.SALES)
+    member = await make_member(await make_workspace(), Role.STAFF)
     await request(client, member.email)
     reset_id = await session.scalar(select(PasswordResetRequest.id))
     assert reset_id is not None

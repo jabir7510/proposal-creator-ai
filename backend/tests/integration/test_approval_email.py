@@ -10,6 +10,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
+from app.core.permissions import Role
 from app.models.audit import AuditEvent
 from app.models.jobs import Job, JobStatus, OutboxEvent
 from app.models.proposals import (
@@ -39,7 +40,7 @@ from tests.approval_fixtures import (
     send,
 )
 from tests.approval_support import create_proposal, revise
-from tests.integration.conftest import QueryCounter, Role
+from tests.integration.conftest import QueryCounter
 
 ES = EmailDeliveryStatus
 
@@ -114,9 +115,7 @@ async def test_approval_view_shows_binding_links_and_history(
 ) -> None:
     await approve_flow(client, team)
     query_counter.count = 0
-    r = await client.get(
-        f"/api/v1/proposals/{team.pid}/approval", headers=team.headers[Role.REVIEWER]
-    )
+    r = await client.get(f"/api/v1/proposals/{team.pid}/approval", headers=team.headers[Role.STAFF])
     assert r.status_code == 200, r.text
     assert query_counter.count <= 8  # auth (2) + proposal, revision, artifacts, history, email
     view = r.json()
@@ -129,7 +128,7 @@ async def test_approval_view_shows_binding_links_and_history(
     assert view["pdf"]["url_expires_in_seconds"] == 300 and "X-Amz-Signature" in view["pdf"]["url"]
     assert [p["page"] for p in view["previews"]] == [1]
     assert [e["decision"] for e in view["history"]] == ["approved", "submitted"]
-    assert view["history"][0]["actor_name"] == "Approver"
+    assert view["history"][0]["actor_name"] == "Super_Admin"
     assert view["email"]["status"] == "approved"
     assert view["email_send_enabled"] is False
 
@@ -139,13 +138,13 @@ async def test_approval_view_shows_binding_links_and_history(
 
 @pytest.mark.usefixtures("send_enabled")
 async def test_unapproved_send_is_refused(client: AsyncClient, team: Team) -> None:
-    r = await draft(client, team.headers[Role.SALES], team.pid)
+    r = await draft(client, team.headers[Role.STAFF], team.pid)
     delivery_id = r.json()["id"]
     assert (await send(client, team, delivery_id)).json()["error"][
         "code"
     ] == "proposal_not_approved"
     await client.post(
-        f"/api/v1/proposals/{team.pid}/submit", json={}, headers=team.headers[Role.SALES]
+        f"/api/v1/proposals/{team.pid}/submit", json={}, headers=team.headers[Role.STAFF]
     )
     r = await send(client, team, delivery_id, key="send-2")
     assert r.status_code == 409 and r.json()["error"]["code"] == "proposal_not_approved"
@@ -169,14 +168,14 @@ async def test_edit_after_approval_invalidates_it_and_blocks_sending(
     client: AsyncClient, session: AsyncSession, team: Team
 ) -> None:
     delivery_id = await approve_flow(client, team)
-    await revise(session, uuid.UUID(team.pid), team.members[Role.SALES].user_id)
+    await revise(session, uuid.UUID(team.pid), team.members[Role.STAFF].user_id)
 
     assert (await _proposal(session, team)).status == ProposalStatus.DRAFT
     assert (await _delivery(session, delivery_id)).status == ES.CANCELLED
     r = await send(client, team, delivery_id)
     assert r.status_code == 409 and r.json()["error"]["code"] == "proposal_not_approved"
     view = (
-        await client.get(f"/api/v1/proposals/{team.pid}/approval", headers=team.headers[Role.SALES])
+        await client.get(f"/api/v1/proposals/{team.pid}/approval", headers=team.headers[Role.STAFF])
     ).json()
     assert view["binding"] is None and view["history"][0]["decision"] == "invalidated"
     assert view["revision"]["number"] == 2
@@ -230,11 +229,11 @@ async def test_email_changed_after_approval_is_refused(
 
 @pytest.mark.usefixtures("send_enabled")
 async def test_draft_is_locked_once_submitted(client: AsyncClient, team: Team) -> None:
-    await draft(client, team.headers[Role.SALES], team.pid)
+    await draft(client, team.headers[Role.STAFF], team.pid)
     await client.post(
-        f"/api/v1/proposals/{team.pid}/submit", json={}, headers=team.headers[Role.SALES]
+        f"/api/v1/proposals/{team.pid}/submit", json={}, headers=team.headers[Role.STAFF]
     )
-    r = await draft(client, team.headers[Role.SALES], team.pid, subject="Changed")
+    r = await draft(client, team.headers[Role.STAFF], team.pid, subject="Changed")
     assert r.status_code == 409 and r.json()["error"]["code"] == "email_locked"
 
 
@@ -250,14 +249,14 @@ async def test_modified_artifact_bytes_are_refused(client: AsyncClient, team: Te
 
 
 async def test_approval_rechecks_artifact_bytes(client: AsyncClient, team: Team) -> None:
-    await draft(client, team.headers[Role.SALES], team.pid)
+    await draft(client, team.headers[Role.STAFF], team.pid)
     await client.post(
-        f"/api/v1/proposals/{team.pid}/submit", json={}, headers=team.headers[Role.SALES]
+        f"/api/v1/proposals/{team.pid}/submit", json={}, headers=team.headers[Role.STAFF]
     )
     storage = get_storage()
     await storage.put_bytes(storage.artifacts, team.proposal.pdf_key, b"%PDF-x", "application/pdf")
     r = await client.post(
-        f"/api/v1/proposals/{team.pid}/approve", json={}, headers=team.headers[Role.APPROVER]
+        f"/api/v1/proposals/{team.pid}/approve", json={}, headers=team.headers[Role.SUPER_ADMIN]
     )
     assert r.status_code == 409 and r.json()["error"]["code"] == "artifact_checksum_mismatch"
 
@@ -286,7 +285,7 @@ async def test_self_approval(
     second_person: bool,
 ) -> None:
     monkeypatch.setattr(get_settings(), "approval_requires_second_person", second_person)
-    admin = team.headers[Role.ADMIN]
+    admin = team.headers[Role.SUPER_ADMIN]
     # Super admin can do any operation, including approving their own submission.
     await draft(client, admin, team.pid)
     assert (
@@ -299,7 +298,7 @@ async def test_self_approval(
 async def test_submit_requires_pdf_and_draft(
     client: AsyncClient, session: AsyncSession, team: Team
 ) -> None:
-    sales = team.headers[Role.SALES]
+    sales = team.headers[Role.STAFF]
     r = await client.post(f"/api/v1/proposals/{team.pid}/submit", json={}, headers=sales)
     assert r.status_code == 409 and r.json()["error"]["code"] == "email_draft_missing"
     bare = await create_proposal(session, team.workspace_id, with_revision=False)
@@ -317,7 +316,7 @@ async def test_submit_requires_pdf_and_draft(
 
 
 async def test_reject_then_resubmit(client: AsyncClient, session: AsyncSession, team: Team) -> None:
-    sales, approver = team.headers[Role.SALES], team.headers[Role.APPROVER]
+    sales, approver = team.headers[Role.STAFF], team.headers[Role.SUPER_ADMIN]
     first = (await draft(client, sales, team.pid)).json()["id"]
     await client.post(f"/api/v1/proposals/{team.pid}/submit", json={}, headers=sales)
     r = await client.post(
@@ -344,7 +343,7 @@ async def test_cancelling_an_approved_email_voids_the_approval(
     delivery_id = await approve_flow(client, team)
     r = await client.post(
         f"/api/v1/proposals/{team.pid}/email-deliveries/{delivery_id}/cancel",
-        headers=team.headers[Role.SALES],
+        headers=team.headers[Role.STAFF],
     )
     assert r.status_code == 200 and r.json()["status"] == "cancelled"
     assert (await _proposal(session, team)).status == ProposalStatus.DRAFT
@@ -354,13 +353,13 @@ async def test_cancelling_an_approved_email_voids_the_approval(
     assert last == ApprovalDecision.INVALIDATED
     r = await client.post(
         f"/api/v1/proposals/{team.pid}/email-deliveries/{delivery_id}/cancel",
-        headers=team.headers[Role.SALES],
+        headers=team.headers[Role.STAFF],
     )
     assert r.status_code == 409 and r.json()["error"]["code"] == "invalid_email_transition"
 
 
 async def test_list_and_get_deliveries(client: AsyncClient, team: Team) -> None:
-    sales = team.headers[Role.SALES]
+    sales = team.headers[Role.STAFF]
     first = (await draft(client, sales, team.pid)).json()["id"]
     await client.post(
         f"/api/v1/proposals/{team.pid}/email-deliveries/{first}/cancel", headers=sales
@@ -553,7 +552,7 @@ async def test_review_is_resolved_by_a_person_without_resending(
     delivery_id, job_id = await _queued(client, team)
     url = f"/api/v1/proposals/{team.pid}/email-deliveries/{delivery_id}/resolve-review"
     body = {"delivered": delivered, "note": "Checked the provider log"}
-    early = await client.post(url, json=body, headers=team.headers[Role.APPROVER])
+    early = await client.post(url, json=body, headers=team.headers[Role.SUPER_ADMIN])
     assert early.status_code == 409 and early.json()["error"]["code"] == "not_in_review"
 
     await session.execute(
@@ -567,11 +566,11 @@ async def test_review_is_resolved_by_a_person_without_resending(
     await session.commit()
     await attempt(uuid.UUID(job_id), uuid.UUID(delivery_id))
 
-    assert (await client.post(url, json=body, headers=team.headers[Role.SALES])).status_code == 403
-    r = await client.post(url, json=body, headers=team.headers[Role.APPROVER])
+    assert (await client.post(url, json=body, headers=team.headers[Role.STAFF])).status_code == 403
+    r = await client.post(url, json=body, headers=team.headers[Role.SUPER_ADMIN])
     assert r.status_code == 200 and r.json()["status"] == final.value
     assert fake_smtp.connects == 0  # resolution never sends
     expected = ProposalStatus.SENT if delivered else ProposalStatus.APPROVED
     assert (await _proposal(session, team)).status == expected
-    again = await client.post(url, json=body, headers=team.headers[Role.APPROVER])
+    again = await client.post(url, json=body, headers=team.headers[Role.SUPER_ADMIN])
     assert again.status_code == 409

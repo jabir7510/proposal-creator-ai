@@ -3,7 +3,8 @@
 import pytest
 from httpx import AsyncClient
 
-from tests.integration.conftest import MakeMember, MakeWorkspace, Role, login
+from app.core.permissions import Role
+from tests.integration.conftest import MakeMember, MakeWorkspace, login
 
 pytestmark = pytest.mark.usefixtures("database")
 
@@ -16,8 +17,8 @@ LEAD = {
 async def test_other_workspace_cannot_read_or_change(
     client: AsyncClient, make_workspace: MakeWorkspace, make_member: MakeMember
 ) -> None:
-    owner = await make_member(await make_workspace(), Role.SALES)
-    outsider = await make_member(await make_workspace(), Role.ADMIN)
+    owner = await make_member(await make_workspace(), Role.STAFF)
+    outsider = await make_member(await make_workspace(), Role.SUPER_ADMIN)
     h_owner, h_out = await login(client, owner), await login(client, outsider)
 
     created = await client.post("/api/v1/prospects", json=LEAD, headers=h_owner)
@@ -45,7 +46,7 @@ async def test_other_workspace_cannot_read_or_change(
 async def test_workspace_in_body_is_ignored(
     client: AsyncClient, make_workspace: MakeWorkspace, make_member: MakeMember
 ) -> None:
-    member = await make_member(await make_workspace(), Role.SALES)
+    member = await make_member(await make_workspace(), Role.STAFF)
     other_ws = await make_workspace()
     headers = await login(client, member)
     response = await client.post(

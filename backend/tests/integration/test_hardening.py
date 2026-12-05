@@ -6,8 +6,9 @@ from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
+from app.core.permissions import Role
 from app.models.analysis import AIUsageRecord
-from tests.integration.conftest import MakeMember, MakeWorkspace, Role, login
+from tests.integration.conftest import MakeMember, MakeWorkspace, login
 from tests.t2_support import make_prospect, seed_results
 
 
@@ -18,7 +19,7 @@ async def test_analysis_refused_when_lead_ai_budget_is_used(
     make_member: MakeMember,
 ) -> None:
     ws = await make_workspace()
-    sales = await login(client, await make_member(ws, Role.SALES))
+    sales = await login(client, await make_member(ws, Role.STAFF))
     prospect = await make_prospect(session, ws)
     other = await make_prospect(session, ws)
     run, _, _ = await seed_results(session, ws, prospect.id)
@@ -49,8 +50,8 @@ async def test_render_and_send_are_rate_limited(
     client: AsyncClient, make_workspace: MakeWorkspace, make_member: MakeMember
 ) -> None:
     ws = await make_workspace()
-    sales = await login(client, await make_member(ws, Role.SALES))
-    approver = await login(client, await make_member(ws, Role.APPROVER))
+    sales = await login(client, await make_member(ws, Role.STAFF))
+    approver = await login(client, await make_member(ws, Role.SUPER_ADMIN))
 
     render = f"/api/v1/proposals/{uuid.uuid4()}/generate-artifacts"
     codes = [(await client.post(render, headers=sales)).status_code for _ in range(31)]

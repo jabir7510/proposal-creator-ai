@@ -1,6 +1,7 @@
 from httpx import AsyncClient
 
-from tests.integration.conftest import MakeMember, MakeWorkspace, Role, login
+from app.core.permissions import Role
+from tests.integration.conftest import MakeMember, MakeWorkspace, login
 
 ANSWERS = [
     "Desert Re Brokers",
@@ -33,7 +34,7 @@ async def test_chat_creates_lead_with_consent(
     ws = await make_workspace(slug="intake-ws")
     _, replies = await _chat(client, "yes")
     assert replies[-1]["status"] == "completed"
-    headers = await login(client, await make_member(ws, Role.SALES))
+    headers = await login(client, await make_member(ws, Role.STAFF))
     leads = (await client.get("/api/v1/prospects", headers=headers)).json()["items"]
     assert [(p["company_name"], p["lead_source"], p["industry"]) for p in leads] == [
         ("Desert Re Brokers", "chatbot", None)
@@ -46,7 +47,7 @@ async def test_chat_declined_keeps_nothing(
     ws = await make_workspace(slug="intake-ws")
     _, replies = await _chat(client, "no")
     assert replies[-1]["status"] == "declined"
-    headers = await login(client, await make_member(ws, Role.SALES))
+    headers = await login(client, await make_member(ws, Role.STAFF))
     assert (await client.get("/api/v1/prospects", headers=headers)).json()["items"] == []
 
 

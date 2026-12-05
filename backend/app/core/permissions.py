@@ -1,12 +1,11 @@
-"""Permissions and built-in super admin constant.
-
-Authorization is either the built-in `super_admin` (all permissions, all operations) or a
-workspace-scoped custom role created from the dashboard with an explicit list of `Permission`s.
-"""
+"""Roles and permissions. Two built-in roles: Super Admin and Staff."""
 
 from enum import StrEnum
 
-SUPER_ADMIN_ROLE = "super_admin"
+
+class Role(StrEnum):
+    SUPER_ADMIN = "super_admin"
+    STAFF = "staff"
 
 
 class Permission(StrEnum):
@@ -28,10 +27,13 @@ class Permission(StrEnum):
     METRICS_READ = "metrics:read"
 
 
-ALL_PERMISSIONS: frozenset[Permission] = frozenset(Permission)
+_STAFF_RESTRICTED = {Permission.PROPOSAL_APPROVE, Permission.PROPOSAL_SEND}
+
+ROLE_PERMISSIONS: dict[Role, frozenset[Permission]] = {
+    Role.SUPER_ADMIN: frozenset(Permission),
+    Role.STAFF: frozenset(Permission) - _STAFF_RESTRICTED,
+}
 
 
-def parse_permissions(values: list[str] | tuple[str, ...] | set[str]) -> frozenset[Permission]:
-    """Converts stored permission strings into valid Permission enums, ignoring unknown entries."""
-    valid = {p.value: p for p in Permission}
-    return frozenset(valid[v] for v in values if v in valid)
+def has_permission(role: Role, permission: Permission) -> bool:
+    return permission in ROLE_PERMISSIONS[role]

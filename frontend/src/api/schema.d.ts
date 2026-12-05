@@ -21,42 +21,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/admin/roles": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Roles */
-        get: operations["list_roles_api_v1_admin_roles_get"];
-        put?: never;
-        /** Create Role */
-        post: operations["create_role_api_v1_admin_roles_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/roles/{role_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Delete Role */
-        delete: operations["delete_role_api_v1_admin_roles__role_id__delete"];
-        options?: never;
-        head?: never;
-        /** Update Role */
-        patch: operations["update_role_api_v1_admin_roles__role_id__patch"];
-        trace?: never;
-    };
     "/api/v1/admin/users": {
         parameters: {
             query?: never;
@@ -2530,22 +2494,12 @@ export interface components {
         MeOut: {
             user: components["schemas"]["UserOut"];
             workspace: components["schemas"]["WorkspaceOut"];
-            /** Role */
-            role: string;
-            /** Is Super Admin */
-            is_super_admin: boolean;
+            role: components["schemas"]["Role"];
             /** Permissions */
             permissions: components["schemas"]["Permission"][];
         };
         /** MemberCreate */
         MemberCreate: {
-            /**
-             * Is Super Admin
-             * @default false
-             */
-            is_super_admin: boolean;
-            /** Custom Role Id */
-            custom_role_id?: string | null;
             /**
              * Email
              * Format: email
@@ -2553,6 +2507,7 @@ export interface components {
             email: string;
             /** Full Name */
             full_name: string;
+            role: components["schemas"]["Role"];
             /** Password */
             password: string;
         };
@@ -2567,24 +2522,13 @@ export interface components {
             email: string;
             /** Full Name */
             full_name: string;
-            /** Is Super Admin */
-            is_super_admin: boolean;
-            /** Custom Role Id */
-            custom_role_id: string | null;
-            /** Role Name */
-            role_name: string;
+            role: components["schemas"]["Role"];
             /** Is Active */
             is_active: boolean;
         };
         /** MemberUpdate */
         MemberUpdate: {
-            /**
-             * Is Super Admin
-             * @default false
-             */
-            is_super_admin: boolean;
-            /** Custom Role Id */
-            custom_role_id?: string | null;
+            role: components["schemas"]["Role"];
         };
         /** Page[AuditEventOut] */
         Page_AuditEventOut_: {
@@ -3434,44 +3378,11 @@ export interface components {
              */
             created_at: string;
         };
-        /** RoleCreate */
-        RoleCreate: {
-            /** Name */
-            name: string;
-            /**
-             * Description
-             * @default
-             */
-            description: string;
-            /** Permissions */
-            permissions?: components["schemas"]["Permission"][];
-        };
-        /** RoleDefinitionOut */
-        RoleDefinitionOut: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Name */
-            name: string;
-            /** Description */
-            description: string;
-            /** Permissions */
-            permissions: components["schemas"]["Permission"][];
-            /** Member Count */
-            member_count: number;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /**
-             * Updated At
-             * Format: date-time
-             */
-            updated_at: string;
-        };
+        /**
+         * Role
+         * @enum {string}
+         */
+        Role: "super_admin" | "staff";
         /** RoleLine */
         RoleLine: {
             /** Role Key */
@@ -3505,15 +3416,6 @@ export interface components {
             default_allocation: string;
             /** Sort Order */
             sort_order: number;
-        };
-        /** RoleUpdate */
-        RoleUpdate: {
-            /** Name */
-            name?: string | null;
-            /** Description */
-            description?: string | null;
-            /** Permissions */
-            permissions?: components["schemas"]["Permission"][] | null;
         };
         /** Scenario */
         Scenario: {
@@ -3787,123 +3689,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-        };
-    };
-    list_roles_api_v1_admin_roles_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RoleDefinitionOut"][];
-                };
-            };
-        };
-    };
-    create_role_api_v1_admin_roles_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RoleCreate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RoleDefinitionOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    delete_role_api_v1_admin_roles__role_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                role_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_role_api_v1_admin_roles__role_id__patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                role_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RoleUpdate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RoleDefinitionOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
             };
         };
     };

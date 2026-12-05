@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings
 from app.core.errors import AppError, AuthenticationError
-from app.core.permissions import ALL_PERMISSIONS, SUPER_ADMIN_ROLE, parse_permissions
+from app.core.permissions import ROLE_PERMISSIONS
 from app.core.principal import Principal
 from app.core.security import (
     create_access_token,
@@ -38,8 +38,7 @@ def build_me(user: User, workspace: Workspace, principal: Principal) -> MeOut:
         user=UserOut.model_validate(user),
         workspace=WorkspaceOut.model_validate(workspace),
         role=principal.role,
-        is_super_admin=principal.is_super_admin,
-        permissions=sorted(principal.effective_permissions()),
+        permissions=sorted(ROLE_PERMISSIONS[principal.role]),
     )
 
 
@@ -88,32 +87,8 @@ async def login(
     if len(memberships) > 1:
         raise AppError("Choose a workspace", code="workspace_selection_required")
     membership, workspace = memberships[0]
-    if membership.is_super_admin:
-        principal = Principal(
-            user.id,
-            workspace.id,
-            SUPER_ADMIN_ROLE,
-            user.email,
-            user.full_name,
-            is_super_admin=True,
-            permissions=ALL_PERMISSIONS,
-        )
-    else:
-        custom_role = (
-            await repo.get_role(session, workspace.id, membership.custom_role_id)
-            if membership.custom_role_id
-            else None
-        )
-        principal = Principal(
-            user.id,
-            workspace.id,
-            custom_role.name if custom_role else "unassigned",
-            user.email,
-            user.full_name,
-            is_super_admin=False,
-            permissions=parse_permissions(custom_role.permissions) if custom_role else frozenset(),
-            custom_role_id=custom_role.id if custom_role else None,
-        )
+
+    principal = Principal(user.id, workspace.id, membership.role, user.email, user.full_name)
     result = await _issue(session, settings, user, workspace, principal, uuid.uuid4())
     audit.record(
         session, principal=principal, action="auth.login", entity_type="user", entity_id=user.id

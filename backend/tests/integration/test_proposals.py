@@ -10,6 +10,7 @@ from sqlalchemy import select, text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.permissions import Role
 from app.models.audit import AuditEvent
 from app.models.jobs import Job, JobStatus, OutboxEvent
 from app.models.proposals import (
@@ -25,7 +26,7 @@ from app.services import analysis_read, estimate_read, proposal_render
 from app.services import proposals as proposal_service
 from app.workers.base import run_job
 from app.workers.tasks_proposals import render_proposal
-from tests.integration.conftest import MakeMember, MakeWorkspace, Member, QueryCounter, Role, login
+from tests.integration.conftest import MakeMember, MakeWorkspace, Member, QueryCounter, login
 from tests.proposal_samples import estimate, fake_pdf, summary
 
 API = "/api/v1"
@@ -48,7 +49,7 @@ async def _proposal(client: AsyncClient, headers: dict[str, str]) -> tuple[str, 
 
 @pytest.fixture
 async def sales(make_workspace: MakeWorkspace, make_member: MakeMember) -> Member:
-    return await make_member(await make_workspace(), Role.SALES)
+    return await make_member(await make_workspace(), Role.STAFF)
 
 
 async def test_create_uses_analysis_and_estimate_when_available(
@@ -93,10 +94,8 @@ async def test_create_without_analysis_has_pending_sections(
 @pytest.mark.parametrize(
     ("role", "create", "read"),
     [
-        (Role.ADMIN, 201, 200),
-        (Role.SALES, 201, 200),
-        (Role.APPROVER, 403, 200),
-        (Role.REVIEWER, 403, 200),
+        (Role.SUPER_ADMIN, 201, 200),
+        (Role.STAFF, 201, 200),
     ],
 )
 async def test_rbac(
@@ -108,7 +107,7 @@ async def test_rbac(
     read: int,
 ) -> None:
     ws = await make_workspace()
-    owner = await login(client, await make_member(ws, Role.SALES))
+    owner = await login(client, await make_member(ws, Role.STAFF))
     pid, prop_id, etag = await _proposal(client, owner)
     h = await login(client, await make_member(ws, role))
     assert (

@@ -13,6 +13,7 @@ from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
+from app.core.permissions import Role
 from app.domain.contracts import KnowledgeDomain, SourceType
 from app.models.audit import AuditEvent
 from app.models.identity import User, Workspace, WorkspaceMembership
@@ -20,7 +21,7 @@ from app.models.proposals import Proposal, ProposalRevision
 from app.models.prospects import Prospect
 from app.providers.storage import get_storage
 from app.rag.vector_store import VectorRepository, VectorRow, WorkspaceScope
-from tests.integration.conftest import MakeMember, MakeWorkspace, Role
+from tests.integration.conftest import MakeMember, MakeWorkspace
 from tests.t2_support import make_prospect, sessionmaker, vectors  # noqa: F401
 
 _path = Path(__file__).resolve().parents[3] / "scripts" / "reset_demo_data.py"
@@ -47,7 +48,7 @@ async def seed(
 ) -> Seeded:
     slug = f"reset-{uuid.uuid4().hex[:8]}"
     ws_id = await make_workspace(slug)
-    member = await make_member(ws_id, Role.SALES)
+    member = await make_member(ws_id, Role.STAFF)
     email = member.email
     if demo_email:
         email = f"u-{uuid.uuid4().hex[:8]}@ainsurtech-demo.example.com"
@@ -174,7 +175,7 @@ async def test_shared_and_non_demo_users_survive(
     shared = await session.scalar(select(User).where(User.email == a.user_email))
     assert shared
     session.add(
-        WorkspaceMembership(workspace_id=b.workspace_id, user_id=shared.id, is_super_admin=True)
+        WorkspaceMembership(workspace_id=b.workspace_id, user_id=shared.id, role=Role.SUPER_ADMIN)
     )
     await session.commit()
     await reset_mod.reset_workspace(a.slug, confirm=True, vectors=vectors)

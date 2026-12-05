@@ -6,8 +6,9 @@ import pytest
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.permissions import Role
 from app.services import estimate_read
-from tests.integration.conftest import MakeMember, MakeWorkspace, Role, login
+from tests.integration.conftest import MakeMember, MakeWorkspace, login
 from tests.integration.test_estimation import drafted, setup_ws
 
 pytestmark = pytest.mark.usefixtures("database")
@@ -23,7 +24,7 @@ async def test_other_workspace_cannot_read_or_change_estimates(
     owner = await setup_ws(client, session, make_workspace, make_member)
     est, etag = await drafted(client, session, owner)
     other = await setup_ws(client, session, make_workspace, make_member)  # has its own catalogue
-    h = await login(client, await make_member(other.ws, Role.ADMIN))
+    h = await login(client, await make_member(other.ws, Role.SUPER_ADMIN))
     pid, eid = owner.prospect_id, est["id"]
     tid = est["tasks"][0]["id"]
     w = {**h, "If-Match": etag}

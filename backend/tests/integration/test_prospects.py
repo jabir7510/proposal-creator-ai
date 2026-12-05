@@ -1,7 +1,8 @@
 import pytest
 from httpx import AsyncClient
 
-from tests.integration.conftest import MakeMember, MakeWorkspace, QueryCounter, Role, login
+from app.core.permissions import Role
+from tests.integration.conftest import MakeMember, MakeWorkspace, QueryCounter, login
 
 LEAD = {
     "company_name": "  Gulf Takaful  Co ",
@@ -17,7 +18,7 @@ LEAD = {
 
 @pytest.mark.parametrize(
     ("role", "can_write"),
-    [(Role.ADMIN, True), (Role.SALES, True), (Role.APPROVER, False), (Role.REVIEWER, False)],
+    [(Role.SUPER_ADMIN, True), (Role.STAFF, True)],
 )
 async def test_rbac_matrix(
     client: AsyncClient,
@@ -27,7 +28,7 @@ async def test_rbac_matrix(
     can_write: bool,
 ) -> None:
     ws = await make_workspace()
-    sales = await make_member(ws, Role.SALES)
+    sales = await make_member(ws, Role.STAFF)
     member = await make_member(ws, role)
     seed = await client.post("/api/v1/prospects", json=LEAD, headers=await login(client, sales))
     headers = await login(client, member)
@@ -37,13 +38,13 @@ async def test_rbac_matrix(
     read = await client.get(f"/api/v1/prospects/{seed.json()['id']}", headers=headers)
     assert read.status_code == 200
     admin_only = await client.get("/api/v1/admin/users", headers=headers)
-    assert (admin_only.status_code == 200) is (role == Role.ADMIN)
+    assert admin_only.status_code == 200
 
 
 async def test_create_normalises_and_edit_uses_versions(
     client: AsyncClient, make_workspace: MakeWorkspace, make_member: MakeMember
 ) -> None:
-    headers = await login(client, await make_member(await make_workspace(), Role.SALES))
+    headers = await login(client, await make_member(await make_workspace(), Role.STAFF))
     created = await client.post("/api/v1/prospects", json=LEAD, headers=headers)
     body = created.json()
     assert body["company_name"] == "Gulf Takaful Co"
@@ -90,7 +91,7 @@ async def test_create_normalises_and_edit_uses_versions(
 async def test_unsafe_websites_rejected(
     client: AsyncClient, make_workspace: MakeWorkspace, make_member: MakeMember, website: str
 ) -> None:
-    headers = await login(client, await make_member(await make_workspace(), Role.SALES))
+    headers = await login(client, await make_member(await make_workspace(), Role.STAFF))
     response = await client.post(
         "/api/v1/prospects", json={**LEAD, "website": website}, headers=headers
     )
@@ -104,7 +105,7 @@ async def test_list_pagination_and_query_counts(
     make_member: MakeMember,
     query_counter: QueryCounter,
 ) -> None:
-    headers = await login(client, await make_member(await make_workspace(), Role.SALES))
+    headers = await login(client, await make_member(await make_workspace(), Role.STAFF))
     for i in range(7):
         await client.post(
             "/api/v1/prospects", json={**LEAD, "company_name": f"Lead {i}"}, headers=headers
@@ -132,7 +133,7 @@ async def test_contacts_and_audit_trail(
     client: AsyncClient, make_workspace: MakeWorkspace, make_member: MakeMember
 ) -> None:
     ws = await make_workspace()
-    headers = await login(client, await make_member(ws, Role.SALES))
+    headers = await login(client, await make_member(ws, Role.STAFF))
     pid = (await client.post("/api/v1/prospects", json=LEAD, headers=headers)).json()["id"]
     dup = await client.post(
         f"/api/v1/prospects/{pid}/contacts",
@@ -149,7 +150,7 @@ async def test_contacts_and_audit_trail(
     detail = (await client.get(f"/api/v1/prospects/{pid}", headers=headers)).json()
     assert [c["name"] for c in detail["contacts"] if c["is_primary"]] == ["Lina"]
 
-    admin = await login(client, await make_member(ws, Role.ADMIN))
+    admin = await login(client, await make_member(ws, Role.SUPER_ADMIN))
     events = (await client.get(f"/api/v1/audit-events?prospect_id={pid}", headers=admin)).json()[
         "items"
     ]
@@ -165,18 +166,10 @@ async def test_contacts_and_audit_trail(
 async def test_admin_cannot_lock_self_out(
     client: AsyncClient, make_workspace: MakeWorkspace, make_member: MakeMember
 ) -> None:
-    admin = await make_member(await make_workspace(), Role.ADMIN)
+    admin = await make_member(await make_workspace(), Role.SUPER_ADMIN)
     headers = await login(client, admin)
-    role_resp = await client.post(
-        "/api/v1/admin/roles",
-        json={"name": "Viewer", "permissions": ["prospect:read"]},
-        headers=headers,
-    )
-    assert role_resp.status_code == 201
     demote = await client.patch(
-        f"/api/v1/admin/users/{admin.user_id}",
-        json={"is_super_admin": False, "custom_role_id": role_resp.json()["id"]},
-        headers=headers,
+        f"/api/v1/admin/users/{admin.user_id}", json={"role": "staff"}, headers=headers
     )
     remove = await client.delete(f"/api/v1/admin/users/{admin.user_id}", headers=headers)
     assert demote.status_code == remove.status_code == 400
@@ -193,7 +186,7 @@ async def test_admin_cannot_lock_self_out(
 async def test_malformed_cursor_is_400(
     client: AsyncClient, make_workspace: MakeWorkspace, make_member: MakeMember, path: str
 ) -> None:
-    headers = await login(client, await make_member(await make_workspace(), Role.ADMIN))
+    headers = await login(client, await make_member(await make_workspace(), Role.SUPER_ADMIN))
     response = await client.get(path, headers=headers)
     assert response.status_code == 400
     assert response.json()["error"]["code"] == "invalid_cursor"
@@ -208,7 +201,7 @@ async def test_patch_rejects_null_or_blank_required_fields(
     make_member: MakeMember,
     body: dict[str, object],
 ) -> None:
-    headers = await login(client, await make_member(await make_workspace(), Role.SALES))
+    headers = await login(client, await make_member(await make_workspace(), Role.STAFF))
     created = await client.post("/api/v1/prospects", json=LEAD, headers=headers)
     response = await client.patch(
         f"/api/v1/prospects/{created.json()['id']}",
@@ -221,7 +214,7 @@ async def test_patch_rejects_null_or_blank_required_fields(
 async def test_oversized_body_rejected(
     client: AsyncClient, make_workspace: MakeWorkspace, make_member: MakeMember
 ) -> None:
-    headers = await login(client, await make_member(await make_workspace(), Role.SALES))
+    headers = await login(client, await make_member(await make_workspace(), Role.STAFF))
     huge = {**LEAD, "problem_statement": "x" * (1024 * 1024 + 10)}
     response = await client.post("/api/v1/prospects", json=huge, headers=headers)
     assert response.status_code == 413
@@ -231,7 +224,7 @@ async def test_oversized_body_rejected(
 async def test_contact_patch_rejects_null(
     client: AsyncClient, make_workspace: MakeWorkspace, make_member: MakeMember
 ) -> None:
-    headers = await login(client, await make_member(await make_workspace(), Role.SALES))
+    headers = await login(client, await make_member(await make_workspace(), Role.STAFF))
     body = (await client.post("/api/v1/prospects", json=LEAD, headers=headers)).json()
     url = f"/api/v1/prospects/{body['id']}/contacts/{body['contacts'][0]['id']}"
     for field in ("name", "email", "is_primary"):

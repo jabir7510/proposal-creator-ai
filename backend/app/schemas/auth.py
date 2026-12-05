@@ -2,7 +2,7 @@ import uuid
 
 from pydantic import EmailStr, Field
 
-from app.core.permissions import Permission
+from app.core.permissions import Permission, Role
 from app.schemas.common import InputSchema, Schema
 
 
@@ -28,8 +28,7 @@ class WorkspaceOut(Schema):
 class MeOut(Schema):
     user: UserOut
     workspace: WorkspaceOut
-    role: str
-    is_super_admin: bool
+    role: Role
     permissions: list[Permission]
 
 

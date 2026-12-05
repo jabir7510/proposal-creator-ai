@@ -8,6 +8,7 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.permissions import Role
 from app.core.principal import Principal
 from app.domain.contracts import (
     INDEX_SOURCE_TASK,
@@ -37,7 +38,7 @@ from app.services import jobs as job_service
 from app.services.knowledge_index import purge_source
 from app.workers import tasks_rag
 from app.workers.base import run_job
-from tests.integration.conftest import MakeMember, MakeWorkspace, Role
+from tests.integration.conftest import MakeMember, MakeWorkspace
 from tests.t2_support import (
     add_capability,
     add_corpus_capabilities,
@@ -101,8 +102,8 @@ async def test_catalogue_search_returns_only_approved(
     assert not keys & {"eval-fraud-ai", "eval-legacy-mainframe"}
 
     # Approving the draft makes it searchable; editing sends it back to draft and hides it.
-    admin = await make_member(ws, Role.ADMIN)
-    principal = Principal(admin.user_id, ws, "super_admin", admin.email, "A", is_super_admin=True)
+    admin = await make_member(ws, Role.SUPER_ADMIN)
+    principal = Principal(admin.user_id, ws, Role.SUPER_ADMIN, admin.email, "A")
     async with sessionmaker()() as s:
         fraud = await s.scalar(
             select(Capability).where(
