@@ -203,6 +203,17 @@ services:
     depends_on:
       api: { condition: service_healthy }
 
+  # T1: optional malware scanner (MALWARE_SCANNER=clamav). Not started by default:
+  # `docker compose --profile scan up -d clamav`.
+  clamav:
+    image: clamav/clamav:1.4
+    profiles: ["scan"]
+    ports: ["127.0.0.1:13310:3310"]
+    healthcheck:
+      test: ["CMD", "clamdcheck.sh"]
+      interval: 30s
+      retries: 20
+
 volumes:
   postgres-data:
   redis-data:

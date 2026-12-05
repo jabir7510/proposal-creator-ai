@@ -19,6 +19,13 @@ A phase starts only after the previous exit proof passes (format, lint, types, m
 | 6 | WBS, rate cards, deterministic estimator, editor | Golden and property tests | Done 2026-12-05 (track T3, ADR 0013) |
 | 7 | Logo, template, proposal JSON, PPTX/PDF | 8-14 slides, no overflow, no AI at render | Done 2026-12-05 (track T4): logo extracted from the company-profile PDF; Carlito font; phase end_week treated as exclusive; analysis and estimate read stubs return None, so content shows pending sections until those tracks merge |
 | 8 | Revisions, approval, email | Unapproved or modified sends refused; no duplicates | Done 2026-12-05 (T5; proposal rows seeded by test helper until phase 7 merges) |
+| 2 | Presigned uploads, validation, dedupe, scan hook | Unsafe files rejected with reasons | Done 2026-12-05 (track T1; `make_demo_files.py`; ClamAV hook unverified against a live clamd) |
+| 3 | SSRF-safe crawler, parsers, outbox, Celery, SSE | SSRF, provenance and restart tests | Done 2026-12-05 (track T1; crawl = `jobs` row + `crawl_pages`; extracted JSON in the uploads bucket; indexing task owned by the RAG track) |
+| 4 | Capability review, chunking, embeddings, Milvus hybrid search | Isolation tests; saved RAG evaluation | Not started |
+| 5 | Profile, requirements, capability fit, solution | Injection and unsupported-claim tests | Not started |
+| 6 | WBS, rate cards, deterministic estimator, editor | Golden and property tests | Not started |
+| 7 | Logo, template, proposal JSON, PPTX/PDF | 8-14 slides, no overflow, no AI at render | Not started |
+| 8 | Revisions, approval, email | Unapproved or modified sends refused; no duplicates | Not started |
 | 9 | Rate limits, quotas, retention, observability, E2E, demo script | Spec section 19 criteria 1-14 from a clean start | Not started |
 
 ## Conflicts and unsupported assumptions

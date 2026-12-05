@@ -79,6 +79,12 @@ class Settings(BaseSettings):
     malware_scanner: Literal["none", "clamav"] = "none"
     clamav_host: str = "localhost"
     clamav_port: int = 3310
+    # T1 (phases 2-3): extraction caps, scanner timeout and crawler retries.
+    clamav_timeout_seconds: int = Field(30, ge=1, le=300)
+    extract_max_pdf_pages: int = Field(500, ge=1, le=5000)
+    extract_max_cells: int = Field(200_000, ge=100, le=5_000_000)
+    extract_max_rows_per_table: int = Field(20_000, ge=10, le=1_000_000)
+    crawler_max_retries: int = Field(2, ge=0, le=5)
     # -- ingestion track settings: append above this line --
 
     crawler_max_pages: int = Field(50, ge=1, le=500)
