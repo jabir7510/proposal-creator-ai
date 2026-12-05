@@ -394,3 +394,156 @@ textarea {
   background: var(--blue);
   transition: width 0.3s;
 }
+
+/* T2: analysis and capability catalogue */
+.block {
+  display: block;
+}
+.capitalize {
+  text-transform: capitalize;
+}
+.flush {
+  margin: 0;
+}
+.table-scroll {
+  overflow-x: auto;
+}
+.run-panel {
+  margin-bottom: 1rem;
+}
+.job-progress {
+  margin-top: 0.75rem;
+}
+.analysis-section {
+  margin-bottom: 1.5rem;
+}
+.analysis-section h3 {
+  font-size: 1rem;
+  margin: 1rem 0 0.5rem;
+}
+.analysis-section.callout {
+  border-left: 4px solid var(--orange);
+  background: #fff8f0;
+  padding: 0.25rem 1rem 0.75rem;
+  border-radius: var(--radius);
+}
+.warning-box {
+  border: 1px solid #f5d29a;
+  background: #fff8eb;
+  color: #7a4b00;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius);
+  margin: 0 0 1rem;
+}
+.claims {
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.4rem;
+}
+.two-col,
+.design-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0 1.5rem;
+}
+.chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+.chip {
+  font-size: 0.75rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: #e8f1fb;
+  border-color: #c6dcf3;
+  color: var(--blue-dark);
+}
+.chip:hover {
+  background: #d6e7f8;
+}
+.badge-fact,
+.badge-stated,
+.badge-basis-evidence,
+.badge-req-accepted,
+.badge-cap-approved {
+  background: #e6f4ea;
+  color: #1e6b34;
+}
+.badge-inference,
+.badge-inferred,
+.badge-basis-assumption,
+.badge-confirm {
+  background: #fff1db;
+  color: #8a5200;
+}
+.badge-basis-recommendation,
+.badge-req-edited {
+  background: #e8f1fb;
+  color: var(--blue-dark);
+}
+.badge-req-rejected,
+.badge-cap-rejected {
+  background: #fdecea;
+  color: var(--danger);
+}
+.badge-cap-draft,
+.badge-req-proposed {
+  background: #f1f1f1;
+  color: var(--muted);
+}
+.row-actions {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+.row-actions button {
+  padding: 0.3rem 0.6rem;
+  font-size: 0.85rem;
+}
+.req-table td,
+.cap-table td {
+  vertical-align: top;
+}
+.req-edit,
+.reject-form {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 240px;
+}
+.req-edit .inline-form {
+  margin-top: 0;
+}
+.import-panel {
+  display: grid;
+  gap: 0.4rem;
+  justify-items: end;
+  min-width: 220px;
+}
+.import-panel .job-progress {
+  width: 100%;
+}
+.filters .field {
+  max-width: 220px;
+}
+.evidence-dialog {
+  width: min(640px, 92vw);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+}
+.evidence-dialog::backdrop {
+  background: rgb(20 30 45 / 45%);
+}
+.evidence-dialog h2 {
+  margin: 0;
+}
+.evidence-quote {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  background: var(--surface);
+  border-left: 3px solid var(--blue);
+  border-radius: 4px;
+  max-height: 40vh;
+  overflow-y: auto;
+}

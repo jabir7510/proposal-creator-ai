@@ -1,0 +1,248 @@
+# AInsurtech public capability baseline (spec section 2). Imported as DRAFT records: an admin
+# must review and approve each one before it can be used in client-facing analysis.
+#
+# Sources: only the official public domain https://ainsurtek.com/ (no other site was used and
+# no personal contact details are stored). Descriptions restate only what the public baseline
+# says; product features are NOT inferred from product names. Every product record says so and
+# needs confirmation from the product owner before it is proposed as a committed feature.
+# Evidence date: the date the baseline was recorded in the specification.
+
+capabilities:
+  # ----------------------------------------------------------------------- insurance segments
+  - key: segment-general-insurance
+    name: General insurance
+    kind: segment
+    category: Insurance segment
+    summary: AInsurtech lists general insurance among the insurance segments it serves.
+    industries: [General insurance]
+    source_urls: [https://ainsurtek.com/]
+    evidence_date: 2026-12-05
+  - key: segment-takaful
+    name: Takaful
+    kind: segment
+    category: Insurance segment
+    summary: AInsurtech lists Takaful among the insurance segments it serves.
+    industries: [Takaful]
+    source_urls: [https://ainsurtek.com/]
+    evidence_date: 2026-12-05
+  - key: segment-life-insurance
+    name: Life insurance
+    kind: segment
+    category: Insurance segment
+    summary: AInsurtech lists life insurance among the insurance segments it serves.
+    industries: [Life insurance]
+    source_urls: [https://ainsurtek.com/]
+    evidence_date: 2026-12-05
+  - key: segment-medical-insurance
+    name: Medical insurance
+    kind: segment
+    category: Insurance segment
+    summary: AInsurtech lists medical insurance among the insurance segments it serves.
+    industries: [Medical insurance]
+    source_urls: [https://ainsurtek.com/]
+    evidence_date: 2026-12-05
+  - key: segment-insurance-broking
+    name: Insurance broking
+    kind: segment
+    category: Insurance segment
+    summary: AInsurtech lists insurance broking among the insurance segments it serves.
+    industries: [Insurance broking]
+    source_urls: [https://ainsurtek.com/]
+    evidence_date: 2026-12-05
+
+  # ----------------------------------------------------------------------- products
+  - key: icor
+    name: iCOR
+    kind: product
+    category: Product
+    summary: >-
+      iCOR is a product shown in the AInsurtech product catalogue and has its own product page.
+      Feature detail has not been verified for this catalogue record; confirm scope with the
+      product owner before proposing it as a committed feature.
+    source_urls: [https://ainsurtek.com/icor/, https://ainsurtek.com/products/]
+    exclusions: [Features not confirmed by the product owner]
+    evidence_date: 2026-12-05
+  - &product
+    key: zeos
+    name: ZEOS
+    kind: product
+    category: Product
+    summary: >-
+      ZEOS is a product shown in the AInsurtech product catalogue. Feature detail has not been
+      verified from an official product page; confirm with the product owner before proposing.
+    source_urls: [https://ainsurtek.com/products/]
+    exclusions: [Features not confirmed by the product owner]
+    evidence_date: 2026-12-05
+  - <<: *product
+    key: adpt
+    name: ADPT
+    summary: >-
+      ADPT is a product shown in the AInsurtech product catalogue. Feature detail has not been
+      verified from an official product page; confirm with the product owner before proposing.
+  - <<: *product
+    key: cecl
+    name: CECL
+    summary: >-
+      CECL is a product shown in the AInsurtech product catalogue. Feature detail has not been
+      verified from an official product page; confirm with the product owner before proposing.
+  - <<: *product
+    key: smrt
+    name: SMRT
+    summary: >-
+      SMRT is a product shown in the AInsurtech product catalogue. Feature detail has not been
+      verified from an official product page; confirm with the product owner before proposing.
+  - <<: *product
+    key: rapd
+    name: RAPD
+    summary: >-
+      RAPD is a product shown in the AInsurtech product catalogue. Feature detail has not been
+      verified from an official product page; confirm with the product owner before proposing.
+  - <<: *product
+    key: imap
+    name: iMAP
+    summary: >-
+      iMAP is a product shown in the AInsurtech product catalogue. Feature detail has not been
+      verified from an official product page; confirm with the product owner before proposing.
+  - <<: *product
+    key: dg
+    name: DG
+    summary: >-
+      DG is a product shown in the AInsurtech product catalogue. Feature detail has not been
+      verified from an official product page; confirm with the product owner before proposing.
+  - <<: *product
+    key: ai-connect
+    name: AI Connect
+    summary: >-
+      AI Connect is a product shown in the AInsurtech product catalogue. Feature detail has not
+      been verified from an official product page; confirm with the product owner before
+      proposing.
+  - <<: *product
+    key: ctax
+    name: CTAX
+    summary: >-
+      CTAX is a product shown in the AInsurtech product catalogue. Feature detail has not been
+      verified from an official product page; confirm with the product owner before proposing.
+  - <<: *product
+    key: cris
+    name: CRIS
+    summary: >-
+      CRIS is a product shown in the AInsurtech product catalogue. Feature detail has not been
+      verified from an official product page; confirm with the product owner before proposing.
+  - <<: *product
+    key: ozco
+    name: OZCO
+    summary: >-
+      OZCO is a product shown in the AInsurtech product catalogue. Feature detail has not been
+      verified from an official product page; confirm with the product owner before proposing.
+
+  # ----------------------------------------------------------------------- services
+  - key: service-management-consulting
+    name: Management consulting
+    kind: service
+    category: Service
+    summary: AInsurtech lists management consulting among its services.
+    source_urls: [https://ainsurtek.com/, https://ainsurtek.com/about-us/]
+    evidence_date: 2026-12-05
+  - key: service-actuarial
+    name: Actuarial services
+    kind: service
+    category: Service
+    summary: AInsurtech lists actuarial services among its services.
+    industries: [General insurance, Life insurance, Takaful, Medical insurance]
+    source_urls: [https://ainsurtek.com/, https://ainsurtek.com/about-us/]
+    evidence_date: 2026-12-05
+  - key: service-tax
+    name: Tax services
+    kind: service
+    category: Service
+    summary: AInsurtech lists tax services among its services and has a tax services page.
+    source_urls: [https://ainsurtek.com/tax/]
+    evidence_date: 2026-12-05
+  - key: service-technology
+    name: Technology services
+    kind: service
+    category: Service
+    summary: >-
+      AInsurtech offers technology services. The technology page describes insurance core and
+      broking systems, compliance, payment solutions, ERP, business intelligence, IFRS 9 and
+      IFRS 17, digitalisation, mobility and AI.
+    source_urls: [https://ainsurtek.com/technology/]
+    evidence_date: 2026-12-05
+  - key: service-grc
+    name: Governance, risk and compliance services
+    kind: service
+    category: Service
+    summary: >-
+      AInsurtech lists governance, risk and compliance (GRC) among its services and has a GRC
+      services page.
+    source_urls: [https://ainsurtek.com/grc/]
+    evidence_date: 2026-12-05
+  - key: service-business-process
+    name: Business process solutions
+    kind: service
+    category: Service
+    summary: AInsurtech lists business process solutions among its services.
+    source_urls: [https://ainsurtek.com/, https://ainsurtek.com/about-us/]
+    evidence_date: 2026-12-05
+  - key: service-esg
+    name: ESG-related services
+    kind: service
+    category: Service
+    summary: AInsurtech lists ESG-related services among its services.
+    source_urls: [https://ainsurtek.com/, https://ainsurtek.com/about-us/]
+    evidence_date: 2026-12-05
+
+  # ----------------------------------------------------------------------- technology capabilities
+  - &tech
+    key: tech-core-insurance-broking
+    name: Insurance core and broking systems
+    kind: technology
+    category: Technology capability
+    summary: >-
+      The AInsurtech technology page describes insurance core systems and broking systems as a
+      technology capability. Scope for a specific client needs confirmation.
+    industries: [General insurance, Life insurance, Takaful, Medical insurance, Insurance broking]
+    source_urls: [https://ainsurtek.com/technology/]
+    evidence_date: 2026-12-05
+  - <<: *tech
+    key: tech-compliance
+    name: Compliance solutions
+    summary: The AInsurtech technology page describes compliance as a technology capability.
+  - <<: *tech
+    key: tech-payment-solutions
+    name: Payment solutions
+    summary: The AInsurtech technology page describes payment solutions as a technology capability.
+  - <<: *tech
+    key: tech-erp
+    name: ERP
+    summary: >-
+      The AInsurtech technology page describes ERP (enterprise resource planning) as a technology
+      capability.
+  - <<: *tech
+    key: tech-business-intelligence
+    name: Business intelligence
+    summary: >-
+      The AInsurtech technology page describes business intelligence (BI, reporting and
+      dashboards) as a technology capability.
+  - <<: *tech
+    key: tech-ifrs-9-17
+    name: IFRS 9 and IFRS 17
+    summary: >-
+      The AInsurtech technology page describes IFRS 9 and IFRS 17 as a technology capability.
+      Regulatory scope for a specific client needs SME validation.
+  - <<: *tech
+    key: tech-digitalisation
+    name: Digitalisation
+    summary: The AInsurtech technology page describes digitalisation as a technology capability.
+  - <<: *tech
+    key: tech-mobility
+    name: Mobility
+    summary: >-
+      The AInsurtech technology page describes mobility (mobile solutions) as a technology
+      capability.
+  - <<: *tech
+    key: tech-ai
+    name: Artificial intelligence
+    summary: >-
+      The AInsurtech technology page describes AI (artificial intelligence) as a technology
+      capability.

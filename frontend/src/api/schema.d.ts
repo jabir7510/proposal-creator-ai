@@ -40,6 +40,94 @@ export interface paths {
         patch: operations["change_role_api_v1_admin_users__user_id__patch"];
         trace?: never;
     };
+    "/api/v1/prospects/{prospect_id}/analysis-runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start Analysis */
+        post: operations["start_analysis_api_v1_prospects__prospect_id__analysis_runs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/prospects/{prospect_id}/analysis/latest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Latest Analysis */
+        get: operations["latest_analysis_api_v1_prospects__prospect_id__analysis_latest_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/prospects/{prospect_id}/requirements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Requirements
+         * @description Requirements of the latest succeeded run (or of `analysis_run_id`), in code order.
+         */
+        get: operations["list_requirements_api_v1_prospects__prospect_id__requirements_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/requirements/{requirement_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Requirement */
+        patch: operations["update_requirement_api_v1_requirements__requirement_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/evidence/{evidence_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Evidence */
+        get: operations["get_evidence_api_v1_evidence__evidence_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/audit-events": {
         parameters: {
             query?: never;
@@ -119,6 +207,76 @@ export interface paths {
         get: operations["me_api_v1_me_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/capabilities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Capabilities */
+        get: operations["list_capabilities_api_v1_admin_capabilities_get"];
+        put?: never;
+        /** Create Capability */
+        post: operations["create_capability_api_v1_admin_capabilities_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/capabilities/import-jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Import Capabilities */
+        post: operations["import_capabilities_api_v1_admin_capabilities_import_jobs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/capabilities/{capability_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Capability */
+        get: operations["get_capability_api_v1_admin_capabilities__capability_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Capability */
+        patch: operations["update_capability_api_v1_admin_capabilities__capability_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/admin/capabilities/{capability_id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Review Capability */
+        post: operations["review_capability_api_v1_admin_capabilities__capability_id__review_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -342,6 +500,179 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * AnalysisLatest
+         * @description Latest run of any status, plus results of the latest succeeded run (may be older).
+         */
+        AnalysisLatest: {
+            run: components["schemas"]["AnalysisRunOut"];
+            /** Result Run Id */
+            result_run_id: string | null;
+            /** Profile */
+            profile: {
+                [key: string]: unknown;
+            } | null;
+            summary: components["schemas"]["AnalysisSummary"] | null;
+            /** Fit */
+            fit: components["schemas"]["FitOut"][];
+        };
+        /** AnalysisRunOut */
+        AnalysisRunOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Prospect Id
+             * Format: uuid
+             */
+            prospect_id: string;
+            /** Job Id */
+            job_id: string | null;
+            status: components["schemas"]["AnalysisRunStatus"];
+            /** Provider */
+            provider: string;
+            /** Is Fake */
+            is_fake: boolean;
+            /** Model */
+            model: string;
+            /** Prompt Versions */
+            prompt_versions: {
+                [key: string]: string;
+            };
+            /** Input Tokens */
+            input_tokens: number;
+            /** Output Tokens */
+            output_tokens: number;
+            /** Token Budget */
+            token_budget: number;
+            /** Safe Error Code */
+            safe_error_code: string | null;
+            /** Stats */
+            stats: {
+                [key: string]: unknown;
+            };
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Started At */
+            started_at: string | null;
+            /** Finished At */
+            finished_at: string | null;
+        };
+        /**
+         * AnalysisRunStatus
+         * @enum {string}
+         */
+        AnalysisRunStatus: "queued" | "running" | "succeeded" | "failed";
+        /**
+         * AnalysisSummary
+         * @description Validated analysis output used to author proposal content. Every claim has evidence or is
+         *     explicitly an assumption/recommendation.
+         */
+        AnalysisSummary: {
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+            /**
+             * Analysis Run Id
+             * Format: uuid
+             */
+            analysis_run_id: string;
+            /** Prospect Name */
+            prospect_name: string;
+            /**
+             * Executive Summary
+             * @default []
+             */
+            executive_summary: components["schemas"]["Claim"][];
+            /**
+             * Understanding
+             * @default []
+             */
+            understanding: components["schemas"]["Claim"][];
+            /**
+             * Pain Points
+             * @default []
+             */
+            pain_points: components["schemas"]["Claim"][];
+            /**
+             * Objectives
+             * @default []
+             */
+            objectives: components["schemas"]["Claim"][];
+            /**
+             * Success Metrics
+             * @default []
+             */
+            success_metrics: string[];
+            /**
+             * Solution Overview
+             * @default []
+             */
+            solution_overview: components["schemas"]["Claim"][];
+            /**
+             * Fit Matrix
+             * @default []
+             */
+            fit_matrix: components["schemas"]["FitRow"][];
+            /**
+             * Architecture Components
+             * @default []
+             */
+            architecture_components: string[];
+            /**
+             * Integrations
+             * @default []
+             */
+            integrations: string[];
+            /**
+             * In Scope
+             * @default []
+             */
+            in_scope: string[];
+            /**
+             * Out Of Scope
+             * @default []
+             */
+            out_of_scope: string[];
+            /**
+             * Deliverables
+             * @default []
+             */
+            deliverables: string[];
+            /**
+             * Risks
+             * @default []
+             */
+            risks: string[];
+            /**
+             * Assumptions
+             * @default []
+             */
+            assumptions: string[];
+            /**
+             * Dependencies
+             * @default []
+             */
+            dependencies: string[];
+            /**
+             * Open Questions
+             * @default []
+             */
+            open_questions: string[];
+            /**
+             * References
+             * @default []
+             */
+            references: components["schemas"]["EvidenceRef"][];
+        };
         /** AuditEventOut */
         AuditEventOut: {
             /** Id */
@@ -370,6 +701,128 @@ export interface components {
              */
             created_at: string;
         };
+        /** CapabilityCreate */
+        CapabilityCreate: {
+            /** Name */
+            name: string;
+            kind: components["schemas"]["CapabilityKind"];
+            /** Category */
+            category: string;
+            /** Summary */
+            summary: string;
+            /** Use Cases */
+            use_cases?: string[];
+            /** Industries */
+            industries?: string[];
+            /** Prerequisites */
+            prerequisites?: string[];
+            /** Integration Needs */
+            integration_needs?: string[];
+            /** Exclusions */
+            exclusions?: string[];
+            /** Source Urls */
+            source_urls: string[];
+            /** Evidence Date */
+            evidence_date?: string | null;
+            /** Key */
+            key: string;
+        };
+        /**
+         * CapabilityKind
+         * @enum {string}
+         */
+        CapabilityKind: "product" | "service" | "technology" | "segment";
+        /** CapabilityOut */
+        CapabilityOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            kind: components["schemas"]["CapabilityKind"];
+            /** Category */
+            category: string;
+            /** Summary */
+            summary: string;
+            /** Use Cases */
+            use_cases: string[];
+            /** Industries */
+            industries: string[];
+            /** Prerequisites */
+            prerequisites: string[];
+            /** Integration Needs */
+            integration_needs: string[];
+            /** Exclusions */
+            exclusions: string[];
+            /** Source Urls */
+            source_urls: string[];
+            /** Evidence Date */
+            evidence_date: string | null;
+            status: components["schemas"]["CapabilityStatus"];
+            /** Review Note */
+            review_note: string | null;
+            /** Reviewed By */
+            reviewed_by: string | null;
+            /** Reviewed At */
+            reviewed_at: string | null;
+            /** Revision */
+            revision: number;
+            /** Version */
+            version: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** CapabilityReview */
+        CapabilityReview: {
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "approve" | "reject";
+            /** Note */
+            note?: string | null;
+        };
+        /**
+         * CapabilityStatus
+         * @enum {string}
+         */
+        CapabilityStatus: "draft" | "approved" | "rejected";
+        /** CapabilityUpdate */
+        CapabilityUpdate: {
+            /** Name */
+            name?: string | null;
+            kind?: components["schemas"]["CapabilityKind"] | null;
+            /** Category */
+            category?: string | null;
+            /** Summary */
+            summary?: string | null;
+            /** Use Cases */
+            use_cases?: string[] | null;
+            /** Industries */
+            industries?: string[] | null;
+            /** Prerequisites */
+            prerequisites?: string[] | null;
+            /** Integration Needs */
+            integration_needs?: string[] | null;
+            /** Exclusions */
+            exclusions?: string[] | null;
+            /** Source Urls */
+            source_urls?: string[] | null;
+            /** Evidence Date */
+            evidence_date?: string | null;
+        };
         /** ChatMessageIn */
         ChatMessageIn: {
             /** Message */
@@ -389,6 +842,24 @@ export interface components {
             error?: string | null;
             /** Session Token */
             session_token?: string | null;
+        };
+        /**
+         * Claim
+         * @description A material statement backed by evidence, or explicitly an assumption/recommendation.
+         */
+        Claim: {
+            /** Text */
+            text: string;
+            /**
+             * Basis
+             * @enum {string}
+             */
+            basis: "evidence" | "assumption" | "recommendation";
+            /**
+             * Evidence
+             * @default []
+             */
+            evidence: components["schemas"]["EvidenceRef"][];
         };
         /**
          * ConsentStatus
@@ -458,6 +929,117 @@ export interface components {
             /** Recent Prospects */
             recent_prospects: components["schemas"]["ProspectSummary"][];
         };
+        /** EvidenceLink */
+        EvidenceLink: {
+            /**
+             * Evidence Id
+             * Format: uuid
+             */
+            evidence_id: string;
+            /** Label */
+            label: string;
+        };
+        /** EvidenceOut */
+        EvidenceOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Analysis Run Id
+             * Format: uuid
+             */
+            analysis_run_id: string;
+            /**
+             * Prospect Id
+             * Format: uuid
+             */
+            prospect_id: string;
+            domain: components["schemas"]["KnowledgeDomain"];
+            source_type: components["schemas"]["SourceType"] | null;
+            /** Source Id */
+            source_id: string | null;
+            /** Label */
+            label: string;
+            /** Quote */
+            quote: string;
+            /** Location */
+            location: {
+                [key: string]: unknown;
+            };
+            /** Flagged */
+            flagged: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** EvidenceRef */
+        EvidenceRef: {
+            /**
+             * Evidence Id
+             * Format: uuid
+             */
+            evidence_id: string;
+            /** Label */
+            label: string;
+        };
+        /** FitOut */
+        FitOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Requirement Id
+             * Format: uuid
+             */
+            requirement_id: string;
+            /** Requirement Code */
+            requirement_code: string;
+            /** Capability Id */
+            capability_id: string | null;
+            /** Capability Name */
+            capability_name: string | null;
+            match_type: components["schemas"]["MatchType"];
+            /** Confidence */
+            confidence: string;
+            /** Explanation */
+            explanation: string;
+            /** Gaps */
+            gaps: string | null;
+            /** Needs Confirmation */
+            needs_confirmation: boolean;
+            /** Evidence Ids */
+            evidence_ids: string[];
+        };
+        /** FitRow */
+        FitRow: {
+            /** Requirement */
+            requirement: string;
+            /** Capability */
+            capability: string | null;
+            /** Match Type */
+            match_type: string;
+            /**
+             * Confidence
+             * @enum {string}
+             */
+            confidence: "high" | "medium" | "low";
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+            /**
+             * Needs Confirmation
+             * @default false
+             */
+            needs_confirmation: boolean;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -474,6 +1056,18 @@ export interface components {
             checks: {
                 [key: string]: string;
             };
+        };
+        /**
+         * JobAccepted
+         * @description Response body of every `202 Accepted` job-creating endpoint.
+         */
+        JobAccepted: {
+            /**
+             * Job Id
+             * Format: uuid
+             */
+            job_id: string;
+            status: components["schemas"]["JobStatus"];
         };
         /** JobOut */
         JobOut: {
@@ -519,6 +1113,11 @@ export interface components {
          */
         JobStatus: "queued" | "running" | "succeeded" | "failed" | "cancelled";
         /**
+         * KnowledgeDomain
+         * @enum {string}
+         */
+        KnowledgeDomain: "provider_catalog" | "prospect";
+        /**
          * LeadSource
          * @enum {string}
          */
@@ -535,6 +1134,11 @@ export interface components {
             /** Workspace Id */
             workspace_id?: string | null;
         };
+        /**
+         * MatchType
+         * @enum {string}
+         */
+        MatchType: "existing_product" | "configurable_extension" | "custom_development" | "consulting_service" | "third_party_dependency" | "not_currently_supported";
         /** MeOut */
         MeOut: {
             user: components["schemas"]["UserOut"];
@@ -582,6 +1186,13 @@ export interface components {
             /** Next Cursor */
             next_cursor?: string | null;
         };
+        /** Page[CapabilityOut] */
+        Page_CapabilityOut_: {
+            /** Items */
+            items: components["schemas"]["CapabilityOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
         /** Page[JobOut] */
         Page_JobOut_: {
             /** Items */
@@ -593,6 +1204,13 @@ export interface components {
         Page_ProspectSummary_: {
             /** Items */
             items: components["schemas"]["ProspectSummary"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** Page[RequirementOut] */
+        Page_RequirementOut_: {
+            /** Items */
+            items: components["schemas"]["RequirementOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
         };
@@ -715,11 +1333,83 @@ export interface components {
             /** Owner Id */
             owner_id?: string | null;
         };
+        /** RequirementOut */
+        RequirementOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Analysis Run Id
+             * Format: uuid
+             */
+            analysis_run_id: string;
+            /** Code */
+            code: string;
+            /** Description */
+            description: string;
+            /** Category */
+            category: string;
+            priority: components["schemas"]["RequirementPriority"];
+            /** Desired Outcome */
+            desired_outcome: string | null;
+            /** Acceptance Criteria */
+            acceptance_criteria: string | null;
+            /** Open Question */
+            open_question: string | null;
+            /** Confidence */
+            confidence: number;
+            /** Is Inferred */
+            is_inferred: boolean;
+            user_status: components["schemas"]["RequirementUserStatus"];
+            /** Edited At */
+            edited_at: string | null;
+            /** Version */
+            version: number;
+            /** Evidence */
+            evidence: components["schemas"]["EvidenceLink"][];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /**
+         * RequirementPriority
+         * @enum {string}
+         */
+        RequirementPriority: "must" | "should" | "could";
+        /** RequirementUpdate */
+        RequirementUpdate: {
+            /** Description */
+            description?: string | null;
+            /** Category */
+            category?: string | null;
+            priority?: components["schemas"]["RequirementPriority"] | null;
+            user_status?: components["schemas"]["RequirementUserStatus"] | null;
+            /** Desired Outcome */
+            desired_outcome?: string | null;
+            /** Acceptance Criteria */
+            acceptance_criteria?: string | null;
+            /** Open Question */
+            open_question?: string | null;
+        };
+        /**
+         * RequirementUserStatus
+         * @enum {string}
+         */
+        RequirementUserStatus: "proposed" | "accepted" | "edited" | "rejected";
         /**
          * Role
          * @enum {string}
          */
         Role: "admin" | "sales" | "approver" | "reviewer";
+        /**
+         * SourceType
+         * @enum {string}
+         */
+        SourceType: "website" | "pdf" | "docx" | "xlsx" | "csv" | "pptx" | "text" | "manual_catalog";
         /** TokenOut */
         TokenOut: {
             /** Access Token */
@@ -896,6 +1586,173 @@ export interface operations {
             };
         };
     };
+    start_analysis_api_v1_prospects__prospect_id__analysis_runs_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "idempotency-key"?: string | null;
+            };
+            path: {
+                prospect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobAccepted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    latest_analysis_api_v1_prospects__prospect_id__analysis_latest_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prospect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalysisLatest"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_requirements_api_v1_prospects__prospect_id__requirements_get: {
+        parameters: {
+            query?: {
+                analysis_run_id?: string | null;
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                prospect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_RequirementOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_requirement_api_v1_requirements__requirement_id__patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "if-match"?: string | null;
+            };
+            path: {
+                requirement_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequirementUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequirementOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_evidence_api_v1_evidence__evidence_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                evidence_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvidenceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_events_api_v1_audit_events_get: {
         parameters: {
             query?: {
@@ -1044,6 +1901,208 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MeOut"];
+                };
+            };
+        };
+    };
+    list_capabilities_api_v1_admin_capabilities_get: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["CapabilityStatus"] | null;
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_CapabilityOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_capability_api_v1_admin_capabilities_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CapabilityCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CapabilityOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    import_capabilities_api_v1_admin_capabilities_import_jobs_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "idempotency-key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobAccepted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_capability_api_v1_admin_capabilities__capability_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                capability_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CapabilityOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_capability_api_v1_admin_capabilities__capability_id__patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "if-match"?: string | null;
+            };
+            path: {
+                capability_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CapabilityUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CapabilityOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    review_capability_api_v1_admin_capabilities__capability_id__review_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "if-match"?: string | null;
+            };
+            path: {
+                capability_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CapabilityReview"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CapabilityOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

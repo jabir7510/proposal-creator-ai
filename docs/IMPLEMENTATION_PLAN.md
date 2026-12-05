@@ -14,8 +14,8 @@ A phase starts only after the previous exit proof passes (format, lint, types, m
 | 1 | Auth, RBAC, workspaces, prospects, audit, chat intake, UI | RBAC and cross-workspace tests; query counts | Done 2026-12-05 |
 | 2 | Presigned uploads, validation, dedupe, scan hook | Unsafe files rejected with reasons | Not started |
 | 3 | SSRF-safe crawler, parsers, outbox, Celery, SSE | SSRF, provenance and restart tests | Not started |
-| 4 | Capability review, chunking, embeddings, Milvus hybrid search | Isolation tests; saved RAG evaluation | Not started |
-| 5 | Profile, requirements, capability fit, solution | Injection and unsupported-claim tests | Not started |
+| 4 | Capability review, chunking, embeddings, Milvus hybrid search | Isolation tests; saved RAG evaluation | Done (T2, fake provider): real-Milvus isolation tests, `docs/rag-evaluation-report.md`; live Gemini embeddings unverified |
+| 5 | Profile, requirements, capability fit, solution | Injection and unsupported-claim tests | Done (T2, fake provider): citation validation, injection, determinism tests; live model quality unverified |
 | 6 | WBS, rate cards, deterministic estimator, editor | Golden and property tests | Not started |
 | 7 | Logo, template, proposal JSON, PPTX/PDF | 8-14 slides, no overflow, no AI at render | Not started |
 | 8 | Revisions, approval, email | Unapproved or modified sends refused; no duplicates | Not started |
