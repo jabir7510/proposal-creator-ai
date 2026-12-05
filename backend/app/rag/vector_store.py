@@ -63,6 +63,17 @@ class CatalogScope:
             raise ScopeError("workspace_id is required")
 
 
+@dataclass(frozen=True)
+class WorkspaceScope:
+    """Every chunk of one workspace. Used only by the scoped demo reset."""
+
+    workspace_id: uuid.UUID
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.workspace_id, uuid.UUID):
+            raise ScopeError("workspace_id is required")
+
+
 SearchScope = ProspectScope | CatalogScope
 
 
@@ -279,6 +290,30 @@ class VectorRepository:
             filter=_scope_filter(scope),
             timeout=CALL_TIMEOUT,
         )
+
+    async def delete_workspace(self, scope: WorkspaceScope) -> None:
+        """Deletes all vectors of one workspace (demo reset); the filter is built here."""
+        if not isinstance(scope, WorkspaceScope):
+            raise ScopeError("A typed workspace scope is required")
+        await self.ensure_collection()
+        await asyncio.to_thread(
+            self._client.delete,
+            self.collection,
+            filter=f"workspace_id == {_q(scope.workspace_id)}",
+            timeout=CALL_TIMEOUT,
+        )
+
+    async def count_workspace(self, scope: WorkspaceScope) -> int:
+        """Number of vectors of one workspace (reset dry run and tests)."""
+        await self.ensure_collection()
+        rows = await asyncio.to_thread(
+            self._client.query,
+            self.collection,
+            filter=f"workspace_id == {_q(scope.workspace_id)}",
+            output_fields=["id"],
+            timeout=CALL_TIMEOUT,
+        )
+        return len(rows)
 
     # ------------------------------------------------------------------ reads
 

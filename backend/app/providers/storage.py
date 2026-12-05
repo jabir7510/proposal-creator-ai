@@ -143,6 +143,9 @@ class ObjectStorage:
     async def delete_prefix(self, bucket: str, prefix: str) -> int:
         if not prefix.startswith("workspaces/") or prefix.count("/") < 3:
             raise ValueError("refusing to delete an unscoped prefix")
+        return await self._delete_prefix(bucket, prefix)
+
+    async def _delete_prefix(self, bucket: str, prefix: str) -> int:
 
         def run() -> int:
             deleted = 0
@@ -155,6 +158,12 @@ class ObjectStorage:
             return deleted
 
         return await asyncio.to_thread(run)
+
+    async def delete_workspace_objects(self, bucket: str, workspace_id: uuid.UUID) -> int:
+        """Deletes every object of one workspace (demo reset); the prefix is built from the UUID."""
+        if not isinstance(workspace_id, uuid.UUID):
+            raise ValueError("workspace_id is required")
+        return await self._delete_prefix(bucket, f"workspaces/{workspace_id}/")
 
     async def presign_put(self, bucket: str, key: str, content_type: str) -> str:
         url: str = await asyncio.to_thread(

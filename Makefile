@@ -1,6 +1,6 @@
 COMPOSE = docker compose
 
-.PHONY: e2e seed env up down logs migrate migration-check test test-integration lint format typecheck worker
+.PHONY: e2e seed env up down logs migrate migration-check test test-integration lint format typecheck worker reset-demo
 
 env:
 	python3 scripts/init_env.py
@@ -44,6 +44,9 @@ worker: env
 
 seed: env
 	cd backend && PYTHONPATH=. uv run python ../scripts/seed_demo.py
+
+reset-demo: env ## delete ALL data of the demo workspace (local/test only), then `make seed`
+	cd backend && PYTHONPATH=. uv run python ../scripts/reset_demo_data.py --workspace-slug ainsurtech-demo --yes
 
 e2e: ## browser tests against the running stack (make up && make seed first)
 	cd frontend && PLAYWRIGHT_BROWSERS_PATH=$${PLAYWRIGHT_BROWSERS_PATH:-/data/cache/ms-playwright} pnpm e2e
