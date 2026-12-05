@@ -107,7 +107,8 @@ REQUIREMENTS = [
 def make_xlsx(path: Path) -> None:
     wb = openpyxl.Workbook()
     ws = wb.active
-    assert ws is not None
+    if ws is None:
+        raise RuntimeError("workbook has no active sheet")
     ws.title = "Requirements"
     ws.append([LABEL])
     ws.append(["ID", "Category", "Requirement", "Priority", "Notes"])
