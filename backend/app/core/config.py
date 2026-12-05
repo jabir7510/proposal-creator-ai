@@ -112,6 +112,7 @@ class Settings(BaseSettings):
 
     # Proposal rendering (phase 7)
     renderer_timeout_seconds: int = Field(120, ge=10, le=900)
+    renderer_soffice_binary: str = "soffice"  # LibreOffice; installed in the documents image
     # -- proposal track settings: append above this line --
 
     # Approval and email (phase 8)

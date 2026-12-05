@@ -657,3 +657,128 @@ button.link {
   cursor: pointer;
   text-decoration: underline;
 }
+/* --- Track T4: proposal --- */
+.t4-toolbar {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: flex-end;
+  margin-bottom: 1rem;
+}
+.t4-proposal {
+  display: grid;
+  gap: 1rem;
+}
+.t4-section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+.t4-section-head h2,
+.t4-section-head h3 {
+  margin: 0.25rem 0;
+}
+.t4-demo {
+  color: var(--orange);
+  font-weight: 600;
+  margin: 0.25rem 0 0.75rem;
+}
+.t4-saved {
+  color: #067647;
+  font-weight: 600;
+}
+.t4-sections {
+  display: grid;
+  gap: 0.75rem;
+}
+.t4-claims {
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.t4-basis {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 0.1rem 0.4rem;
+  border-radius: 4px;
+  margin-right: 0.35rem;
+  vertical-align: 0.1em;
+}
+.t4-basis-evidence {
+  background: #e3effc;
+  color: var(--blue-dark);
+}
+.t4-basis-assumption {
+  background: #fff1e0;
+  color: #9a4b00;
+}
+.t4-basis-recommendation {
+  background: #e7f6ec;
+  color: #067647;
+}
+.t4-cite {
+  color: var(--blue);
+  font-weight: 600;
+}
+.t4-pending {
+  color: #9a4b00;
+  font-weight: 600;
+}
+.t4-editor {
+  display: grid;
+  gap: 0.5rem;
+}
+.t4-editor textarea {
+  width: 100%;
+}
+.t4-claim-edit {
+  border-left: 3px solid var(--border);
+  padding-left: 0.75rem;
+  display: grid;
+  gap: 0.35rem;
+}
+.t4-downloads {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.t4-warnings {
+  background: #fff4e8;
+  border: 1px solid #f7c99a;
+  border-radius: var(--radius);
+  padding: 0.5rem 0.75rem;
+  margin-bottom: 0.75rem;
+}
+.t4-previews {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0.75rem;
+}
+.t4-previews img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface);
+  display: block;
+}
+.t4-job progress {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+}
+.t4-sources {
+  list-style: none;
+  padding: 0;
+}
+.t4-proposal tr[aria-current="true"] {
+  background: var(--surface);
+}

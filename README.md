@@ -48,3 +48,15 @@ make test-integration          # needs the stack running
 make migration-check           # upgrade, downgrade, upgrade, check for drift
 make down
 ```
+
+## Proposals and rendering (phase 7)
+- Proposal JSON is authored from the latest analysis summary and estimate; missing inputs become
+  explicit "pending" sections. Every edit is a new immutable revision (`PATCH
+  /api/v1/proposals/{id}/draft` with `If-Match`).
+- `POST /api/v1/proposals/{id}/generate-artifacts` (202, `Idempotency-Key`) queues
+  `documents.render_proposal`: python-pptx deck (8-14 slides, overflow-checked with the bundled
+  Carlito font), PDF via headless LibreOffice, PNG previews from that PDF.
+- The `worker-documents` service uses its own image with LibreOffice:
+  `docker build -f backend/Dockerfile.documents -t proposal-ai-documents:local .`
+- Brand assets, logo provenance and design tokens: `assets/brand/README.md`. Logo use is pending
+  AInsurtech approval; every slide carries the demonstration label.
