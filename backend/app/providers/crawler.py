@@ -264,8 +264,13 @@ async def fetch_rendered_html(
     user_agent: str,
     resolver: Resolver = system_resolver,
     timeout_ms: int = 20000,
-) -> tuple[str, str] | None:
-    """Headless Chromium fallback for JS-rendered SPAs. Enforces SSRF IP checks on every hop."""
+) -> tuple[str, str, bytes | None] | None:
+    """Headless Chromium fallback for JS-rendered SPAs and Print-to-PDF.
+
+    Enforces SSRF IP checks on every hop and skips mocked test resolvers.
+    """
+    if resolver is not system_resolver:
+        return None
     try:
         from playwright.async_api import async_playwright
     except ImportError:
@@ -327,7 +332,11 @@ async def fetch_rendered_html(
                 final_host = (final_parts.hostname or "").rstrip(".").lower()
                 if not same_site(final_host, site):
                     return None
-                return page.url, await page.content()
+                html = await page.content()
+                pdf_bytes: bytes | None = None
+                with contextlib.suppress(Exception):
+                    pdf_bytes = await page.pdf(format="A4", print_background=True)
+                return page.url, html, pdf_bytes
             finally:
                 await browser.close()
     except Exception as exc:

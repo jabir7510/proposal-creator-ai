@@ -27,8 +27,9 @@ from app.core.config import Settings, get_settings
 from app.core.errors import AppError, ConflictError
 from app.core.principal import Principal
 from app.domain.contracts import INDEX_SOURCE_TASK, PURGE_SOURCE_TASK, SourceType
-from app.ingestion.parsers.base import SourceMeta
+from app.ingestion.parsers.base import Caps, SourceMeta
 from app.ingestion.parsers.html import parse_html
+from app.ingestion.parsers.pdf import parse as parse_pdf
 from app.models.crawl import CrawlPage, CrawlPageStatus
 from app.models.jobs import Job, JobStatus
 from app.models.prospects import ProspectStatus
@@ -300,23 +301,48 @@ class CrawlRun:
 
     async def handle(self, url: str, depth: int, result: FetchResult) -> list[str]:
         """Stores one fetched URL. Returns raw links for the frontier."""
+        pdf_bytes: bytes | None = None
         if result.body is None:
-            status = (
-                CrawlPageStatus.BLOCKED
-                if result.blocked
-                else (
-                    CrawlPageStatus.SKIPPED
-                    if result.error_code in ("not_html", "too_large")
-                    else CrawlPageStatus.FAILED
+            rendered = (
+                await fetch_rendered_html(
+                    result.final_url or url,
+                    site=self.site,
+                    user_agent=self.fetcher.user_agent,
+                    resolver=self.fetcher.resolver,
                 )
+                if not result.blocked
+                and result.error_code in ("http_error", "timeout", "network_error")
+                else None
             )
-            await self.record(url, depth, result, status)
-            return []
-        content_hash = hashlib.sha256(result.body).hexdigest()
-        final_url = result.final_url or url
+            if rendered is None:
+                status = (
+                    CrawlPageStatus.BLOCKED
+                    if result.blocked
+                    else (
+                        CrawlPageStatus.SKIPPED
+                        if result.error_code in ("not_html", "too_large")
+                        else CrawlPageStatus.FAILED
+                    )
+                )
+                await self.record(url, depth, result, status)
+                return []
+            final_url, html, pdf_bytes = rendered
+            body_bytes = html.encode("utf-8")
+            result = FetchResult(
+                url=result.url,
+                final_url=final_url,
+                status=200,
+                content_type="text/html",
+                body=body_bytes,
+            )
+        else:
+            body_bytes = result.body
+            html = body_bytes.decode("utf-8", "replace")
+            final_url = result.final_url or url
+
+        content_hash = hashlib.sha256(body_bytes).hexdigest()
         page_id = uuid.uuid4()
         meta = SourceMeta(self.ctx.workspace_id, self.prospect_id, page_id, 1, url=final_url)
-        html = result.body.decode("utf-8", "replace")
         extracted, links = await asyncio.to_thread(parse_html, html, meta)
         async with self.ctx.sessionmaker() as session:
             previous = await repo.previous_page(
@@ -334,25 +360,35 @@ class CrawlRun:
             )
             return links
         if not extracted.blocks:
-            rendered = await fetch_rendered_html(
-                final_url,
-                site=self.site,
-                user_agent=self.fetcher.user_agent,
-                resolver=self.fetcher.resolver,
+            if pdf_bytes is None:
+                rendered = await fetch_rendered_html(
+                    final_url,
+                    site=self.site,
+                    user_agent=self.fetcher.user_agent,
+                    resolver=self.fetcher.resolver,
+                )
+                if rendered is not None:
+                    final_url, rendered_html, pdf_bytes = rendered
+                    meta = SourceMeta(
+                        self.ctx.workspace_id, self.prospect_id, page_id, 1, url=final_url
+                    )
+                    extracted, links = await asyncio.to_thread(parse_html, rendered_html, meta)
+                    content_hash = hashlib.sha256(
+                        rendered_html.encode("utf-8", "replace")
+                    ).hexdigest()
+            if not extracted.blocks and pdf_bytes:
+                pdf_doc = await asyncio.to_thread(parse_pdf, pdf_bytes, meta, Caps())
+                if pdf_doc.blocks:
+                    extracted = pdf_doc.model_copy(
+                        update={"source_type": SourceType.WEBSITE, "url": final_url}
+                    )
+                    content_hash = hashlib.sha256(pdf_bytes).hexdigest()
+            log.info(
+                "crawl_browser_fallback",
+                url=final_url,
+                blocks=len(extracted.blocks),
+                links=len(links),
             )
-            if rendered is not None:
-                final_url, rendered_html = rendered
-                meta = SourceMeta(
-                    self.ctx.workspace_id, self.prospect_id, page_id, 1, url=final_url
-                )
-                extracted, links = await asyncio.to_thread(parse_html, rendered_html, meta)
-                content_hash = hashlib.sha256(rendered_html.encode("utf-8", "replace")).hexdigest()
-                log.info(
-                    "crawl_browser_fallback",
-                    url=final_url,
-                    blocks=len(extracted.blocks),
-                    links=len(links),
-                )
         if not extracted.blocks:
             await self.record(
                 url,
