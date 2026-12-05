@@ -1,6 +1,6 @@
 COMPOSE = docker compose
 
-.PHONY: e2e seed env up down logs migrate migration-check test test-integration lint format typecheck worker reset-demo
+.PHONY: e2e seed env up down logs migrate migration-check test test-integration lint format typecheck worker reset-demo smoke eval
 
 env:
 	python3 scripts/init_env.py
@@ -44,6 +44,12 @@ worker: env
 
 seed: env
 	cd backend && PYTHONPATH=. uv run python ../scripts/seed_demo.py
+
+smoke: env ## drive the whole demo over HTTP against the running stack (after make seed)
+	cd backend && PYTHONPATH=. uv run python ../scripts/smoke_demo.py
+
+eval: env ## RAG and analysis evaluation (fake provider unless GEMINI is configured)
+	cd backend && PYTHONPATH=. uv run python ../scripts/evaluate_rag.py
 
 reset-demo: env ## delete ALL data of the demo workspace (local/test only), then `make seed`
 	cd backend && PYTHONPATH=. uv run python ../scripts/reset_demo_data.py --workspace-slug ainsurtech-demo --yes

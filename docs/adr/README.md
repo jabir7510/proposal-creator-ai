@@ -12,3 +12,5 @@
 - [0010: Immutable revisions and approval binding](0010-revisions-approval.md)
 - [0011: Approval-gated idempotent email](0011-email-delivery.md)
 - [0012: Deterministic PPTX and PDF rendering](0012-rendering.md)
+- [0013: Estimate versions and rate-card lifecycle](0013-estimate-versions-rate-cards.md)
+- [0014: Observability for the demo](0014-observability.md)

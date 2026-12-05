@@ -41,27 +41,72 @@ your local `.env`.
 
 Public lead chat: http://localhost:5173/intake
 
+## Demo
+```bash
+make seed      # users, rate card, approved public capability records, a fictional lead
+make smoke     # drives the whole flow over HTTP: upload -> analysis -> estimate -> PPTX/PDF -> approval -> Mailpit
+make reset-demo && make seed   # start the demo workspace again (deletes only that workspace)
+```
+Walkthrough: [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md). Limits of this build:
+[`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md). Results come from the **fake AI
+provider** and prove pipeline behaviour, not model quality.
+
+## Run the API and web app in your own terminals
+The databases, storage and workers stay in Docker; free ports 8000 and 5173 first.
+```bash
+docker compose stop api frontend
+cd backend && uv run uvicorn --factory app.main:create_app --reload --host 127.0.0.1 --port 8000
+cd frontend && pnpm dev
+```
+
+## Architecture
+```
+React (Vite) --/api--> FastAPI (api -> services -> repositories/providers; pure domain)
+                          | one transaction: change + job + outbox row
+                          v
+                   PostgreSQL (source of truth) --outbox relay--> Redis --> Celery workers
+                          ^                                                 crawl | ingestion |
+                          +------------- progress, results ----------------  analysis | documents | email
+Garage S3: uploads, extracted JSON, artefacts     Milvus: dense + BM25 hybrid, RRF
+Mailpit: local mail capture                       AI provider: fake (local/test) or Gemini
+```
+| Phase | What it does | Key modules |
+|---|---|---|
+| 1 | Auth (Argon2id, HS256 JWT, rotating refresh cookie, CSRF), RBAC, leads, chat intake, audit | `core/`, `api/v1/{auth,prospects,chat}` |
+| 2-3 | Presigned uploads, signature and archive checks, scanner hook, SSRF-safe crawler, parsers with provenance | `ingestion/`, `providers/crawler.py`, `services/document_pipeline.py` |
+| 4-5 | Chunking, embedding cache, Milvus hybrid search with filters built only in the repository, staged analysis with citation validation | `rag/`, `services/analysis_pipeline.py` |
+| 6 | WBS drafting, deterministic Decimal estimator, rate cards, working-day scheduling | `domain/estimation.py`, `services/estimation.py` |
+| 7 | Proposal JSON, immutable revisions, python-pptx renderer, LibreOffice PDF, previews | `proposals/`, `backend/Dockerfile.documents` |
+| 8 | Approval bound to revision, PDF checksum, recipient, subject and body; idempotent SMTP send | `services/{approval,email}.py` |
+| 9 | Rate limits, per-lead AI budget, metrics, JSON worker logs, demo reset, smoke test | `observability/`, `scripts/` |
+
+Decisions: [`docs/adr/`](docs/adr/README.md). RAG evaluation: [`docs/rag-evaluation-report.md`](docs/rag-evaluation-report.md).
+
+## Repository
+```
+backend/app/   api/v1  core  db  domain  ingestion  models  observability  proposals
+               providers  rag  repositories  schemas  services  workers
+backend/tests/ unit  integration  security
+frontend/src/  api  app  components  features/<area>  hooks      frontend/e2e/ (Playwright)
+assets/        brand  fonts  catalog  demo  rag_eval
+scripts/       seed_demo  seed_estimation  smoke_demo  reset_demo_data  evaluate_rag  make_demo_files
+docs/          adr  DEMO_SCRIPT  KNOWN_LIMITATIONS  IMPLEMENTATION_PLAN  rag-evaluation-report
+```
+
+## Configuration
+All settings are read in `backend/app/core/config.py`; `.env.example` lists them with safe
+defaults. Notable: `AI_PROVIDER` (`fake` | `gemini`, Gemini needs `GEMINI_API_KEY`),
+`EMAIL_SEND_ENABLED` (off by default; the local demo enables it because mail only goes to
+Mailpit), `UPLOAD_MAX_BYTES`, `MALWARE_SCANNER`, `PROSPECT_AI_TOKEN_BUDGET`, `ESTIMATION_HOLIDAYS`.
+Secrets live only in the git-ignored `.env`.
+
 ## Develop
 ```bash
 make lint typecheck test       # unit tests
 make test-integration          # needs the stack running
 make migration-check           # upgrade, downgrade, upgrade, check for drift
+make e2e                       # Playwright against the running stack
+make eval                      # RAG and analysis evaluation report
 make down
 ```
-
-## Proposals and rendering (phase 7)
-- Proposal JSON is authored from the latest analysis summary and estimate; missing inputs become
-  explicit "pending" sections. Every edit is a new immutable revision (`PATCH
-  /api/v1/proposals/{id}/draft` with `If-Match`).
-- `POST /api/v1/proposals/{id}/generate-artifacts` (202, `Idempotency-Key`) queues
-  `documents.render_proposal`: python-pptx deck (8-14 slides, overflow-checked with the bundled
-  Carlito font), PDF via headless LibreOffice, PNG previews from that PDF.
-- The `worker-documents` service uses its own image with LibreOffice:
-  `docker build -f backend/Dockerfile.documents -t proposal-ai-documents:local .`
-- Brand assets, logo provenance and design tokens: `assets/brand/README.md`. Logo use is pending
-  AInsurtech approval; every slide carries the demonstration label.
-## Approval and email
-Sales saves the email draft and submits; a different approver approves the exact revision, PDF
-checksum, recipient, subject and message, then sends. Sending is off by default: set
-`EMAIL_SEND_ENABLED=true` in `.env` and run a worker for the `email` queue. Locally, mail goes to
-Mailpit (http://localhost:18025) with no credentials. Any edit after approval blocks the send.
+Admin metrics (Prometheus text): `GET /api/v1/admin/metrics`.

@@ -27,3 +27,10 @@ SMTP cannot guarantee exactly-once, so the system prefers a manual check over a 
   `running` by a crashed worker is recovered by the email task before `run_job` (which would skip it).
 - Migration 0007 adds partial unique indexes: one open (draft/pending/approved) email per proposal,
   and one queued/sending/sent/needs_review email per approval event.
+
+## Addendum (Phase 9): resolving `needs_review`
+A delivery whose outcome is unknown (worker crashed after `sending` was persisted) is never
+resent automatically. A user with `proposal:send` checks the mailbox or provider log and records
+the outcome through `POST .../email-deliveries/{id}/resolve-review` with a note:
+`needs_review -> sent | failed`. This extends the CLAUDE.md state table with a manual-only edge;
+the change is audited (`email.review_resolved`) and never contacts SMTP.

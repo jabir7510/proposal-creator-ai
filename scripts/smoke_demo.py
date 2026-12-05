@@ -41,23 +41,29 @@ class Smoke:
     async def call(self, method: str, path: str, h: dict[str, str], expect: int, **kw: Any) -> Any:
         start = time.perf_counter()
         r = await self.c.request(method, f"{API}{path}", headers=h, **kw)
-        self.timings.append((f"{method} {path.split('/')[-1] or path}", time.perf_counter() - start))
+        self.timings.append(
+            (f"{method} {path.split('/')[-1] or path}", time.perf_counter() - start)
+        )
         if r.status_code != expect:
-            raise SystemExit(f"{method} {path}: expected {expect}, got {r.status_code} {r.text[:300]}")
+            raise SystemExit(
+                f"{method} {path}: expected {expect}, got {r.status_code} {r.text[:300]}"
+            )
         return r.json() if r.content else None
 
-    async def wait_job(self, job_id: str, h: dict[str, str], timeout: float = 180) -> dict[str, Any]:
-        deadline = time.monotonic() + timeout
+    async def wait_job(
+        self, job_id: str, h: dict[str, str], max_wait: float = 180
+    ) -> dict[str, Any]:
+        deadline = time.monotonic() + max_wait
         while time.monotonic() < deadline:
             job: dict[str, Any] = await self.call("GET", f"/jobs/{job_id}", h, 200)
             if job["status"] in TERMINAL:
                 return job
             await asyncio.sleep(0.5)
-        raise SystemExit(f"job {job_id} did not finish in {timeout}s")
+        raise SystemExit(f"job {job_id} did not finish in {max_wait}s")
 
-    async def wait_idle(self, lead: str, h: dict[str, str], timeout: float = 240) -> None:
+    async def wait_idle(self, lead: str, h: dict[str, str], max_wait: float = 240) -> None:
         """Waits until every job of the lead (including child indexing jobs) is terminal."""
-        deadline = time.monotonic() + timeout
+        deadline = time.monotonic() + max_wait
         while time.monotonic() < deadline:
             page = await self.call("GET", f"/prospects/{lead}/jobs?limit=100", h, 200)
             if all(j["status"] in TERMINAL for j in page["items"]):
@@ -133,7 +139,10 @@ async def main() -> int:
 
         print("3. Analysis (fake provider)")
         run_job = await s.call(
-            "POST", f"/prospects/{lead}/analysis-runs", {**sales, "Idempotency-Key": f"a-{run}"}, 202
+            "POST",
+            f"/prospects/{lead}/analysis-runs",
+            {**sales, "Idempotency-Key": f"a-{run}"},
+            202,
         )
         job = await s.wait_job(run_job["job_id"], sales)
         check(job["status"] == "succeeded", f"analysis {job['status']} {job['safe_error_code']}")
@@ -145,7 +154,10 @@ async def main() -> int:
 
         print("4. Estimate")
         draft = await s.call(
-            "POST", f"/prospects/{lead}/estimates/draft", {**sales, "Idempotency-Key": f"e-{run}"}, 202
+            "POST",
+            f"/prospects/{lead}/estimates/draft",
+            {**sales, "Idempotency-Key": f"e-{run}"},
+            202,
         )
         job = await s.wait_job(draft["job_id"], sales)
         check(job["status"] == "succeeded", f"WBS draft {job['status']} {job['safe_error_code']}")
@@ -163,7 +175,7 @@ async def main() -> int:
             {**sales, "Idempotency-Key": f"g-{run}"},
             202,
         )
-        job = await s.wait_job(gen["job_id"], sales, timeout=300)
+        job = await s.wait_job(gen["job_id"], sales, max_wait=300)
         check(job["status"] == "succeeded", f"render {job['status']} {job['safe_error_code']}")
         artifacts = await s.call("GET", f"/proposals/{pid}/artifacts", sales, 200)
         pdf_art, pptx, previews = artifacts["pdf"], artifacts["pptx"], artifacts["previews"]
@@ -174,7 +186,8 @@ async def main() -> int:
         check(8 <= (pptx["slide_count"] or 0) <= 14, f"{pptx['slide_count']} slides")
         pdf_bytes = (await client.get(pdf_art["url"])).content
         check(
-            hashlib.sha256(pdf_bytes).hexdigest() == pdf_art["sha256"], "PDF download matches sha256"
+            hashlib.sha256(pdf_bytes).hexdigest() == pdf_art["sha256"],
+            "PDF download matches sha256",
         )
 
         print("6. Approval and email")
@@ -211,7 +224,9 @@ async def main() -> int:
         check(again["job_id"] == sent["job_id"], "repeated send replays the same job")
         job = await s.wait_job(sent["job_id"], approver)
         check(job["status"] == "succeeded", f"send {job['status']} {job['safe_error_code']}")
-        found = (await client.get(f"{MAILPIT}/search", params={"query": f'subject:"{subject}"'})).json()
+        found = (
+            await client.get(f"{MAILPIT}/search", params={"query": f'subject:"{subject}"'})
+        ).json()
         check(found.get("messages_count", 0) == 1, "exactly one message in Mailpit")
         lead_after = await s.call("GET", f"/prospects/{lead}", sales, 200)
         check(lead_after["status"] == "proposal_sent", f"lead status {lead_after['status']}")

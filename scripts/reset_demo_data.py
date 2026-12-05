@@ -37,6 +37,10 @@ class ResetRefused(RuntimeError):
     """The reset was not allowed to run (environment, confirmation or unknown workspace)."""
 
 
+class WorkspaceNotFound(ResetRefused):
+    """The workspace does not exist (or was already reset)."""
+
+
 def _scoped_tables() -> list[Table]:
     """Tables with a workspace_id column, children before parents."""
     return [t for t in reversed(Base.metadata.sorted_tables) if "workspace_id" in t.c]
@@ -61,7 +65,7 @@ async def reset_workspace(
     async with sessionmaker() as session:
         workspace_id = await session.scalar(select(Workspace.id).where(Workspace.slug == slug))
         if workspace_id is None:
-            raise ResetRefused(f"workspace {slug!r} not found")
+            raise WorkspaceNotFound(f"workspace {slug!r} not found")
         counts: dict[str, int] = {}
         for table in tables:
             counts[table.name] = int(
@@ -133,6 +137,9 @@ async def _demo_user_ids(session: AsyncSession, workspace_id: uuid.UUID) -> list
 async def _main(args: argparse.Namespace) -> int:
     try:
         counts = await reset_workspace(args.workspace_slug, confirm=args.yes)
+    except WorkspaceNotFound:
+        print(f"Nothing to reset: workspace {args.workspace_slug!r} does not exist.")
+        return 0  # already reset: running twice is fine
     except ResetRefused as exc:
         print(f"Refused: {exc}", file=sys.stderr)
         return 1

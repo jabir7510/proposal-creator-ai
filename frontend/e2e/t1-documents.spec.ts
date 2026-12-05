@@ -68,7 +68,7 @@ test("uploads are validated and extracted; unsafe files and private crawl target
     .getByLabel("Choose files to upload")
     .setInputFiles(demo("rejected_executable_renamed.pdf"));
   const bad = row(page, "rejected_executable_renamed.pdf");
-  await expect(bad.getByText("Rejected")).toBeVisible({ timeout: 30_000 });
+  await expect(bad.getByText("Rejected", { exact: true })).toBeVisible({ timeout: 30_000 });
   await expect(bad).toContainText("The file content does not match its extension.");
 
   // Crawl of a private target: the job fails with a safe, persisted message.

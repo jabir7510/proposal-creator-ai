@@ -1,11 +1,14 @@
 """Celery application. Task modules only delegate to services."""
 
 import pkgutil
+from typing import Any
 
 from celery import Celery
+from celery.signals import setup_logging
 from kombu import Queue
 
 from app.core.config import get_settings
+from app.observability.logging import configure_logging
 
 QUEUES = ("crawl", "ingestion", "analysis", "documents", "email")
 
@@ -38,4 +41,12 @@ celery_app.conf.update(
     broker_connection_retry_on_startup=True,
     broker_transport_options={"visibility_timeout": 3600},
     timezone="UTC",
+    worker_redirect_stdouts=False,  # stdout already carries JSON log lines
 )
+
+
+@setup_logging.connect
+def _json_logging(**_: Any) -> None:
+    """Workers log the same scrubbed JSON as the API (connecting here stops Celery from
+    installing its own console format)."""
+    configure_logging(settings.log_level)
