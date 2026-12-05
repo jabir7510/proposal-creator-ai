@@ -12,17 +12,19 @@ from typing import Annotated, Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from app.models.analysis import MatchType
+from app.providers.ai import prompts
 
 PROFILE_TASK = "analysis.profile"
 REQUIREMENTS_TASK = "analysis.requirements"
 FIT_TASK = "analysis.capability_fit"
 SOLUTION_TASK = "analysis.solution_design"
-PROMPT_VERSIONS = {
-    PROFILE_TASK: "profile-v1",
-    REQUIREMENTS_TASK: "requirements-v1",
-    FIT_TASK: "fit-v1",
-    SOLUTION_TASK: "solution-v1",
+_PROMPTS = {
+    PROFILE_TASK: ("analysis_profile", prompts.ANALYSIS_PROFILE),
+    REQUIREMENTS_TASK: ("analysis_requirements", prompts.ANALYSIS_REQUIREMENTS),
+    FIT_TASK: ("analysis_capability_fit", prompts.ANALYSIS_CAPABILITY_FIT),
+    SOLUTION_TASK: ("analysis_solution_design", prompts.ANALYSIS_SOLUTION_DESIGN),
 }
+PROMPT_VERSIONS = {task: prompts.version(n, t) for task, (n, t) in _PROMPTS.items()}
 
 Short = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=600)]
 Long = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
@@ -101,34 +103,7 @@ class SolutionOut(Out):
     open_questions: list[Short] = Field(default_factory=list, max_length=15)
 
 
-INSTRUCTIONS = {
-    PROFILE_TASK: (
-        "Extract a prospect profile from the sources: company summary, industry, geography and "
-        "likely regulatory environment, products and operating model, workflows and systems, "
-        "goals, pain points, constraints, existing technology, volumes and channels when "
-        "explicitly stated, security/privacy/residency needs. For each field say whether it is a "
-        "fact stated in a source (cite it) or an inference. List missing information as "
-        "questions."
-    ),
-    REQUIREMENTS_TASK: (
-        "Convert the findings into atomic requirements. Each has a description, category, "
-        "priority (must/should/could), desired outcome, acceptance criteria, cited evidence IDs, "
-        "a confidence and is_inferred=true unless a source states it explicitly. Never present "
-        "an inference as a customer-confirmed requirement."
-    ),
-    FIT_TASK: (
-        "For each requirement in the context compare it with the APPROVED provider capabilities "
-        "in the sources only. Choose a match type, explain the fit citing provider evidence, "
-        "state gaps, and set needs_confirmation when official sources do not substantiate the "
-        "capability. Never invent product features; use capability_key only from the context."
-    ),
-    SOLUTION_TASK: (
-        "Design the solution: executive summary, solution overview, architecture components, "
-        "integrations, scope and non-scope, deliverables, success metrics, risks, assumptions, "
-        "dependencies and open questions. Every material claim cites evidence, or is marked as "
-        "a recommendation or an assumption. Do not state prices, totals, durations or dates."
-    ),
-}
+INSTRUCTIONS = {task: t for task, (_, t) in _PROMPTS.items()}
 
 
 # ----------------------------------------------------------------------------- policy

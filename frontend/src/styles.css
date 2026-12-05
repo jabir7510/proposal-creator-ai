@@ -1668,3 +1668,6 @@ a:focus-visible {
   justify-self: end;
   font-size: 0.88rem;
 }
+/* Pages use the full width beside the sidebar; tables grow with the page instead of an inner box. */
+.content { max-width: none; }
+.table-scroll { max-height: none; }

@@ -18,7 +18,7 @@ from app.core.errors import AppError
 from app.domain import estimation as domain
 from app.domain.contracts import RequirementRef, WbsDraft, WbsTask
 from app.models.estimation import EstimationRole, PhaseTemplate
-from app.providers.ai import get_ai_provider
+from app.providers.ai import get_ai_provider, prompts
 from app.providers.ai.base import AIProviderError, SourceText, StructuredRequest
 from app.repositories import estimation as repo
 from app.repositories import prospects as prospect_repo
@@ -27,15 +27,9 @@ from app.services.estimation import Catalogue, create_version
 
 log = structlog.get_logger("wbs_drafting")
 WBS_TASK = "estimation.wbs_draft"
-PROMPT_VERSION = "wbs-draft-v1"
 MAX_REQUIREMENTS = 150
-INSTRUCTIONS = """Draft a work breakdown structure for delivering the listed requirements.
-Return tasks with: a unique short code, name, description, deliverable, acceptance criteria,
-phase (one of the given phase keys), category, role_key (one of the given role keys), seniority,
-effort_low_hours <= effort_likely_hours <= effort_high_hours, depends_on (codes of earlier tasks,
-no cycles), requirement_codes it covers, uncertainty and a one-line estimation rationale.
-Include discovery, delivery management, QA and release tasks where the work needs them.
-Only include roles the work justifies. Never state prices, rates, totals, durations or dates."""
+INSTRUCTIONS = prompts.ESTIMATION_WBS_DRAFT
+PROMPT_VERSION = prompts.version("estimation_wbs_draft", INSTRUCTIONS)
 
 
 class DraftError(Exception):

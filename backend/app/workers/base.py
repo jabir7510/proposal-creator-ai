@@ -190,6 +190,8 @@ def job_task(name: str, *, queue: str, soft_time_limit: int = 540) -> Callable[[
             bind=True,
             queue=queue,
             soft_time_limit=soft_time_limit,
+            # The hard limit must stay above the soft one, or Celery refuses to schedule retries.
+            time_limit=soft_time_limit + 60,
             acks_late=True,
             max_retries=None,
         )

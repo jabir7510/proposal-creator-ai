@@ -116,12 +116,17 @@ class GeminiProvider:
             response = await self._call(
                 self._client.aio.models.embed_content,
                 model=s.gemini_embedding_model,
-                contents=batch,
+                # One Content per text: gemini-embedding-2 merges a plain list of strings into a
+                # single multimodal input and returns one vector for the whole batch.
+                contents=[types.Content(parts=[types.Part(text=t)]) for t in batch],
                 config=types.EmbedContentConfig(
                     output_dimensionality=s.gemini_embedding_dimensions
                 ),
             )
-            for embedding in response.embeddings or []:
+            embeddings = response.embeddings or []
+            if len(embeddings) != len(batch):
+                raise AIProviderError("embedding_count_mismatch", retryable=False)
+            for embedding in embeddings:
                 values = list(embedding.values or [])
                 if len(values) != s.gemini_embedding_dimensions:
                     raise AIProviderError("embedding_dimension_mismatch", retryable=False)
