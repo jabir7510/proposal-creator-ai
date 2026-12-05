@@ -16,7 +16,7 @@ A phase starts only after the previous exit proof passes (format, lint, types, m
 | 3 | SSRF-safe crawler, parsers, outbox, Celery, SSE | SSRF, provenance and restart tests | Not started |
 | 4 | Capability review, chunking, embeddings, Milvus hybrid search | Isolation tests; saved RAG evaluation | Not started |
 | 5 | Profile, requirements, capability fit, solution | Injection and unsupported-claim tests | Not started |
-| 6 | WBS, rate cards, deterministic estimator, editor | Golden and property tests | Not started |
+| 6 | WBS, rate cards, deterministic estimator, editor | Golden and property tests | Done 2026-12-05 (track T3, ADR 0013) |
 | 7 | Logo, template, proposal JSON, PPTX/PDF | 8-14 slides, no overflow, no AI at render | Not started |
 | 8 | Revisions, approval, email | Unapproved or modified sends refused; no duplicates | Not started |
 | 9 | Rate limits, quotas, retention, observability, E2E, demo script | Spec section 19 criteria 1-14 from a clean start | Not started |

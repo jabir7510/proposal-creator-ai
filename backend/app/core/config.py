@@ -94,6 +94,12 @@ class Settings(BaseSettings):
     estimation_contingency_base: Decimal = Decimal("0.15")
     estimation_contingency_high: Decimal = Decimal("0.25")
     proposal_validity_days: int = Field(30, ge=1, le=365)
+    # Comma-separated ISO dates (YYYY-MM-DD) that are not working days for scheduling.
+    estimation_holidays: str = ""
+    estimation_max_tasks: int = Field(300, ge=1, le=2000)
+    estimation_max_discount_pct: Decimal = Field(Decimal("0.20"), ge=0, le=1)
+    # Four-eyes rule for rate cards: the approver must differ from the creator.
+    rate_card_requires_second_approver: bool = False
     # -- estimation track settings: append above this line --
 
     # RAG and analysis (phases 4-5)
