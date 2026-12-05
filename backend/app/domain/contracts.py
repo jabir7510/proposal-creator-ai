@@ -8,7 +8,13 @@ consumer in the same change.
     RequirementRef      analysis                          -> WBS drafting / estimation
     WbsDraft            WBS drafting (AI or template)     -> deterministic estimator
     EstimateResult      deterministic estimator           -> proposal content
+    AnalysisSummary     analysis                          -> proposal authoring
     ProposalContent     proposal authoring                -> renderer, email
+
+Read functions consumed across tracks (signatures fixed; owners fill the bodies):
+    app.services.analysis_read.latest_requirements      (owner: RAG/analysis)
+    app.services.analysis_read.latest_analysis_summary  (owner: RAG/analysis)
+    app.services.estimate_read.latest_estimate          (owner: estimation)
 """
 
 import uuid
@@ -312,3 +318,32 @@ class PurgeSourceRequest(Contract):
 
 
 PURGE_SOURCE_TASK = "ingestion.purge_source"
+
+
+# --------------------------------------------------------------------------- analysis -> proposal
+
+
+class AnalysisSummary(Contract):
+    """Validated analysis output used to author proposal content. Every claim has evidence or is
+    explicitly an assumption/recommendation."""
+
+    schema_version: Literal[1] = 1
+    analysis_run_id: uuid.UUID
+    prospect_name: str
+    executive_summary: tuple[Claim, ...] = ()
+    understanding: tuple[Claim, ...] = ()
+    pain_points: tuple[Claim, ...] = ()
+    objectives: tuple[Claim, ...] = ()
+    success_metrics: tuple[str, ...] = ()
+    solution_overview: tuple[Claim, ...] = ()
+    fit_matrix: tuple[FitRow, ...] = ()
+    architecture_components: tuple[str, ...] = ()
+    integrations: tuple[str, ...] = ()
+    in_scope: tuple[str, ...] = ()
+    out_of_scope: tuple[str, ...] = ()
+    deliverables: tuple[str, ...] = ()
+    risks: tuple[str, ...] = ()
+    assumptions: tuple[str, ...] = ()
+    dependencies: tuple[str, ...] = ()
+    open_questions: tuple[str, ...] = ()
+    references: tuple[EvidenceRef, ...] = ()
