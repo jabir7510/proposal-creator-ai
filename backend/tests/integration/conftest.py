@@ -22,7 +22,11 @@ from app.services.rate_limit import MemoryRateLimiter, get_rate_limiter
 
 PASSWORD = "correct-horse-battery-1"
 _base = Settings().database_url.get_secret_value()
-TEST_DB_URL = _base.rsplit("/", 1)[0] + "/proposal_ai_test"
+# Parallel worktrees set TEST_DATABASE_NAME so their test runs never share a database.
+TEST_DB_NAME = os.environ.get("TEST_DATABASE_NAME", "proposal_ai_test")
+if not TEST_DB_NAME.replace("_", "").isalnum() or not TEST_DB_NAME.startswith("proposal_ai_test"):
+    raise RuntimeError("TEST_DATABASE_NAME must start with proposal_ai_test")
+TEST_DB_URL = _base.rsplit("/", 1)[0] + f"/{TEST_DB_NAME}"
 os.environ["DATABASE_URL"] = TEST_DB_URL
 os.environ.setdefault("JWT_SECRET_KEY", "t" * 48)
 os.environ["PUBLIC_INTAKE_WORKSPACE_SLUG"] = "intake-ws"
@@ -37,10 +41,10 @@ def database() -> Iterator[None]:
         admin = await asyncpg.connect(_base.replace("+asyncpg", ""))
         try:
             exists = await admin.fetchval(
-                "SELECT 1 FROM pg_database WHERE datname = 'proposal_ai_test'"
+                "SELECT 1 FROM pg_database WHERE datname = $1", TEST_DB_NAME
             )
             if not exists:
-                await admin.execute("CREATE DATABASE proposal_ai_test")
+                await admin.execute(f'CREATE DATABASE "{TEST_DB_NAME}"')
         finally:
             await admin.close()
 

@@ -364,3 +364,33 @@ textarea {
     grid-template-columns: 1fr;
   }
 }
+
+.tabs {
+  display: flex;
+  gap: 0.25rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 1.25rem;
+  flex-wrap: wrap;
+}
+.tabs a {
+  padding: 0.5rem 0.9rem;
+  text-decoration: none;
+  border-bottom: 3px solid transparent;
+}
+.tabs a.active {
+  border-bottom-color: var(--orange);
+  font-weight: 600;
+  color: var(--text);
+}
+.progress {
+  height: 8px;
+  background: var(--surface);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.progress > span {
+  display: block;
+  height: 100%;
+  background: var(--blue);
+  transition: width 0.3s;
+}

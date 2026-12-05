@@ -13,7 +13,10 @@ import asyncpg
 
 from app.core.config import get_settings
 
-SCRATCH = "proposal_ai_migration_check"
+# Parallel worktrees set MIGRATION_CHECK_DB so checks never collide.
+SCRATCH = os.environ.get("MIGRATION_CHECK_DB", "proposal_ai_migration_check")
+if not SCRATCH.startswith("proposal_ai_migration_check") or not SCRATCH.replace("_", "").isalnum():
+    raise SystemExit("MIGRATION_CHECK_DB must start with proposal_ai_migration_check")
 
 
 async def _admin(sql: str) -> None:

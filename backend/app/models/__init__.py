@@ -1,16 +1,11 @@
-"""Import every model so Alembic sees the full metadata."""
+"""Imports every model module so SQLAlchemy and Alembic see the full metadata.
 
-from app.models.audit import AuditEvent
-from app.models.identity import RefreshToken, User, Workspace, WorkspaceMembership
-from app.models.prospects import LeadConversation, Prospect, ProspectContact
+New modules are discovered automatically; no shared list to edit.
+"""
 
-__all__ = [
-    "AuditEvent",
-    "LeadConversation",
-    "Prospect",
-    "ProspectContact",
-    "RefreshToken",
-    "User",
-    "Workspace",
-    "WorkspaceMembership",
-]
+import importlib
+import pkgutil
+
+for _info in pkgutil.iter_modules(__path__):
+    if _info.name != "mixins":
+        importlib.import_module(f"{__name__}.{_info.name}")

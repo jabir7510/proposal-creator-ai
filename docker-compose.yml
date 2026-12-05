@@ -147,6 +147,10 @@ services:
       redis: { condition: service_healthy }
       garage-init: { condition: service_completed_successfully }
 
+  outbox-relay: # publishes committed outbox events to Celery
+    <<: *worker
+    command: ["python", "-m", "app.workers.outbox_relay"]
+
   worker-crawl:
     <<: *worker
     command: ["celery", "-A", "app.workers.celery_app", "worker", "-Q", "crawl", "-n", "crawl@%h", "-c", "2"]

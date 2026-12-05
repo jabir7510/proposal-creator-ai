@@ -15,6 +15,14 @@ const NewLeadPage = lazy(() => import("../features/leads/NewLeadPage"));
 const LeadDetailPage = lazy(() => import("../features/leads/LeadDetailPage"));
 const IntakePage = lazy(() => import("../features/chat/IntakePage"));
 const UsersPage = lazy(() => import("../features/admin/UsersPage"));
+const LeadLayout = lazy(() => import("../features/leads/LeadLayout"));
+const DocumentsTab = lazy(() => import("../features/documents/DocumentsTab"));
+const AnalysisTab = lazy(() => import("../features/analysis/AnalysisTab"));
+const EstimateTab = lazy(() => import("../features/estimate/EstimateTab"));
+const ProposalTab = lazy(() => import("../features/proposal/ProposalTab"));
+const ApprovalPage = lazy(() => import("../features/approval/ApprovalPage"));
+const CapabilitiesPage = lazy(() => import("../features/catalog/CapabilitiesPage"));
+const RateCardsPage = lazy(() => import("../features/ratecards/RateCardsPage"));
 
 function RequireAuth() {
   const { data: me, isPending } = useSession();
@@ -55,10 +63,25 @@ const router = createBrowserRouter([
           { path: "/", element: <DashboardPage /> },
           { path: "/leads", element: <LeadsPage /> },
           { path: "/leads/new", element: <NewLeadPage /> },
-          { path: "/leads/:id", element: <LeadDetailPage /> },
+          {
+            path: "/leads/:id",
+            element: <LeadLayout />,
+            children: [
+              { index: true, element: <LeadDetailPage /> },
+              { path: "documents", element: <DocumentsTab /> },
+              { path: "analysis", element: <AnalysisTab /> },
+              { path: "estimate", element: <EstimateTab /> },
+              { path: "proposal", element: <ProposalTab /> },
+            ],
+          },
+          { path: "/proposals/:proposalId/approval", element: <ApprovalPage /> },
+          { path: "/admin/capabilities", element: <CapabilitiesPage /> },
           {
             element: <RequireAdmin />,
-            children: [{ path: "/admin/users", element: <UsersPage /> }],
+            children: [
+              { path: "/admin/users", element: <UsersPage /> },
+              { path: "/admin/rate-cards", element: <RateCardsPage /> },
+            ],
           },
           { path: "*", element: <p>Page not found.</p> },
         ],

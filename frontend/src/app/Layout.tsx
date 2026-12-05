@@ -20,6 +20,8 @@ export function Layout() {
             Dashboard
           </NavLink>
           <NavLink to="/leads">Leads</NavLink>
+          <NavLink to="/admin/capabilities">Capabilities</NavLink>
+          {isAdmin && <NavLink to="/admin/rate-cards">Rate cards</NavLink>}
           {isAdmin && <NavLink to="/admin/users">Users</NavLink>}
         </nav>
         <div className="user">

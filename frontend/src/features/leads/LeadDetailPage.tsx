@@ -1,19 +1,12 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { Link, useParams } from "react-router";
+import { useParams } from "react-router";
 import { z } from "zod";
 
 import { ApiError } from "../../api/client";
 import type { ProspectStatus } from "../../api/types";
-import {
-  ErrorState,
-  Field,
-  Skeleton,
-  StatusBadge,
-  formatDate,
-  statusLabel,
-} from "../../components/ui";
+import { ErrorState, Field, Skeleton, formatDate, statusLabel } from "../../components/ui";
 import { useCan } from "../auth/session";
 import { useAddContact, useLead, useUpdateLead } from "./api";
 import { blankToNull, LeadForm, type LeadValues } from "./LeadForm";
@@ -100,13 +93,6 @@ export default function LeadDetailPage() {
 
   return (
     <section>
-      <p>
-        <Link to="/leads">← Leads</Link>
-      </p>
-      <div className="page-head">
-        <h1>{p.company_name}</h1>
-        <StatusBadge status={p.status} />
-      </div>
       {stale && (
         <div role="alert" className="error-box">
           Someone else changed this lead.{" "}

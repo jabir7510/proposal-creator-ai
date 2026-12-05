@@ -1,5 +1,7 @@
 """Celery application. Task modules only delegate to services."""
 
+import pkgutil
+
 from celery import Celery
 from kombu import Queue
 
@@ -12,7 +14,13 @@ celery_app = Celery(
     "proposal_ai",
     broker=settings.redis_url.get_secret_value(),
     backend=settings.celery_result_backend.get_secret_value(),
-    include=["app.workers.system"],
+    # Task modules are discovered by name: app/workers/tasks_*.py (plus system).
+    include=["app.workers.system"]
+    + [
+        f"app.workers.{m.name}"
+        for m in pkgutil.iter_modules(__import__("app.workers", fromlist=["x"]).__path__)
+        if m.name.startswith("tasks_")
+    ],
 )
 celery_app.conf.update(
     task_queues=[Queue(name) for name in QUEUES],
