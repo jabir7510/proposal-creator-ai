@@ -14,3 +14,5 @@ dist/
 playwright-report/
 test-results/
 *.log
+frontend/test-results/
+frontend/playwright-report/

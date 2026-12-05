@@ -1,6 +1,6 @@
 COMPOSE = docker compose
 
-.PHONY: seed env up down logs migrate migration-check test test-integration lint format typecheck worker
+.PHONY: e2e seed env up down logs migrate migration-check test test-integration lint format typecheck worker
 
 env:
 	python3 scripts/init_env.py
@@ -18,7 +18,7 @@ migrate: env
 	cd backend && uv run alembic upgrade head
 
 migration-check: env
-	cd backend && uv run alembic upgrade head && uv run alembic downgrade base && uv run alembic upgrade head && uv run alembic check
+	cd backend && PYTHONPATH=. uv run python ../scripts/migration_check.py
 
 test:
 	cd backend && uv run pytest -q tests/unit
@@ -44,3 +44,6 @@ worker: env
 
 seed: env
 	cd backend && PYTHONPATH=. uv run python ../scripts/seed_demo.py
+
+e2e: ## browser tests against the running stack (make up && make seed first)
+	cd frontend && PLAYWRIGHT_BROWSERS_PATH=$${PLAYWRIGHT_BROWSERS_PATH:-/data/cache/ms-playwright} pnpm e2e

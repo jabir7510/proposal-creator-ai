@@ -27,6 +27,20 @@ make up        # creates .env with random local secrets, builds, starts, waits f
 Host ports are shifted (Postgres 15432, Redis 16379, Garage 13900) to avoid clashing with
 other local projects. All ports bind to 127.0.0.1 only.
 
+## Demo accounts
+`make seed` creates the `ainsurtech-demo` workspace with one user per role (two sales users, so
+submitting and approving are done by different people). The password is `DEMO_USER_PASSWORD` in
+your local `.env`.
+
+| Role | Email |
+|---|---|
+| Admin | admin@ainsurtech-demo.example.com |
+| Sales | sales@ainsurtech-demo.example.com, sales2@ainsurtech-demo.example.com |
+| Approver | approver@ainsurtech-demo.example.com |
+| Reviewer | reviewer@ainsurtech-demo.example.com |
+
+Public lead chat: http://localhost:5173/intake
+
 ## Develop
 ```bash
 make lint typecheck test       # unit tests

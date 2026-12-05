@@ -11,7 +11,7 @@ A phase starts only after the previous exit proof passes (format, lint, types, m
 | Phase | Scope | Exit proof | Status |
 |---|---|---|---|
 | 0 | Tooling, settings, logs, Compose, health checks, CI | One command starts the stack; health checks pass | Done 2026-12-05 |
-| 1 | Auth, RBAC, workspaces, prospects, audit, chat intake, UI | RBAC and cross-workspace tests; query counts | Backend done; UI in progress |
+| 1 | Auth, RBAC, workspaces, prospects, audit, chat intake, UI | RBAC and cross-workspace tests; query counts | Done 2026-12-05 |
 | 2 | Presigned uploads, validation, dedupe, scan hook | Unsafe files rejected with reasons | Not started |
 | 3 | SSRF-safe crawler, parsers, outbox, Celery, SSE | SSRF, provenance and restart tests | Not started |
 | 4 | Capability review, chunking, embeddings, Milvus hybrid search | Isolation tests; saved RAG evaluation | Not started |

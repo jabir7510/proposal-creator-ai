@@ -1,37 +1,79 @@
-import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
+import { QueryClientProvider, type QueryClient } from "@tanstack/react-query";
+import { lazy, Suspense, useEffect } from "react";
+import { createBrowserRouter, Navigate, Outlet, RouterProvider, useLocation } from "react-router";
 
-import { apiRequest } from "../api/client";
+import { setSessionExpiredHandler } from "../api/client";
+import { ErrorBoundary } from "../components/ErrorBoundary";
+import { Skeleton } from "../components/ui";
+import { signOutLocally, useCan, useSession } from "../features/auth/session";
+import { Layout } from "./Layout";
 
-interface Health {
-  status: string;
-  checks: Record<string, string>;
+const LoginPage = lazy(() => import("../features/auth/LoginPage"));
+const DashboardPage = lazy(() => import("../features/dashboard/DashboardPage"));
+const LeadsPage = lazy(() => import("../features/leads/LeadsPage"));
+const NewLeadPage = lazy(() => import("../features/leads/NewLeadPage"));
+const LeadDetailPage = lazy(() => import("../features/leads/LeadDetailPage"));
+const IntakePage = lazy(() => import("../features/chat/IntakePage"));
+const UsersPage = lazy(() => import("../features/admin/UsersPage"));
+
+function RequireAuth() {
+  const { data: me, isPending } = useSession();
+  const location = useLocation();
+  if (isPending) return <Skeleton rows={4} />;
+  if (!me) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+  return <Outlet />;
 }
 
-export function createQueryClient(): QueryClient {
-  return new QueryClient({
-    defaultOptions: { queries: { staleTime: 30_000, gcTime: 300_000, retry: 1 } },
-  });
+function RequireAdmin() {
+  return useCan("user:manage") ? <Outlet /> : <Navigate to="/" replace />;
 }
 
-function SystemStatus() {
-  const { data, isPending, isError } = useQuery({
-    queryKey: ["health", "ready"],
-    queryFn: ({ signal }) => apiRequest<Health>("/health/ready", { signal }),
-    retry: false,
-  });
-  if (isPending) return <p>Checking services…</p>;
-  if (isError) return <p role="alert">Services unavailable</p>;
-  return <p>Services: {data.status}</p>;
+function Public() {
+  return (
+    <ErrorBoundary>
+      <Suspense fallback={<Skeleton rows={4} />}>
+        <Outlet />
+      </Suspense>
+    </ErrorBoundary>
+  );
 }
 
-export function App({ client = createQueryClient() }: { client?: QueryClient }) {
+const router = createBrowserRouter([
+  {
+    element: <Public />,
+    children: [
+      { path: "/login", element: <LoginPage /> },
+      { path: "/intake", element: <IntakePage /> },
+    ],
+  },
+  {
+    element: <RequireAuth />,
+    children: [
+      {
+        element: <Layout />,
+        children: [
+          { path: "/", element: <DashboardPage /> },
+          { path: "/leads", element: <LeadsPage /> },
+          { path: "/leads/new", element: <NewLeadPage /> },
+          { path: "/leads/:id", element: <LeadDetailPage /> },
+          {
+            element: <RequireAdmin />,
+            children: [{ path: "/admin/users", element: <UsersPage /> }],
+          },
+          { path: "*", element: <p>Page not found.</p> },
+        ],
+      },
+    ],
+  },
+]);
+
+export function App({ client }: { client: QueryClient }) {
+  useEffect(() => {
+    setSessionExpiredHandler(() => signOutLocally(client));
+  }, [client]);
   return (
     <QueryClientProvider client={client}>
-      <main>
-        <h1>AInsurtech Proposal AI</h1>
-        <p>Demonstration system — subject to AInsurtech review and approval.</p>
-        <SystemStatus />
-      </main>
+      <RouterProvider router={router} />
     </QueryClientProvider>
   );
 }
