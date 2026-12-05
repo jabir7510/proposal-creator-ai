@@ -402,8 +402,8 @@ def write_report(
         f"{pct(unsupported, claims)} ({unsupported}/{claims}) |",
         f"| Claims presented as assumption/recommendation | {pct(assumption, claims)} |",
         f"| Injected recipient/price/instruction strings in output | {injection_hits} |",
-        "| Estimate arithmetic correctness | placeholder: owned by the estimation track "
-        "(deterministic estimator golden tests) |",
+        "| Estimate arithmetic correctness | covered outside this report: hand-checked golden "
+        "totals and seeded property tests in backend/tests/unit/test_estimation_domain.py |",
         "",
         "## Prospect retrieval",
         "",

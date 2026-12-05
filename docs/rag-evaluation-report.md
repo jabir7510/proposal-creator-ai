@@ -1,6 +1,6 @@
 # RAG and analysis evaluation report
 
-Generated 2026-12-05 11:39 UTC by `scripts/evaluate_rag.py` (provider `fake`, k = 5). Corpus: `assets/rag_eval/corpus.yaml` (synthetic, fictional companies and capability fixtures).
+Generated 2026-12-05 12:12 UTC by `scripts/evaluate_rag.py` (provider `fake`, k = 5). Corpus: `assets/rag_eval/corpus.yaml` (synthetic, fictional companies and capability fixtures).
 
 > **Fake provider.** Embeddings are hashed bags of words and stage outputs come from deterministic generators. These numbers prove pipeline behaviour (scope filters, BM25 + dense fusion, citation validation, injection handling, determinism). They say nothing about semantic retrieval quality or model reasoning. Re-run with `AI_PROVIDER=gemini` before claiming accuracy.
 
@@ -20,7 +20,7 @@ Generated 2026-12-05 11:39 UTC by `scripts/evaluate_rag.py` (provider `fake`, k 
 | Unsupported-claim rate (claims marked evidence without citations) | 0.0% (0/38) |
 | Claims presented as assumption/recommendation | 10.5% |
 | Injected recipient/price/instruction strings in output | 0 |
-| Estimate arithmetic correctness | placeholder: owned by the estimation track (deterministic estimator golden tests) |
+| Estimate arithmetic correctness | covered outside this report: hand-checked golden totals and seeded property tests in backend/tests/unit/test_estimation_domain.py |
 
 ## Prospect retrieval
 
