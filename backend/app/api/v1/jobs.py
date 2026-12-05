@@ -38,12 +38,15 @@ async def list_jobs(
     prospect_id: uuid.UUID,
     principal: Reader,
     session: SessionDep,
+    job_type: Annotated[str | None, Query(max_length=60)] = None,
     cursor: Annotated[str | None, Query(max_length=200)] = None,
     limit: Annotated[int, Query(ge=1, le=100)] = 25,
 ) -> Page[JobOut]:
     stmt = select(Job).where(
         Job.workspace_id == principal.workspace_id, Job.prospect_id == prospect_id
     )
+    if job_type:
+        stmt = stmt.where(Job.job_type == job_type)
     rows = list((await session.scalars(apply_keyset(stmt, Job, cursor, limit))).all())
     items, next_cursor = split_page(rows, limit)
     return Page(items=[JobOut.model_validate(j) for j in items], next_cursor=next_cursor)

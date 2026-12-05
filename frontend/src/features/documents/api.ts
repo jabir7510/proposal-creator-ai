@@ -102,10 +102,11 @@ export function useCrawlJobs(prospectId: string) {
   return useQuery({
     queryKey: documentKeys.crawlJobs(prospectId),
     queryFn: async ({ signal }) => {
-      const page = await apiRequest<Page<Job>>(`/prospects/${prospectId}/jobs?limit=50`, {
-        signal,
-      });
-      return page.items.filter((j) => j.job_type === "website_crawl");
+      const page = await apiRequest<Page<Job>>(
+        `/prospects/${prospectId}/jobs?job_type=website_crawl&limit=25`,
+        { signal },
+      );
+      return page.items;
     },
   });
 }

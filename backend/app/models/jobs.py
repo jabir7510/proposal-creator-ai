@@ -38,6 +38,7 @@ class Job(UUIDPrimaryKey, Timestamps, Base):
     __table_args__ = (
         UniqueConstraint("workspace_id", "id"),
         Index(None, "workspace_id", "prospect_id", "created_at"),
+        Index(None, "workspace_id", "prospect_id", "job_type", "created_at"),
         Index(None, "workspace_id", "status", "created_at"),
         Index(None, "entity_id"),
     )

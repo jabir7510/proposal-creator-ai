@@ -953,8 +953,8 @@ export interface paths {
         };
         /**
          * Job Events
-         * @description Server-sent events. The persisted state is sent first, then every change, ending at a
-         *     terminal state. Clients reconnect by job ID; the stream holds no transaction open.
+         * @description Server-sent events via Redis Pub/Sub (zero DB polling). Reads persisted state first,
+         *     then streams live updates until a terminal state.
          */
         get: operations["job_events_api_v1_jobs__job_id__events_get"];
         put?: never;
@@ -5631,6 +5631,7 @@ export interface operations {
     list_jobs_api_v1_prospects__prospect_id__jobs_get: {
         parameters: {
             query?: {
+                job_type?: string | null;
                 cursor?: string | null;
                 limit?: number;
             };
