@@ -46,7 +46,7 @@ test("admin filters drafts and approves one capability", async ({ page, request 
   await page.getByLabel("Status").selectOption("approved");
   await expect(page.getByRole("button", { name: /^Approve / })).toHaveCount(0);
   for (let i = 0; i < 5 && (await row().count()) === 0; i += 1) {
-    const more = page.getByRole("button", { name: "Load more" });
+    const more = page.getByRole("button", { name: "Next" });
     if (!(await more.isVisible())) break;
     await more.click();
   }

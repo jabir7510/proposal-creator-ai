@@ -12,6 +12,7 @@ import {
 } from "../../components/ui";
 import { useCan } from "../auth/session";
 import { fetchLead, leadKeys, useLeadList } from "./api";
+import { Pager, usePager } from "../../components/Pager";
 
 const STATUSES = [
   "new",
@@ -39,6 +40,7 @@ export default function LeadsPage() {
   const [status, setStatus] = useState("");
   const q = useDeferredValue(useDebounced(search.trim(), 300));
   const list = useLeadList({ q, status });
+  const pager = usePager(list, `${q}|${status}`);
   const canCreate = useCan("prospect:write");
   const client = useQueryClient();
   const prefetch = (id: string) =>
@@ -46,7 +48,7 @@ export default function LeadsPage() {
       queryKey: leadKeys.detail(id),
       queryFn: ({ signal }) => fetchLead(id, signal),
     });
-  const rows = list.data?.pages.flatMap((p) => p.items) ?? [];
+  const rows = pager.items;
 
   return (
     <section>
@@ -117,15 +119,7 @@ export default function LeadsPage() {
               ))}
             </tbody>
           </table>
-          {list.hasNextPage && (
-            <button
-              type="button"
-              onClick={() => list.fetchNextPage()}
-              disabled={list.isFetchingNextPage}
-            >
-              {list.isFetchingNextPage ? "Loading…" : "Load more"}
-            </button>
-          )}
+          <Pager pager={pager} />
         </>
       )}
     </section>

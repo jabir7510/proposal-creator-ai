@@ -5,6 +5,7 @@ import { Empty, ErrorState, Skeleton, formatDate } from "../../components/ui";
 import { isTerminal, useJobProgress } from "../../hooks/useJobProgress";
 import { useLead } from "../leads/api";
 import { documentKeys, useCrawlJobs, useCrawlPages, useStartCrawl } from "./api";
+import { Pager, usePager } from "../../components/Pager";
 
 const PAGE_STATUS: Record<string, string> = {
   fetched: "Extracted",
@@ -16,9 +17,10 @@ const PAGE_STATUS: Record<string, string> = {
 
 function CrawlPages({ prospectId, jobId }: { prospectId: string; jobId: string }) {
   const pages = useCrawlPages(prospectId, jobId);
+  const pager = usePager(pages);
   if (pages.isPending) return <Skeleton rows={3} />;
   if (pages.isError) return <ErrorState error={pages.error} onRetry={() => pages.refetch()} />;
-  const items = pages.data.pages.flatMap((p) => p.items);
+  const items = pager.items;
   if (items.length === 0)
     return <p className="muted small">No pages were recorded for this crawl.</p>;
   return (
@@ -50,15 +52,7 @@ function CrawlPages({ prospectId, jobId }: { prospectId: string; jobId: string }
           ))}
         </tbody>
       </table>
-      {pages.hasNextPage && (
-        <button
-          type="button"
-          disabled={pages.isFetchingNextPage}
-          onClick={() => pages.fetchNextPage()}
-        >
-          Load more pages
-        </button>
-      )}
+      <Pager pager={pager} />
     </>
   );
 }

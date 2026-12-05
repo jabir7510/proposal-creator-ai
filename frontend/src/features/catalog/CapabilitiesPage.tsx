@@ -13,6 +13,7 @@ import {
   useImportCatalogue,
   useReviewCapability,
 } from "./api";
+import { Pager, usePager } from "../../components/Pager";
 
 const STATUSES: CapabilityStatus[] = ["draft", "approved", "rejected"];
 const STATUS_LABELS: Record<CapabilityStatus, string> = {
@@ -126,6 +127,7 @@ export default function CapabilitiesPage() {
   const [status, setStatus] = useState<CapabilityStatus | "">("");
   const [rejecting, setRejecting] = useState<string | null>(null);
   const list = useCapabilities(status);
+  const pager = usePager(list, status);
   const review = useReviewCapability();
   const reviewError = review.error instanceof ApiError ? review.error : null;
   const busyId = review.isPending ? review.variables?.cap.id : null;
@@ -208,94 +210,84 @@ export default function CapabilitiesPage() {
                 </tr>
               </thead>
               <tbody>
-                {list.data.pages
-                  .flatMap((p) => p.items)
-                  .map((c) => (
-                    <tr key={c.id}>
-                      <th scope="row">{c.name}</th>
-                      <td className="capitalize">{c.kind}</td>
-                      <td>{c.category}</td>
-                      <td>
-                        <span className={`badge badge-cap-${c.status}`}>
-                          {STATUS_LABELS[c.status]}
-                        </span>
-                      </td>
-                      <td>
-                        {c.summary}
-                        {c.review_note && (
-                          <span className="muted small block">Review note: {c.review_note}</span>
-                        )}
-                      </td>
-                      <td>
-                        {c.source_urls.map((u) =>
-                          !/^https?:\/\//i.test(u) ? (
-                            <span key={u} className="block small">
-                              {u}
-                            </span>
-                          ) : (
-                            <a
-                              key={u}
-                              className="block small"
-                              href={u}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                            >
-                              {u.replace(/^https?:\/\//, "")}
-                            </a>
-                          ),
-                        )}
-                      </td>
-                      <td className="small">{c.reviewed_at ? formatDate(c.reviewed_at) : "—"}</td>
-                      {canManage && (
-                        <td>
-                          {c.status === "draft" &&
-                            (rejecting === c.id ? (
-                              <RejectForm
-                                cap={c}
-                                pending={busyId === c.id}
-                                onCancel={() => setRejecting(null)}
-                                onSubmit={(note) => decide(c, "reject", note)}
-                              />
-                            ) : (
-                              <div className="row-actions">
-                                <button
-                                  type="button"
-                                  className="primary"
-                                  aria-label={`Approve ${c.name}`}
-                                  disabled={busyId === c.id}
-                                  onClick={() => decide(c, "approve")}
-                                >
-                                  Approve
-                                </button>
-                                <button
-                                  type="button"
-                                  aria-label={`Reject ${c.name}`}
-                                  disabled={busyId === c.id}
-                                  onClick={() => {
-                                    review.reset();
-                                    setRejecting(c.id);
-                                  }}
-                                >
-                                  Reject
-                                </button>
-                              </div>
-                            ))}
-                        </td>
+                {pager.items.map((c) => (
+                  <tr key={c.id}>
+                    <th scope="row">{c.name}</th>
+                    <td className="capitalize">{c.kind}</td>
+                    <td>{c.category}</td>
+                    <td>
+                      <span className={`badge badge-cap-${c.status}`}>
+                        {STATUS_LABELS[c.status]}
+                      </span>
+                    </td>
+                    <td>
+                      {c.summary}
+                      {c.review_note && (
+                        <span className="muted small block">Review note: {c.review_note}</span>
                       )}
-                    </tr>
-                  ))}
+                    </td>
+                    <td>
+                      {c.source_urls.map((u) =>
+                        !/^https?:\/\//i.test(u) ? (
+                          <span key={u} className="block small">
+                            {u}
+                          </span>
+                        ) : (
+                          <a
+                            key={u}
+                            className="block small"
+                            href={u}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            {u.replace(/^https?:\/\//, "")}
+                          </a>
+                        ),
+                      )}
+                    </td>
+                    <td className="small">{c.reviewed_at ? formatDate(c.reviewed_at) : "—"}</td>
+                    {canManage && (
+                      <td>
+                        {c.status === "draft" &&
+                          (rejecting === c.id ? (
+                            <RejectForm
+                              cap={c}
+                              pending={busyId === c.id}
+                              onCancel={() => setRejecting(null)}
+                              onSubmit={(note) => decide(c, "reject", note)}
+                            />
+                          ) : (
+                            <div className="row-actions">
+                              <button
+                                type="button"
+                                className="primary"
+                                aria-label={`Approve ${c.name}`}
+                                disabled={busyId === c.id}
+                                onClick={() => decide(c, "approve")}
+                              >
+                                Approve
+                              </button>
+                              <button
+                                type="button"
+                                aria-label={`Reject ${c.name}`}
+                                disabled={busyId === c.id}
+                                onClick={() => {
+                                  review.reset();
+                                  setRejecting(c.id);
+                                }}
+                              >
+                                Reject
+                              </button>
+                            </div>
+                          ))}
+                      </td>
+                    )}
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
-          {list.hasNextPage && (
-            <button
-              type="button"
-              disabled={list.isFetchingNextPage}
-              onClick={() => list.fetchNextPage()}
-            >
-              {list.isFetchingNextPage ? "Loading…" : "Load more"}
-            </button>
-          )}
+          <Pager pager={pager} />
         </>
       )}
     </section>

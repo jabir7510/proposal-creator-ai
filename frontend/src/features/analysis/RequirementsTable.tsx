@@ -7,6 +7,7 @@ import { ApiError } from "../../api/client";
 import { Empty, ErrorState, Field, Skeleton } from "../../components/ui";
 import { type Requirement, useRequirements, useUpdateRequirement } from "./api";
 import { CitationChips } from "./Evidence";
+import { Pager, usePager } from "../../components/Pager";
 
 const STATUS_LABELS: Record<Requirement["user_status"], string> = {
   proposed: "Proposed",
@@ -85,12 +86,13 @@ export function RequirementsTable({
   enabled: boolean;
 }) {
   const list = useRequirements(prospectId, enabled);
+  const pager = usePager(list);
   const update = useUpdateRequirement(prospectId);
   const [editing, setEditing] = useState<string | null>(null);
 
   if (list.isPending) return <Skeleton rows={5} />;
   if (list.isError) return <ErrorState error={list.error} onRetry={() => list.refetch()} />;
-  const rows = list.data.pages.flatMap((p) => p.items);
+  const rows = pager.items;
   if (rows.length === 0) return <Empty>No requirements were extracted.</Empty>;
 
   const apiError = update.error instanceof ApiError ? update.error : null;
@@ -212,15 +214,7 @@ export function RequirementsTable({
           </tbody>
         </table>
       </div>
-      {list.hasNextPage && (
-        <button
-          type="button"
-          disabled={list.isFetchingNextPage}
-          onClick={() => list.fetchNextPage()}
-        >
-          {list.isFetchingNextPage ? "Loading…" : "Load more"}
-        </button>
-      )}
+      <Pager pager={pager} />
     </>
   );
 }

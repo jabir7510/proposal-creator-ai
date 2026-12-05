@@ -9,6 +9,7 @@ import {
   useDocuments,
   useDownloadDocument,
 } from "./api";
+import { Pager, usePager } from "../../components/Pager";
 
 const STATUS: Record<string, string> = {
   pending_upload: "Waiting for upload",
@@ -93,10 +94,11 @@ export default function DocumentList({
   canWrite: boolean;
 }) {
   const docs = useDocuments(prospectId);
+  const pager = usePager(docs);
   const download = useDownloadDocument(prospectId);
   if (docs.isPending) return <Skeleton rows={4} />;
   if (docs.isError) return <ErrorState error={docs.error} onRetry={() => docs.refetch()} />;
-  const items = docs.data.pages.flatMap((p) => p.items);
+  const items = pager.items;
   if (items.length === 0) {
     return (
       <Empty>
@@ -154,15 +156,7 @@ export default function DocumentList({
           ))}
         </tbody>
       </table>
-      {docs.hasNextPage && (
-        <button
-          type="button"
-          disabled={docs.isFetchingNextPage}
-          onClick={() => docs.fetchNextPage()}
-        >
-          {docs.isFetchingNextPage ? "Loading…" : "Load more"}
-        </button>
-      )}
+      <Pager pager={pager} />
     </>
   );
 }

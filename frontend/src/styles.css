@@ -1669,5 +1669,37 @@ a:focus-visible {
   font-size: 0.88rem;
 }
 /* Pages use the full width beside the sidebar; tables grow with the page instead of an inner box. */
-.content { max-width: none; }
-.table-scroll { max-height: none; }
+.content {
+  max-width: none;
+}
+.table-scroll {
+  max-height: none;
+}
+/* Pagination */
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin: 0.9rem 0 0.25rem;
+}
+.pager-range {
+  margin-right: auto;
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+}
+.pager-page {
+  min-width: 4.5rem;
+  text-align: center;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+/* The "i" sits in its own row above the page, so it never covers page actions. */
+.page-help {
+  position: static;
+  display: flex;
+  justify-content: flex-end;
+  margin: -0.75rem 0 0.25rem;
+  height: 1.9rem;
+}
