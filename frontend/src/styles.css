@@ -394,3 +394,91 @@ textarea {
   background: var(--blue);
   transition: width 0.3s;
 }
+
+/* ---- T1: documents and website crawl ---- */
+.t1-documents .card {
+  margin-bottom: 1rem;
+}
+.t1-file-button {
+  display: inline-block;
+  cursor: pointer;
+}
+.t1-file-button:focus-within {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+.t1-uploads {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0 0;
+}
+.t1-uploads li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.t1-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.t1-inline {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+.t1-nowrap,
+.t1-documents .badge {
+  white-space: nowrap;
+}
+.t1-actions {
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+}
+.t1-progress {
+  display: inline-block;
+  width: 140px;
+}
+.t1-link {
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  padding: 0 0.25rem;
+}
+.t1-danger {
+  background: var(--danger);
+  border-color: var(--danger);
+}
+.t1-url {
+  overflow-wrap: anywhere;
+  max-width: 28rem;
+}
+.t1-crawl-status {
+  margin: 0.5rem 0 1rem;
+}
+.t1-doc-extracted,
+.t1-page-fetched {
+  background: #e6f4ea;
+  color: #1e6b34;
+}
+.t1-doc-rejected,
+.t1-doc-failed,
+.t1-page-blocked,
+.t1-page-failed {
+  background: #fdf1f0;
+  color: var(--danger);
+}
+.t1-doc-ocr_required,
+.t1-page-skipped {
+  background: #fff4e5;
+  color: #8a4b00;
+}
+.t1-doc-validating,
+.t1-doc-extracting,
+.t1-doc-uploaded {
+  background: #e8f1fb;
+  color: var(--blue-dark);
+}
