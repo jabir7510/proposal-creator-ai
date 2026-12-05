@@ -178,6 +178,70 @@ async def cancel(
     return delivery
 
 
+async def _record_proposal_sent(
+    session: AsyncSession,
+    delivery: EmailDelivery,
+    *,
+    actor_type: str,
+    principal: Principal | None = None,
+) -> None:
+    """The proposal becomes `sent` and the lead advances, in the caller's transaction."""
+    prop = await session.get_one(
+        Proposal, delivery.proposal_id, with_for_update=True, populate_existing=True
+    )
+    if prop.status != ProposalStatus.APPROVED:
+        return
+    proposal_state.transition(prop, ProposalStatus.SENT)
+    lead = await session.get(
+        Prospect, prop.prospect_id, with_for_update=True, populate_existing=True
+    )
+    if lead is not None and lead.workspace_id == prop.workspace_id:
+        prospect_service.advance_status(lead, ProspectStatus.PROPOSAL_SENT)
+    audit.record(
+        session,
+        principal=principal,
+        action="proposal.sent",
+        entity_type="proposal",
+        entity_id=prop.id,
+        workspace_id=prop.workspace_id,
+        prospect_id=prop.prospect_id,
+        actor_type=actor_type,
+        details={"delivery_id": str(delivery.id)},
+    )
+
+
+async def resolve_review(
+    session: AsyncSession,
+    principal: Principal,
+    proposal_id: uuid.UUID,
+    delivery_id: uuid.UUID,
+    delivered: bool,
+    note: str,
+) -> EmailDelivery:
+    """A person records the outcome of a delivery whose result was unknown (worker crashed
+    mid-send), after checking the mailbox or the SMTP provider. Never resends."""
+    await load_proposal(session, principal, proposal_id, lock=True)
+    delivery = await get_delivery_or_404(session, principal, proposal_id, delivery_id, lock=True)
+    if delivery.status != S.NEEDS_REVIEW:
+        raise ConflictError("Only emails awaiting review can be resolved", code="not_in_review")
+    email_state.transition(delivery, S.SENT if delivered else S.FAILED)
+    if delivered:
+        await _record_proposal_sent(session, delivery, actor_type="user", principal=principal)
+    else:
+        delivery.safe_error_code = "not_delivered_confirmed"
+    audit.record(
+        session,
+        principal=principal,
+        action="email.review_resolved",
+        entity_type="email_delivery",
+        entity_id=delivery.id,
+        details={"delivered": delivered, "note": note},
+    )
+    await session.commit()
+    await session.refresh(delivery)
+    return delivery
+
+
 # --- verification shared by the send request and the worker -------------------------------
 
 
@@ -455,26 +519,7 @@ async def deliver(
             locked.safe_error_code = error_code
             locked.provider_message_id = message_id
         if outcome == S.SENT:
-            prop = await session.get_one(
-                Proposal, locked.proposal_id, with_for_update=True, populate_existing=True
-            )
-            if prop.status == ProposalStatus.APPROVED:
-                proposal_state.transition(prop, ProposalStatus.SENT)
-                lead = await session.get(
-                    Prospect, prop.prospect_id, with_for_update=True, populate_existing=True
-                )
-                if lead is not None and lead.workspace_id == prop.workspace_id:
-                    prospect_service.advance_status(lead, ProspectStatus.PROPOSAL_SENT)
-                audit.record(
-                    session,
-                    action="proposal.sent",
-                    entity_type="proposal",
-                    entity_id=prop.id,
-                    workspace_id=prop.workspace_id,
-                    prospect_id=prop.prospect_id,
-                    actor_type="worker",
-                    details={"delivery_id": str(locked.id)},
-                )
+            await _record_proposal_sent(session, locked, actor_type="worker")
             _system_audit(
                 session, locked, "email.sent", recipient=mask_email(locked.recipient_email)
             )

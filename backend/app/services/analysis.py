@@ -3,7 +3,7 @@
 import uuid
 from datetime import UTC, datetime
 
-from sqlalchemy import Select, select
+from sqlalchemy import Select, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -11,6 +11,7 @@ from app.core.config import get_settings
 from app.core.errors import ConflictError, NotFoundError, PreconditionFailedError
 from app.core.principal import Principal
 from app.models.analysis import (
+    AIUsageRecord,
     AnalysisRun,
     AnalysisRunStatus,
     CapabilityFit,
@@ -40,6 +41,23 @@ def _model_name() -> str:
     return f"{settings.gemini_analysis_model}/{settings.gemini_reasoning_model}"
 
 
+async def prospect_tokens_used(
+    session: AsyncSession, workspace_id: uuid.UUID, prospect_id: uuid.UUID
+) -> int:
+    """Input plus output tokens recorded for every analysis run of the lead (one query)."""
+    total = await session.scalar(
+        select(func.coalesce(func.sum(AIUsageRecord.input_tokens + AIUsageRecord.output_tokens), 0))
+        .select_from(AIUsageRecord)
+        .join(
+            AnalysisRun,
+            (AnalysisRun.workspace_id == AIUsageRecord.workspace_id)
+            & (AnalysisRun.id == AIUsageRecord.analysis_run_id),
+        )
+        .where(AnalysisRun.workspace_id == workspace_id, AnalysisRun.prospect_id == prospect_id)
+    )
+    return int(total or 0)
+
+
 async def start_run(
     session: AsyncSession, principal: Principal, prospect_id: uuid.UUID
 ) -> JobAccepted:
@@ -47,6 +65,12 @@ async def start_run(
     prospect = await prospect_service.get_or_404(session, principal, prospect_id, for_update=True)
     if prospect.status == ProspectStatus.ARCHIVED:
         raise ConflictError("Archived leads cannot be analysed", code="prospect_archived")
+    used = await prospect_tokens_used(session, principal.workspace_id, prospect_id)
+    if used >= get_settings().prospect_ai_token_budget:
+        raise ConflictError(
+            "This lead has used its AI budget. Ask an administrator to raise it.",
+            code="prospect_ai_budget_exhausted",
+        )
     active = (
         await session.execute(
             select(AnalysisRun, Job.status)

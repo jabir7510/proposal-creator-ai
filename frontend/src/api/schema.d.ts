@@ -281,6 +281,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/proposals/{proposal_id}/email-deliveries/{delivery_id}/resolve-review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Resolve Email Review
+         * @description Records the confirmed outcome of an email whose delivery was uncertain.
+         */
+        post: operations["resolve_email_review_api_v1_proposals__proposal_id__email_deliveries__delivery_id__resolve_review_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/audit-events": {
         parameters: {
             query?: never;
@@ -3203,6 +3223,13 @@ export interface components {
          * @enum {string}
          */
         RequirementUserStatus: "proposed" | "accepted" | "edited" | "rejected";
+        /** ReviewResolutionIn */
+        ReviewResolutionIn: {
+            /** Delivered */
+            delivered: boolean;
+            /** Note */
+            note: string;
+        };
         /** RevisionBrief */
         RevisionBrief: {
             /**
@@ -4139,6 +4166,42 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmailDeliveryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resolve_email_review_api_v1_proposals__proposal_id__email_deliveries__delivery_id__resolve_review_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                proposal_id: string;
+                delivery_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewResolutionIn"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {

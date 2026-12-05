@@ -540,3 +540,40 @@ async def test_worker_refuses_if_proposal_edited_after_queueing(
     assert await attempt(uuid.UUID(job_id), uuid.UUID(delivery_id)) is None
     delivery = await _delivery(session, delivery_id)
     assert delivery.status == ES.CANCELLED and fake_smtp.connects == 0
+
+
+@pytest.mark.parametrize(("delivered", "final"), [(True, ES.SENT), (False, ES.FAILED)])
+@pytest.mark.usefixtures("send_enabled")
+async def test_review_is_resolved_by_a_person_without_resending(
+    client: AsyncClient,
+    session: AsyncSession,
+    team: Team,
+    fake_smtp: FakeEmailProvider,
+    delivered: bool,
+    final: ES,
+) -> None:
+    delivery_id, job_id = await _queued(client, team)
+    url = f"/api/v1/proposals/{team.pid}/email-deliveries/{delivery_id}/resolve-review"
+    body = {"delivered": delivered, "note": "Checked the provider log"}
+    early = await client.post(url, json=body, headers=team.headers[Role.APPROVER])
+    assert early.status_code == 409 and early.json()["error"]["code"] == "not_in_review"
+
+    await session.execute(
+        update(EmailDelivery)
+        .where(EmailDelivery.id == uuid.UUID(delivery_id))
+        .values(status="sending")
+    )
+    await session.execute(
+        update(Job).where(Job.id == uuid.UUID(job_id)).values(status=JobStatus.RUNNING)
+    )
+    await session.commit()
+    await attempt(uuid.UUID(job_id), uuid.UUID(delivery_id))
+
+    assert (await client.post(url, json=body, headers=team.headers[Role.SALES])).status_code == 403
+    r = await client.post(url, json=body, headers=team.headers[Role.APPROVER])
+    assert r.status_code == 200 and r.json()["status"] == final.value
+    assert fake_smtp.connects == 0  # resolution never sends
+    expected = ProposalStatus.SENT if delivered else ProposalStatus.APPROVED
+    assert (await _proposal(session, team)).status == expected
+    again = await client.post(url, json=body, headers=team.headers[Role.APPROVER])
+    assert again.status_code == 409

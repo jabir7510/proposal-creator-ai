@@ -13,6 +13,7 @@ import {
   approvalKeys,
   useApprovalView,
   useCancelEmail,
+  useResolveReview,
   useDecision,
   useDeliveries,
   useSaveDraft,
@@ -94,6 +95,7 @@ function Approval({ proposalId, data }: { proposalId: string; data: ApprovalView
         </div>
       )}
       {email && <DeliveryStatus email={email} />}
+      {email && <ResolveReview proposalId={proposalId} email={email} />}
       <HistoryCard proposalId={proposalId} history={data.history} />
     </section>
   );
@@ -412,9 +414,34 @@ function DeliveryStatus({ email }: { email: EmailDelivery }) {
       {email.sent_at && ` at ${formatDate(email.sent_at)}`}
       {email.safe_error_code && <span className="muted small"> [{email.safe_error_code}]</span>}
       {email.status === "needs_review" && (
-        <span> The outcome is unknown. Check the mailbox before sending again.</span>
+        <span> The outcome is unknown. Check the mailbox or provider log, then record it.</span>
       )}
     </p>
+  );
+}
+
+function ResolveReview({ proposalId, email }: { proposalId: string; email: EmailDelivery }) {
+  const canSend = useCan("proposal:send");
+  const resolve = useResolveReview(proposalId);
+  const [note, setNote] = useState("");
+  if (!canSend || email.status !== "needs_review") return null;
+  const record = (delivered: boolean) =>
+    resolve.mutate({ deliveryId: email.id, delivered, note: note.trim() });
+  const ready = note.trim().length >= 3 && !resolve.isPending;
+  return (
+    <div className="t5-resolve">
+      <label>
+        What did you check?
+        <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={1000} />
+      </label>
+      <button type="button" disabled={!ready} onClick={() => record(true)}>
+        It was delivered
+      </button>
+      <button type="button" disabled={!ready} onClick={() => record(false)}>
+        It was not delivered
+      </button>
+      <ActionError error={resolve.error} />
+    </div>
   );
 }
 

@@ -97,3 +97,16 @@ export function useCancelEmail(proposalId: string) {
     onSettled: invalidate,
   });
 }
+
+/** Records the confirmed outcome of an email whose delivery was uncertain. Never resends. */
+export function useResolveReview(proposalId: string) {
+  const invalidate = useInvalidate(proposalId);
+  return useMutation({
+    mutationFn: (v: { deliveryId: string; delivered: boolean; note: string }) =>
+      apiRequest<EmailDelivery>(
+        `/proposals/${proposalId}/email-deliveries/${v.deliveryId}/resolve-review`,
+        { method: "POST", json: { delivered: v.delivered, note: v.note } },
+      ),
+    onSettled: invalidate,
+  });
+}

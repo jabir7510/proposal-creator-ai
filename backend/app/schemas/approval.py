@@ -50,6 +50,12 @@ class DecisionIn(InputSchema):
     comment: str | None = Field(None, max_length=2000)
 
 
+class ReviewResolutionIn(InputSchema):
+    non_nullable = frozenset({"delivered", "note"})
+    delivered: bool
+    note: str = Field(min_length=3, max_length=1000)
+
+
 class ApprovalEventOut(Schema):
     id: uuid.UUID
     revision_id: uuid.UUID

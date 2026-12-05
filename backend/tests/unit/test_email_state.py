@@ -26,6 +26,8 @@ EXPECTED = {
     (S.SENDING, S.SENT),
     (S.SENDING, S.FAILED),
     (S.SENDING, S.NEEDS_REVIEW),
+    (S.NEEDS_REVIEW, S.SENT),  # manual resolution of an uncertain outcome
+    (S.NEEDS_REVIEW, S.FAILED),
     *((s, S.CANCELLED) for s in (S.DRAFT, S.APPROVAL_PENDING, S.APPROVED, S.QUEUED)),
 }
 
@@ -44,7 +46,7 @@ def test_transition_table(source: S, target: S) -> None:
 
 
 def test_terminal_states_are_final() -> None:
-    assert {S.SENT, S.FAILED, S.NEEDS_REVIEW, S.CANCELLED} == email_state.TERMINAL
+    assert {S.SENT, S.FAILED, S.CANCELLED} == email_state.TERMINAL
 
 
 def test_transition_timestamps() -> None:

@@ -4,7 +4,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Header, Query
 
-from app.api.deps import CurrentPrincipal, SessionDep, SettingsDep, require
+from app.api.deps import CurrentPrincipal, LimiterDep, SessionDep, SettingsDep, require
 from app.core.errors import PermissionDeniedError
 from app.core.permissions import Permission
 from app.core.principal import Principal
@@ -22,11 +22,13 @@ from app.schemas.approval import (
     PdfLink,
     PreviewLink,
     ProposalBrief,
+    ReviewResolutionIn,
     RevisionBrief,
 )
 from app.schemas.common import Page
 from app.services import approval as service
 from app.services import email as email_service
+from app.services.rate_limit import enforce
 
 router = APIRouter(tags=["approval"])
 Reader = Annotated[Principal, Depends(require(Permission.PROPOSAL_READ))]
@@ -163,8 +165,12 @@ async def send_email(
     delivery_id: uuid.UUID,
     principal: Sender,
     session: SessionDep,
+    limiter: LimiterDep,
     idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
 ) -> EmailSendAccepted:
+    # Per approver and per workspace: one compromised account cannot mass-send.
+    await enforce(limiter, f"send:user:{principal.user_id}", limit=20, window_seconds=3600)
+    await enforce(limiter, f"send:ws:{principal.workspace_id}", limit=100, window_seconds=3600)
     return await email_service.request_send(
         session, principal, proposal_id, delivery_id, idempotency_key
     )
@@ -181,4 +187,23 @@ async def cancel_email(
         raise PermissionDeniedError("You do not have permission for this action")
     return EmailDeliveryOut.model_validate(
         await email_service.cancel(session, principal, proposal_id, delivery_id)
+    )
+
+
+@router.post(
+    "/proposals/{proposal_id}/email-deliveries/{delivery_id}/resolve-review",
+    response_model=EmailDeliveryOut,
+)
+async def resolve_email_review(
+    proposal_id: uuid.UUID,
+    delivery_id: uuid.UUID,
+    body: ReviewResolutionIn,
+    principal: Sender,
+    session: SessionDep,
+) -> EmailDeliveryOut:
+    """Records the confirmed outcome of an email whose delivery was uncertain."""
+    return EmailDeliveryOut.model_validate(
+        await email_service.resolve_review(
+            session, principal, proposal_id, delivery_id, body.delivered, body.note
+        )
     )

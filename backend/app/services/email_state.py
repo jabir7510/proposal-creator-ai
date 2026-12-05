@@ -1,7 +1,9 @@
 """The single transition function for email deliveries (CLAUDE.md section 12).
 
 draft -> approval_pending -> approved -> queued -> sending -> sent | failed | needs_review;
-cancelled from any state before sending. Everything else is 409; terminal states are final.
+cancelled from any state before sending. needs_review -> sent | failed only when a person records
+the confirmed outcome (never by resending; ADR 0011). Everything else is 409; terminal states
+are final.
 """
 
 from datetime import UTC, datetime
@@ -18,7 +20,7 @@ ALLOWED: dict[EmailDeliveryStatus, frozenset[EmailDeliveryStatus]] = {
     S.SENDING: frozenset({S.SENT, S.FAILED, S.NEEDS_REVIEW}),
     S.SENT: frozenset(),
     S.FAILED: frozenset(),
-    S.NEEDS_REVIEW: frozenset(),
+    S.NEEDS_REVIEW: frozenset({S.SENT, S.FAILED}),  # manual resolution only
     S.CANCELLED: frozenset(),
 }
 TERMINAL = frozenset(s for s, targets in ALLOWED.items() if not targets)

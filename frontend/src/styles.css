@@ -954,3 +954,6 @@ button.link {
   background: #e8f1fb;
   color: var(--blue-dark);
 }
+
+/* Phase 9: manual resolution of an uncertain email outcome */
+.t5-resolve { display: flex; gap: 0.5rem; align-items: end; flex-wrap: wrap; margin: 0.5rem 0 1rem; }

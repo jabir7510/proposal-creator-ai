@@ -3,7 +3,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Header, Path, Query, Response
 
-from app.api.deps import ExpectedVersion, SessionDep, etag, require
+from app.api.deps import ExpectedVersion, LimiterDep, SessionDep, etag, require
 from app.core.errors import NotFoundError
 from app.core.permissions import Permission
 from app.core.principal import Principal
@@ -25,6 +25,7 @@ from app.schemas.proposals import (
 )
 from app.services import proposals as service
 from app.services.idempotency import run_idempotent
+from app.services.rate_limit import enforce
 
 router = APIRouter(tags=["proposals"])
 Reader = Annotated[Principal, Depends(require(Permission.PROPOSAL_READ))]
@@ -126,9 +127,11 @@ async def generate_artifacts(
     proposal_id: uuid.UUID,
     principal: Editor,
     session: SessionDep,
+    limiter: LimiterDep,
     idempotency_key: IdempotencyKey = None,
     body: RenderRequest | None = None,
 ) -> JobAccepted:
+    await enforce(limiter, f"jobs:render:{principal.user_id}", limit=30, window_seconds=3600)
     data = body or RenderRequest()
     return await run_idempotent(
         session,

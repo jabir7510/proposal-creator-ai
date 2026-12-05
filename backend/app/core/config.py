@@ -114,6 +114,8 @@ class Settings(BaseSettings):
     rag_chunk_tokens: int = Field(700, ge=100, le=2000)
     rag_chunk_overlap_tokens: int = Field(80, ge=0, le=500)
     analysis_max_input_tokens: int = Field(60_000, ge=1000)
+    # Lifetime AI token budget per lead (all analysis runs): stops accidental runaway cost.
+    prospect_ai_token_budget: int = Field(1_000_000, ge=10_000)
     # -- rag/analysis track settings: append above this line --
 
     # Proposal rendering (phase 7)
