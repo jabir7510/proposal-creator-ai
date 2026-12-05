@@ -394,3 +394,91 @@ textarea {
   background: var(--blue);
   transition: width 0.3s;
 }
+
+/* --- T5: approval and email (phase 8) --- */
+.t5-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 1rem;
+  margin: 1rem 0;
+}
+.t5-grid h2,
+.t5-history h2 {
+  font-size: 1.1rem;
+  margin-top: 0;
+}
+.t5-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.35rem 0.8rem;
+  margin: 0 0 0.8rem;
+}
+.t5-facts dt {
+  font-weight: 600;
+  color: var(--muted);
+}
+.t5-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.t5-hash {
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+.t5-previews {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+}
+.t5-previews img {
+  height: 160px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+.t5-notice {
+  background: #fff4e5;
+  border: 1px solid var(--orange);
+  border-radius: var(--radius);
+  padding: 0.6rem 0.9rem;
+}
+.t5-confirm {
+  border: 2px solid var(--blue);
+  border-radius: var(--radius);
+  padding: 0.8rem 1rem;
+  background: var(--surface);
+}
+.t5-confirm h3 {
+  margin-top: 0;
+}
+.t5-delivery {
+  padding: 0.6rem 0.9rem;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.t5-delivery-failed,
+.t5-delivery-needs_review {
+  background: #fdecea;
+}
+.badge-t5-approved,
+.badge-t5-sent {
+  background: #e6f4ea;
+  color: #1e6b34;
+}
+.badge-t5-rejected,
+.badge-t5-failed,
+.badge-t5-needs_review,
+.badge-t5-invalidated,
+.badge-t5-cancelled {
+  background: #fdecea;
+  color: var(--danger);
+}
+.badge-t5-approval_pending,
+.badge-t5-submitted,
+.badge-t5-queued,
+.badge-t5-sending {
+  background: #fff4e5;
+  color: #8a4b00;
+}
+.t5-history {
+  margin-top: 1rem;
+}

@@ -109,6 +109,10 @@ class Settings(BaseSettings):
     # -- proposal track settings: append above this line --
 
     # Approval and email (phase 8)
+    smtp_timeout_seconds: int = Field(20, ge=1, le=120)
+    # Comma-separated recipient domains allowed for proposal email; empty allows any domain.
+    email_recipient_domain_allowlist: str = ""
+    email_max_attachment_bytes: int = Field(20 * 1024 * 1024, ge=1024)
     # -- approval/email track settings: append above this line --
 
     @property

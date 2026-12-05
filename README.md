@@ -48,3 +48,9 @@ make test-integration          # needs the stack running
 make migration-check           # upgrade, downgrade, upgrade, check for drift
 make down
 ```
+
+## Approval and email
+Sales saves the email draft and submits; a different approver approves the exact revision, PDF
+checksum, recipient, subject and message, then sends. Sending is off by default: set
+`EMAIL_SEND_ENABLED=true` in `.env` and run a worker for the `email` queue. Locally, mail goes to
+Mailpit (http://localhost:18025) with no credentials. Any edit after approval blocks the send.
