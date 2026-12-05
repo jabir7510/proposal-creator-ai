@@ -1,6 +1,6 @@
 COMPOSE = docker compose
 
-.PHONY: e2e seed env up down logs migrate migration-check test test-integration lint format typecheck worker reset-demo smoke eval
+.PHONY: e2e seed env up down logs migrate migration-check test test-integration lint format typecheck worker reset-demo smoke eval create-admin
 
 env:
 	python3 scripts/init_env.py
@@ -44,6 +44,10 @@ worker: env
 
 seed: env
 	cd backend && PYTHONPATH=. uv run python ../scripts/seed_demo.py
+
+create-admin: env ## make create-admin EMAIL=you@example.com NAME="Your Name" (asks for the password)
+	@test -n "$(EMAIL)" || (echo 'Usage: make create-admin EMAIL=you@example.com NAME="Your Name"' && exit 1)
+	cd backend && PYTHONPATH=. uv run python ../scripts/create_admin.py --email "$(EMAIL)" --name "$(or $(NAME),Administrator)"
 
 smoke: env ## drive the whole demo over HTTP against the running stack (after make seed)
 	cd backend && PYTHONPATH=. uv run python ../scripts/smoke_demo.py

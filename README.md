@@ -41,6 +41,14 @@ your local `.env`.
 
 Public lead chat: http://localhost:5173/intake
 
+Create your own administrator (all permissions in the workspace). The password is asked at a
+hidden prompt:
+```bash
+make create-admin EMAIL=you@example.com NAME="Your Name"
+```
+Run it again for an existing user to make them admin; add `--reset-password` (direct script call)
+to change their password.
+
 ## Demo
 ```bash
 make seed      # users, rate card, approved public capability records, a fictional lead
