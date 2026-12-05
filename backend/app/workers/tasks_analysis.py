@@ -6,7 +6,7 @@ from typing import Any
 from pymilvus import MilvusException  # type: ignore[import-untyped]
 
 from app.models.analysis import AnalysisRunStatus
-from app.providers.ai.base import AIProviderError
+from app.providers.ai.base import AIProviderError, error_message
 from app.services.analysis_pipeline import (
     AnalysisError,
     AnalysisPipeline,
@@ -25,7 +25,8 @@ async def _requeue_or_fail(ctx: JobContext, run_id: uuid.UUID, code: str) -> Non
     await mark_run(ctx.sessionmaker, ctx.workspace_id, run_id, status, code)
 
 
-@job_task(ANALYSIS_TASK, queue="analysis", soft_time_limit=900)
+# A provider with a tokens-per-minute limit paces the stages, so a run can take many minutes.
+@job_task(ANALYSIS_TASK, queue="analysis", soft_time_limit=1800)
 async def run_analysis(ctx: JobContext, analysis_run_id: str) -> dict[str, Any]:
     run_id = uuid.UUID(analysis_run_id)
     pipeline = AnalysisPipeline(ctx.sessionmaker, progress=ctx.progress)
@@ -42,15 +43,9 @@ async def run_analysis(ctx: JobContext, analysis_run_id: str) -> dict[str, Any]:
             await _requeue_or_fail(ctx, run_id, "ai_provider_unavailable")
             raise TransientJobError("ai_provider_unavailable") from exc
         await mark_run(
-            ctx.sessionmaker,
-            ctx.workspace_id,
-            run_id,
-            AnalysisRunStatus.FAILED,
-            "invalid_model_output",
+            ctx.sessionmaker, ctx.workspace_id, run_id, AnalysisRunStatus.FAILED, exc.code
         )
-        raise PermanentJobError(
-            "invalid_model_output", "The AI output could not be validated"
-        ) from exc
+        raise PermanentJobError(exc.code, error_message(exc.code)) from exc
     except (MilvusException, ConnectionError, TimeoutError) as exc:
         await _requeue_or_fail(ctx, run_id, "vector_store_unavailable")
         raise TransientJobError("vector_store_unavailable") from exc

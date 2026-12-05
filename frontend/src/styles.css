@@ -1283,6 +1283,18 @@ td {
   color: #fff;
   border-left-color: var(--orange);
 }
+.currency-pref {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0 0.6rem;
+  margin-bottom: -0.9rem;
+  font-size: 0.88rem;
+}
+.currency-pref select {
+  width: auto;
+}
 .sidebar .user {
   display: grid;
   grid-template-columns: auto 1fr;
@@ -1582,6 +1594,10 @@ a:focus-visible {
   }
   .sidebar nav a.active {
     border-bottom-color: var(--orange);
+  }
+  .currency-pref {
+    padding: 0;
+    margin: 0;
   }
   .sidebar .user {
     border-top: 0;

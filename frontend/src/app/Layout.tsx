@@ -4,6 +4,7 @@ import { NavLink, Outlet, useLocation } from "react-router";
 import { ErrorBoundary } from "../components/ErrorBoundary";
 import { Skeleton } from "../components/ui";
 import { useCan, useLogout, useSession } from "../features/auth/session";
+import { CurrencySelect } from "../features/currency/CurrencyControls";
 import { guideKeyFor } from "../features/guide/content";
 import { InfoButton } from "../features/guide/InfoButton";
 
@@ -33,6 +34,7 @@ export function Layout() {
           {isAdmin && <NavLink to="/admin/users">Users</NavLink>}
           <NavLink to="/guide">Guide</NavLink>
         </nav>
+        <CurrencySelect />
         <div className="user">
           <span className="avatar" aria-hidden="true">
             {initials}

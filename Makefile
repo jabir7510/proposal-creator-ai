@@ -1,6 +1,6 @@
 COMPOSE = docker compose
 
-.PHONY: e2e seed env up down logs migrate migration-check test test-integration lint format typecheck worker reset-demo smoke eval create-admin
+.PHONY: reindex e2e seed env up down logs migrate migration-check test test-integration lint format typecheck worker reset-demo smoke eval create-admin
 
 env:
 	python3 scripts/init_env.py
@@ -50,10 +50,13 @@ create-admin: env ## make create-admin EMAIL=you@example.com NAME="Your Name" PA
 	@test -n "$(EMAIL)" || (echo "Usage: make create-admin EMAIL=you@example.com NAME=\"Your Name\" PASSWORD='12+ chars'" && exit 1)
 	@cd backend && ADMIN_PASSWORD="$$CREATE_ADMIN_PASSWORD" PYTHONPATH=. uv run python ../scripts/create_admin.py --email "$(EMAIL)" --name "$(or $(NAME),Administrator)"
 
+reindex: env ## queue re-indexing of all knowledge sources (after an embedding model change)
+	cd backend && PYTHONPATH=. uv run python ../scripts/reindex.py
+
 smoke: env ## drive the whole demo over HTTP against the running stack (after make seed)
 	cd backend && PYTHONPATH=. uv run python ../scripts/smoke_demo.py
 
-eval: env ## RAG and analysis evaluation with the live Gemini provider (uses API credits)
+eval: env ## RAG and analysis evaluation with the configured AI provider (uses API quota)
 	cd backend && PYTHONPATH=. uv run python ../scripts/evaluate_rag.py
 
 reset-demo: env ## delete ALL data of the demo workspace (local/test only), then `make seed`

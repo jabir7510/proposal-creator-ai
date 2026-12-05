@@ -2,7 +2,9 @@ import { useState, type FormEvent } from "react";
 
 import { ApiError } from "../../api/client";
 import { Empty, ErrorState, Field, Skeleton, formatDate } from "../../components/ui";
-import { SENIORITIES, formatMoney, useRoles, type Seniority } from "../estimate/api";
+import { ConversionNote, ConvertedHint } from "../currency/CurrencyControls";
+import { useMoney } from "../currency/money";
+import { SENIORITIES, useRoles, type Seniority } from "../estimate/api";
 import { useRateCard, useRateCardAction, useRateCards, type RateCardDetail } from "./api";
 
 interface LineDraft {
@@ -105,6 +107,7 @@ function DraftEditor({
                   size={8}
                   onChange={(e) => update(i, { hourly_rate: e.target.value })}
                 />
+                <ConvertedHint value={l.hourly_rate} currency={card.currency} />
               </td>
               <td>
                 <button
@@ -143,6 +146,7 @@ function DraftEditor({
 function CardDetail({ id, onSelect }: { id: string; onSelect: (id: string | null) => void }) {
   const query = useRateCard(id);
   const action = useRateCardAction((card) => onSelect(card ? card.id : null));
+  const money = useMoney();
   if (query.isPending) return <Skeleton rows={5} />;
   if (query.isError) return <ErrorState error={query.error} onRetry={() => query.refetch()} />;
   const card = query.data;
@@ -159,6 +163,7 @@ function CardDetail({ id, onSelect }: { id: string; onSelect: (id: string | null
         {card.approved_at && ` · approved ${formatDate(card.approved_at)}`}
         {card.retired_at && ` · retired ${formatDate(card.retired_at)}`}
       </p>
+      <ConversionNote currency={card.currency} />
       {card.notes && <p className="small">{card.notes}</p>}
       {err && (
         <div role="alert" className="error-box">
@@ -191,7 +196,7 @@ function CardDetail({ id, onSelect }: { id: string; onSelect: (id: string | null
             <tr>
               <th>Role</th>
               <th>Seniority</th>
-              <th>Hourly rate</th>
+              <th>Hourly rate ({money.shown(card.currency)})</th>
             </tr>
           </thead>
           <tbody>
@@ -199,7 +204,7 @@ function CardDetail({ id, onSelect }: { id: string; onSelect: (id: string | null
               <tr key={`${l.role_key}:${l.seniority}`}>
                 <td>{l.role_key}</td>
                 <td>{l.seniority}</td>
-                <td>{formatMoney(l.hourly_rate, card.currency)}</td>
+                <td>{money.format(l.hourly_rate, card.currency)}</td>
               </tr>
             ))}
           </tbody>

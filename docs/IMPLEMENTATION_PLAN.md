@@ -21,11 +21,13 @@ A phase starts only after the previous exit proof passes (format, lint, types, m
 | 8 | Revisions, approval, email | Unapproved or modified sends refused; no duplicates | Done 2026-12-05 (T5; proposal rows seeded by test helper until phase 7 merges) |
 | 9 | Rate limits, quotas, retention, observability, E2E, demo script | Spec section 19 criteria 1-14 from a clean start | Done 2026-12-05: rate limits, AI budget, metrics, reset, smoke test, demo script; clean-start reset+seed+smoke passed |
 
+| 10 | Local embeddings, Gemini or Groq generation, capped analysis, reindex, display currency (ADR 0017, 0018) | Unit, integration and security tests; live Groq run; reindex on the stack | Done 2026-12-05; open: browser walk-through, approval and email delivery re-test, `make eval` / `make smoke` |
+
 ## Conflicts and unsupported assumptions
 | Issue | Default taken |
 |---|---|
 | `gemini-4-argon` is listed as deprecated | `gemini-3.8-flash` for analysis and reasoning |
-| `gemini-embedding-2` truncates input over 8192 tokens and has no `task_type` | Enforce the limit; use text prefixes |
+| Embedding models truncate long input | Embeddings are local (ADR 0017); over-long input is refused |
 | Provider filter uses `catalog_status`, absent from the suggested schema | Add the field |
 | Presigned URLs built with the internal storage host fail in a browser | Separate public endpoint setting |
 | API list lacks user admin, WBS editing, evidence, job and audit endpoints | Add them |
@@ -35,13 +37,13 @@ A phase starts only after the previous exit proof passes (format, lint, types, m
 ## Risks
 - Disk: resolved. `/data` partition added; Docker storage moved there (`infra/host/`).
 - Memory: about 7 GB available; Milvus runs standalone with low worker concurrency.
-- No Gemini key: live behaviour and semantic retrieval quality cannot be verified.
+- Semantic retrieval and model quality have not been scored on a labelled set with live models.
 - Product features must not be inferred from names; capability records need human review.
 
 ## Missing configuration
 | Item | Effect until provided |
 |---|---|
-| `GEMINI_API_KEY` | Fake provider only (local/test) |
+| Key of the selected provider (`GEMINI_API_KEY` or `GROQ_API_KEY`) | Analysis and AI drafting jobs fail with `ai_key_missing` |
 | SMTP username and app password | Email stays disabled; local capture server only |
 | Approved rate card | "Commercial estimate pending" |
 | Brand permission and official colours | Output labelled as demonstration |

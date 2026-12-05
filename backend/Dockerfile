@@ -12,6 +12,12 @@ RUN useradd --system --uid 10001 --create-home app
 # Same relative layout as the repository: backend/app and assets/ are siblings.
 WORKDIR /srv/backend
 COPY --from=deps /opt/venv /opt/venv
+# The local embedding model is fetched at build time, so containers need no network for it.
+ARG LOCAL_EMBEDDING_MODEL=nomic-ai/nomic-embed-text-v1.5-Q
+RUN HF_HUB_DISABLE_XET=1 python -c "import sys; from fastembed import TextEmbedding; \
+    TextEmbedding(sys.argv[1], cache_dir='/srv/models')" "$LOCAL_EMBEDDING_MODEL" \
+    && chmod -R a+rX /srv/models && rm -rf /root/.cache /tmp/*
+ENV EMBEDDING_CACHE_DIR=/srv/models HF_HUB_OFFLINE=1
 COPY assets /srv/assets
 COPY backend/alembic.ini ./
 COPY backend/alembic ./alembic

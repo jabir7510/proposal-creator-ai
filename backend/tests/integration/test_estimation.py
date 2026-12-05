@@ -215,6 +215,8 @@ async def test_ai_draft_from_requirements(
 
 
 class _Provider:
+    max_input_tokens = None
+
     def __init__(self, outcome: Any) -> None:
         self.outcome = outcome
 

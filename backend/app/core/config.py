@@ -50,14 +50,28 @@ class Settings(BaseSettings):
     milvus_collection: str = "proposal_chunks_v1"
     milvus_schema_version: int = 1
 
+    # Text generation: one provider at a time (no fallback). Embeddings always run locally.
+    ai_provider: Literal["gemini", "groq"] = "gemini"
+
     gemini_api_key: SecretStr = SecretStr("")
     gemini_analysis_model: str = "gemini-3.8-flash"
     gemini_reasoning_model: str = "gemini-3.8-flash"
-    gemini_embedding_model: str = "gemini-embedding-2"
-    gemini_embedding_dimensions: int = Field(3072, ge=128, le=3072)
-    gemini_embedding_batch_size: int = Field(64, ge=1, le=100)
     gemini_max_concurrency: int = Field(4, ge=1, le=32)
     gemini_request_timeout_seconds: int = Field(90, ge=5, le=600)
+
+    groq_api_key: SecretStr = SecretStr("")
+    groq_analysis_model: str = "openai/gpt-oss-120b"
+    groq_reasoning_model: str = "openai/gpt-oss-120b"
+    # Per request: input plus requested output. Keep it within the account's tokens-per-minute.
+    groq_max_request_tokens: int = Field(8000, ge=4000, le=200_000)
+    groq_max_output_tokens: int = Field(3500, ge=500, le=64_000)
+    groq_request_timeout_seconds: int = Field(90, ge=5, le=600)
+
+    local_embedding_model: str = "nomic-ai/nomic-embed-text-v1.5-Q"
+    local_embedding_dimensions: int = Field(768, ge=64, le=4096)
+    embedding_batch_size: int = Field(16, ge=1, le=128)  # texts per cache write
+    embedding_cache_dir: str = ""  # model files; empty uses the fastembed default
+    embedding_threads: int = Field(4, ge=1, le=64)
     embedding_schema_version: int = 1
 
     smtp_host: str = "sandbox.smtp.mailtrap.io"
@@ -140,6 +154,14 @@ class Settings(BaseSettings):
         return self.app_env in ("local", "test")
 
     @model_validator(mode="after")
+    def validate_groq_limits(self) -> Self:
+        if self.groq_max_request_tokens - self.groq_max_output_tokens < 2500:
+            raise ValueError(
+                "GROQ_MAX_REQUEST_TOKENS must exceed GROQ_MAX_OUTPUT_TOKENS by at least 2500"
+            )
+        return self
+
+    @model_validator(mode="after")
     def validate_safety(self) -> Self:
         if not self.email_require_approval:
             raise ValueError("EMAIL_REQUIRE_APPROVAL cannot be disabled")
@@ -153,8 +175,11 @@ class Settings(BaseSettings):
         if not Decimal(0) <= low <= base <= high <= Decimal(1):
             raise ValueError("Contingency values must satisfy 0 <= low <= base <= high <= 1")
         if not self.is_dev:
-            if not self.gemini_api_key.get_secret_value():
-                raise ValueError("GEMINI_API_KEY is required outside local and test")
+            key = self.groq_api_key if self.ai_provider == "groq" else self.gemini_api_key
+            if not key.get_secret_value():
+                raise ValueError(
+                    f"{self.ai_provider.upper()}_API_KEY is required outside local and test"
+                )
             for name in ("app_secret_key", "jwt_secret_key"):
                 value = getattr(self, name).get_secret_value()
                 if value in WEAK_SECRETS or len(value) < 32:

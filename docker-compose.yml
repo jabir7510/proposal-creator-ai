@@ -12,6 +12,7 @@ x-backend: &backend
     APP_OBJECT_STORAGE_ENDPOINT: http://garage:3900
     GARAGE_ADMIN_ENDPOINT: http://garage:3903
     MILVUS_URI: http://milvus:19530
+    EMBEDDING_CACHE_DIR: /srv/models # model files built into the backend image
   restart: unless-stopped
 
 x-worker: &worker
@@ -125,6 +126,8 @@ services:
     build:
       context: .
       dockerfile: backend/Dockerfile
+      args:
+        LOCAL_EMBEDDING_MODEL: ${LOCAL_EMBEDDING_MODEL:-nomic-ai/nomic-embed-text-v1.5-Q}
     pull_policy: build
     command: ["alembic", "upgrade", "head"]
     restart: "no"

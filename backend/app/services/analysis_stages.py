@@ -25,6 +25,16 @@ _PROMPTS = {
     SOLUTION_TASK: ("analysis_solution_design", prompts.ANALYSIS_SOLUTION_DESIGN),
 }
 PROMPT_VERSIONS = {task: prompts.version(n, t) for task, (n, t) in _PROMPTS.items()}
+_CAPPED = {
+    PROFILE_TASK: prompts.CAPPED_PROFILE,
+    REQUIREMENTS_TASK: prompts.CAPPED_REQUIREMENTS,
+    FIT_TASK: prompts.CAPPED_CAPABILITY_FIT,
+    SOLUTION_TASK: prompts.CAPPED_SOLUTION_DESIGN,
+}
+CAPPED_INSTRUCTIONS = {task: f"{t} {_CAPPED[task]}" for task, (_, t) in _PROMPTS.items()}
+CAPPED_PROMPT_VERSIONS = {
+    task: prompts.version(n, CAPPED_INSTRUCTIONS[task]) for task, (n, _) in _PROMPTS.items()
+}
 
 Short = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=600)]
 Long = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]

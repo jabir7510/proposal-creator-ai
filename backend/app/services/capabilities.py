@@ -85,7 +85,7 @@ async def get_or_404(
 # ----------------------------------------------------------------------------- writes
 
 
-def _enqueue_index(session: AsyncSession, capability: Capability, actor: uuid.UUID | None) -> Job:
+def enqueue_index(session: AsyncSession, capability: Capability, actor: uuid.UUID | None) -> Job:
     return jobs.create_job(
         session,
         workspace_id=capability.workspace_id,
@@ -117,7 +117,7 @@ async def create(session: AsyncSession, principal: Principal, data: CapabilityCr
     )
     session.add(capability)
     await session.flush()
-    _enqueue_index(session, capability, principal.user_id)
+    enqueue_index(session, capability, principal.user_id)
     audit.record(
         session,
         principal=principal,
@@ -153,7 +153,7 @@ async def update(
         transition(capability, CapabilityStatus.DRAFT)
         capability.reviewed_by = None
         capability.reviewed_at = None
-    _enqueue_index(session, capability, principal.user_id)
+    enqueue_index(session, capability, principal.user_id)
     audit.record(
         session,
         principal=principal,
@@ -182,7 +182,7 @@ async def review(
     capability.reviewed_by = principal.user_id
     capability.reviewed_at = datetime.now(UTC)
     capability.review_note = data.note
-    _enqueue_index(session, capability, principal.user_id)  # updates catalog_status in Milvus
+    enqueue_index(session, capability, principal.user_id)  # updates catalog_status in Milvus
     audit.record(
         session,
         principal=principal,

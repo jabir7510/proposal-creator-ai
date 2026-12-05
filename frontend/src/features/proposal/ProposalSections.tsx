@@ -1,5 +1,7 @@
 import { useMemo, useState } from "react";
 
+import { ConversionNote } from "../currency/CurrencyControls";
+import { useMoney } from "../currency/money";
 import type { Claim, DraftEdit, Estimate, ProposalDetail } from "./api";
 import {
   CLAIM_SECTIONS,
@@ -63,12 +65,8 @@ function Section({
   );
 }
 
-const money = (v: string | null | undefined, currency: string) =>
-  v == null
-    ? "Pending"
-    : `${currency} ${Number(v).toLocaleString(undefined, { minimumFractionDigits: 2 })}`;
-
 export function EstimateSummary({ estimate }: { estimate: Estimate | null | undefined }) {
+  const money = useMoney();
   if (!estimate) {
     return (
       <p className="t4-pending">Estimate pending: no estimate has been calculated for this lead.</p>
@@ -88,7 +86,7 @@ export function EstimateSummary({ estimate }: { estimate: Estimate | null | unde
             <th scope="col">Scenario</th>
             <th scope="col">Effort (h)</th>
             <th scope="col">Weeks</th>
-            <th scope="col">Total ({estimate.currency})</th>
+            <th scope="col">Total ({money.shown(estimate.currency)})</th>
           </tr>
         </thead>
         <tbody>
@@ -97,7 +95,9 @@ export function EstimateSummary({ estimate }: { estimate: Estimate | null | unde
               <td>{s.name}</td>
               <td>{Number(s.effort_hours).toLocaleString()}</td>
               <td>{s.duration_weeks}</td>
-              <td>{priced ? money(s.total, estimate.currency) : "Pending"}</td>
+              <td>
+                {priced && s.total != null ? money.format(s.total, estimate.currency) : "Pending"}
+              </td>
             </tr>
           ))}
         </tbody>
@@ -105,6 +105,7 @@ export function EstimateSummary({ estimate }: { estimate: Estimate | null | unde
       <p className="muted small">
         Read-only: figures come from the deterministic estimator ({estimate.estimator_version}).
       </p>
+      {priced && <ConversionNote currency={estimate.currency} />}
     </>
   );
 }

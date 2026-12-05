@@ -43,7 +43,7 @@ class EmbeddingService:
         self.provider = provider or get_ai_provider()
         self.model = embedding_model_id(self.provider)
         self.dimensions = self.provider.embedding_dimensions
-        self.batch_size = batch_size or get_settings().gemini_embedding_batch_size
+        self.batch_size = batch_size or get_settings().embedding_batch_size
         self.cache_hits = 0
         self.cache_misses = 0
 

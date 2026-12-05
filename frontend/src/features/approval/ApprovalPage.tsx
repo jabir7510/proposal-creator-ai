@@ -7,6 +7,7 @@ import { Empty, ErrorState, Field, Skeleton, formatDate } from "../../components
 import { useJobProgress } from "../../hooks/useJobProgress";
 import { WorkflowSteps } from "../guide/WorkflowSteps";
 import { useCan, useSession } from "../auth/session";
+import { ConversionNote } from "../currency/CurrencyControls";
 import {
   type ApprovalEvent,
   type ApprovalView,
@@ -115,6 +116,7 @@ function ArtifactCard({ data }: { data: ApprovalView }) {
   return (
     <div className="card">
       <h2>Exact attachment</h2>
+      <ConversionNote />
       <dl className="t5-facts">
         <dt>Revision</dt>
         <dd>

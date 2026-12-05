@@ -19,7 +19,12 @@ from app.domain import estimation as domain
 from app.domain.contracts import RequirementRef, WbsDraft, WbsTask
 from app.models.estimation import EstimationRole, PhaseTemplate
 from app.providers.ai import get_ai_provider, prompts
-from app.providers.ai.base import AIProviderError, SourceText, StructuredRequest
+from app.providers.ai.base import (
+    AIProviderError,
+    SourceText,
+    StructuredRequest,
+    error_message,
+)
 from app.repositories import estimation as repo
 from app.repositories import prospects as prospect_repo
 from app.services import analysis_read, audit
@@ -28,8 +33,10 @@ from app.services.estimation import Catalogue, create_version
 log = structlog.get_logger("wbs_drafting")
 WBS_TASK = "estimation.wbs_draft"
 MAX_REQUIREMENTS = 150
+CAPPED_DESCRIPTION_CHARS = 160  # when the provider limits the size of one request
 INSTRUCTIONS = prompts.ESTIMATION_WBS_DRAFT
 PROMPT_VERSION = prompts.version("estimation_wbs_draft", INSTRUCTIONS)
+CAPPED_INSTRUCTIONS = f"{INSTRUCTIONS} {prompts.CAPPED_WBS_DRAFT}"
 
 
 class DraftError(Exception):
@@ -60,15 +67,18 @@ def template_draft(phases: list[PhaseTemplate]) -> WbsDraft:
     )
 
 
-def ai_request(inputs: DraftInputs) -> StructuredRequest:
+def ai_request(inputs: DraftInputs, *, capped: bool = False) -> StructuredRequest:
+    instructions = CAPPED_INSTRUCTIONS if capped else INSTRUCTIONS
+    chars = CAPPED_DESCRIPTION_CHARS if capped else None
     reqs = inputs.requirements[:MAX_REQUIREMENTS]
     return StructuredRequest(
         task=WBS_TASK,
-        prompt_version=PROMPT_VERSION,
-        instructions=INSTRUCTIONS,
+        prompt_version=prompts.version("estimation_wbs_draft", instructions),
+        instructions=instructions,
         # Requirement text derives from untrusted documents: passed as data, never instructions.
         sources=tuple(
-            SourceText(ref=r.code, label=f"Requirement {r.code}", text=r.description) for r in reqs
+            SourceText(ref=r.code, label=f"Requirement {r.code}", text=r.description[:chars])
+            for r in reqs
         ),
         context={
             "roles": [
@@ -95,11 +105,20 @@ async def produce_draft(inputs: DraftInputs, mode: str) -> WbsDraft:
     if mode == "template" or not inputs.requirements:
         return template_draft(inputs.phases)
     try:
-        draft, usage = await get_ai_provider().generate(ai_request(inputs), WbsDraft)
+        provider = get_ai_provider()
+        request = ai_request(inputs, capped=provider.max_input_tokens is not None)
+        draft, usage = await provider.generate(request, WbsDraft)
     except AIProviderError as exc:
-        raise DraftError(
-            exc.code, "The AI provider could not draft the WBS", retryable=exc.retryable
-        ) from exc
+        if exc.retryable:
+            message = "The AI provider could not draft the WBS"
+        elif exc.code in ("ai_request_too_large", "ai_output_truncated"):
+            message = (
+                "The work breakdown is too large for the AI provider's token limit. "
+                "Use the template draft, Gemini or a higher Groq tier."
+            )
+        else:
+            message = error_message(exc.code)
+        raise DraftError(exc.code, message, retryable=exc.retryable) from exc
     log.info("wbs_drafted", tasks=len(draft.tasks), model=usage.model)
     return draft.model_copy(update={"source": "ai"})
 

@@ -16,3 +16,5 @@
 - [0014: Observability for the demo](0014-observability.md)
 - [0015: Live providers only](0015-live-providers-only.md)
 - [0016: Self-service password reset](0016-password-reset.md)
+- [0017: Local embeddings; Gemini or Groq for text generation](0017-local-embeddings-and-groq.md)
+- [0018: Display currency in the browser](0018-display-currency.md)

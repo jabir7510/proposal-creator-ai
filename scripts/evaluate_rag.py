@@ -7,8 +7,8 @@ Runs in a scratch database (`proposal_ai_eval_t2`, or EVAL_DATABASE_NAME) and a 
 collection, both created here and dropped afterwards, so no audit rows or vectors are left in
 the development database. Writes docs/rag-evaluation-report.md.
 
-Uses the live Gemini provider (GEMINI_API_KEY), so the numbers measure real retrieval and
-analysis quality on the synthetic corpus. Each run spends API credits.
+Uses local embeddings and the live provider selected by AI_PROVIDER, so the numbers measure real
+retrieval and analysis quality on the synthetic corpus. Each run spends API quota.
 """
 
 import argparse

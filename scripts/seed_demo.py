@@ -26,7 +26,7 @@ from app.db.session import get_engine, get_sessionmaker
 from app.models.identity import User, Workspace, WorkspaceMembership
 from app.models.knowledge import Capability, CapabilityStatus
 from app.models.prospects import ConsentStatus, LeadSource, Prospect
-from app.services.capabilities import _enqueue_index, load_catalog_file
+from app.services.capabilities import enqueue_index, load_catalog_file
 
 DEMO_PROSPECT = "Northwind Mutual Insurance (fictional)"
 
@@ -127,7 +127,7 @@ async def seed_capabilities(
         ).all()
     )
     for capability in inserted:
-        _enqueue_index(session, capability, admin)
+        enqueue_index(session, capability, admin)
     await session.commit()
     return len(inserted)
 

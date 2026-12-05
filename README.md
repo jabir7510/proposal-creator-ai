@@ -8,7 +8,8 @@ Plan: [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md) · Decisions:
 
 ## Stack
 React + TypeScript (Vite) frontend; Python FastAPI API and Celery workers; PostgreSQL; Redis;
-Garage (S3) for files; Milvus for vectors; Gemini for analysis and embeddings; SMTP (Mailtrap sandbox for testing, Gmail for real delivery) for email.
+Garage (S3) for files; Milvus for vectors; embeddings computed locally; Gemini or Groq for text
+generation; SMTP (Mailtrap sandbox for testing, Gmail for real delivery) for email.
 
 ## Requirements
 Docker with Compose, Python 3.12 with `uv`, Node 22 with `pnpm` (only for building the frontend).
@@ -55,7 +56,27 @@ make smoke     # drives the whole flow over HTTP: upload -> analysis -> estimate
 make reset-demo && make seed   # start the demo workspace again (deletes only that workspace)
 ```
 Walkthrough: [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md). Limits of this build:
-[`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md). Analysis uses the live Gemini model, so each run spends API credits.
+[`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md). Analysis uses the live model of the selected provider, so each run spends API quota.
+
+## AI providers
+| Job | Runs on | Setting in `.env` |
+|---|---|---|
+| Embeddings (indexing, search) | This machine, CPU (`fastembed`, built into the backend image) | `LOCAL_EMBEDDING_MODEL` |
+| Text generation (analysis, work breakdown) | Gemini or Groq, one at a time | `AI_PROVIDER=gemini` or `groq` |
+
+Set the key of the selected provider (`GEMINI_API_KEY` or `GROQ_API_KEY`), then recreate the API
+and workers so they read it: `docker compose up -d --force-recreate api worker-analysis`.
+Groq limits tokens per minute, so analyses are sent in small batches and take longer; keep
+`GROQ_MAX_REQUEST_TOKENS` within your account's limit (ADR 0017).
+
+After changing the embedding model, or upgrading from Gemini embeddings:
+```bash
+make up        # rebuilds the image with the model
+make reindex   # queues every document, web page and approved capability again
+```
+
+The sidebar's currency choice only changes how amounts are displayed (USD, or INR at 95 per USD);
+stored values and proposal documents stay in USD (ADR 0018).
 
 ## Run the API and web app in your own terminals
 The databases, storage and workers stay in Docker; free ports 8000 and 5173 first.
@@ -74,7 +95,7 @@ React (Vite) --/api--> FastAPI (api -> services -> repositories/providers; pure 
                           ^                                                 crawl | ingestion |
                           +------------- progress, results ----------------  analysis | documents | email
 Garage S3: uploads, extracted JSON, artefacts     Milvus: dense + BM25 hybrid, RRF
-SMTP: Mailtrap sandbox / Gmail                    AI provider: Gemini
+SMTP: Mailtrap sandbox / Gmail    Embeddings: local    Text generation: Gemini or Groq
 ```
 | Phase | What it does | Key modules |
 |---|---|---|
@@ -95,13 +116,13 @@ backend/app/   api/v1  core  db  domain  ingestion  models  observability  propo
 backend/tests/ unit  integration  security
 frontend/src/  api  app  components  features/<area>  hooks      frontend/e2e/ (Playwright)
 assets/        brand  fonts  catalog  demo  rag_eval
-scripts/       seed_demo  seed_estimation  smoke_demo  reset_demo_data  evaluate_rag  make_demo_files
+scripts/       seed_demo  seed_estimation  smoke_demo  reset_demo_data  reindex  evaluate_rag  make_demo_files
 docs/          adr  DEMO_SCRIPT  KNOWN_LIMITATIONS  IMPLEMENTATION_PLAN  rag-evaluation-report
 ```
 
 ## Configuration
 All settings are read in `backend/app/core/config.py`; `.env.example` lists them with safe
-defaults. Notable: `GEMINI_API_KEY` (required),
+defaults. Notable: `AI_PROVIDER` with `GEMINI_API_KEY` or `GROQ_API_KEY`, `LOCAL_EMBEDDING_MODEL`,
 `EMAIL_SEND_ENABLED` (off by default), `SMTP_*` (Mailtrap sandbox or Gmail app password), `UPLOAD_MAX_BYTES`, `MALWARE_SCANNER`, `PROSPECT_AI_TOKEN_BUDGET`, `ESTIMATION_HOLIDAYS`.
 Secrets live only in the git-ignored `.env`.
 

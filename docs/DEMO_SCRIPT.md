@@ -1,7 +1,7 @@
 # Demo script (about 15 minutes)
 
 > All companies, people and documents in the walkthrough are fictional. Analysis runs on the live
-> Gemini model; email goes through the configured SMTP server (Mailtrap sandbox while testing).
+> model of the selected provider (Gemini or Groq); email goes through the configured SMTP server (Mailtrap sandbox while testing).
 
 ## 0. Prepare (once, before the audience arrives)
 ```bash

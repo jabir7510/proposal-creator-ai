@@ -49,6 +49,7 @@ class FakeAIProvider:
     name = "fake"
     embedding_model = "fake-hashed-v1"
     model_name = "fake-deterministic-v1"
+    max_input_tokens: int | None = None
 
     def __init__(self, dimensions: int) -> None:
         self.embedding_dimensions = dimensions

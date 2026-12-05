@@ -6,11 +6,12 @@ import { ApiError } from "../../api/client";
 import { Empty, ErrorState, Skeleton } from "../../components/ui";
 import { isTerminal, useJobProgress } from "../../hooks/useJobProgress";
 import { useCan } from "../auth/session";
+import { ConversionNote, ConvertedHint } from "../currency/CurrencyControls";
+import { useMoney } from "../currency/money";
 import {
   SENIORITIES,
   dirtyFields,
   estimateKeys,
-  formatMoney,
   formatNumber,
   useCurrentEstimate,
   useDraftEstimate,
@@ -269,6 +270,7 @@ function AddTask({
 
 function Scenarios({ estimate }: { estimate: EstimateDetail }) {
   const { result } = estimate;
+  const { format } = useMoney();
   return (
     <div className="scenarios">
       {result.scenarios.map((s) => (
@@ -278,7 +280,7 @@ function Scenarios({ estimate }: { estimate: EstimateDetail }) {
           aria-label={`${s.name} scenario`}
         >
           <h3>{s.name.charAt(0).toUpperCase() + s.name.slice(1)}</h3>
-          <p className="scenario-total">{formatMoney(s.total, result.currency)}</p>
+          <p className="scenario-total">{format(s.total, result.currency)}</p>
           <dl className="facts">
             <dt>Effort</dt>
             <dd>
@@ -287,16 +289,16 @@ function Scenarios({ estimate }: { estimate: EstimateDetail }) {
             <dt>Duration</dt>
             <dd>{s.duration_weeks} weeks</dd>
             <dt>Labour</dt>
-            <dd>{formatMoney(s.labour_cost, result.currency)}</dd>
+            <dd>{format(s.labour_cost, result.currency)}</dd>
             <dt>Third-party</dt>
-            <dd>{formatMoney(s.third_party_cost, result.currency)}</dd>
+            <dd>{format(s.third_party_cost, result.currency)}</dd>
             <dt>Contingency</dt>
             <dd>
               {formatNumber(Number(s.contingency_pct) * 100)}% ·{" "}
-              {formatMoney(s.contingency_amount, result.currency)}
+              {format(s.contingency_amount, result.currency)}
             </dd>
             <dt>Discount</dt>
-            <dd>{formatMoney(s.discount_amount, result.currency)}</dd>
+            <dd>{format(s.discount_amount, result.currency)}</dd>
           </dl>
         </section>
       ))}
@@ -345,6 +347,10 @@ function CommercialLines({
   write: Write;
 }) {
   const currency = estimate.result.currency;
+  const { format } = useMoney();
+  const [amount, setAmount] = useState("");
+  const [kind, setKind] = useState("percent");
+  const [discount, setDiscount] = useState("");
   const addCost = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
@@ -358,11 +364,11 @@ function CommercialLines({
       },
     });
     e.currentTarget.reset();
+    setAmount("");
   };
   const addDiscount = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
-    const kind = String(f.get("kind"));
     const raw = Number(String(f.get("value")).trim());
     write({
       path: "/discounts",
@@ -374,6 +380,8 @@ function CommercialLines({
       },
     });
     e.currentTarget.reset();
+    setKind("percent");
+    setDiscount("");
   };
   return (
     <div className="two-col">
@@ -382,7 +390,7 @@ function CommercialLines({
         <ul className="lines">
           {estimate.third_party_costs.map((c) => (
             <li key={c.id}>
-              {c.description}: {formatMoney(c.amount, c.currency)}
+              {c.description}: {format(c.amount, c.currency)}
               {c.recurring && <span className="badge">recurring, excluded</span>}
               {canEdit && (
                 <button
@@ -408,10 +416,13 @@ function CommercialLines({
             <input
               name="amount"
               aria-label={`Amount (${currency})`}
-              placeholder="Amount"
+              placeholder={`Amount (${currency})`}
               required
-              size={8}
+              size={14}
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
             />
+            <ConvertedHint value={amount} currency={currency} />
             <label>
               <input type="checkbox" name="recurring" /> Recurring
             </label>
@@ -427,7 +438,7 @@ function CommercialLines({
               {d.description}:{" "}
               {d.kind === "percent"
                 ? `${formatNumber(Number(d.value) * 100)}%`
-                : formatMoney(d.value, currency)}
+                : format(d.value, currency)}
               {canEdit && (
                 <button
                   type="button"
@@ -449,11 +460,25 @@ function CommercialLines({
               placeholder="Description"
               required
             />
-            <select name="kind" aria-label="Discount type">
+            <select
+              name="kind"
+              aria-label="Discount type"
+              value={kind}
+              onChange={(e) => setKind(e.target.value)}
+            >
               <option value="percent">%</option>
               <option value="amount">{currency}</option>
             </select>
-            <input name="value" aria-label="Discount value" placeholder="Value" required size={6} />
+            <input
+              name="value"
+              aria-label="Discount value"
+              placeholder="Value"
+              required
+              size={6}
+              value={discount}
+              onChange={(e) => setDiscount(e.target.value)}
+            />
+            {kind === "amount" && <ConvertedHint value={discount} currency={currency} />}
             <button type="submit">Add discount</button>
           </form>
         )}
@@ -469,6 +494,7 @@ export default function EstimateTab() {
   const client = useQueryClient();
   const mutation = useEstimateWrite(id);
   const canEditPermission = useCan("estimate:edit");
+  const { format } = useMoney();
 
   if (query.isPending) return <Skeleton rows={6} />;
   if (query.isError) {
@@ -563,6 +589,7 @@ export default function EstimateTab() {
         </div>
       )}
 
+      <ConversionNote currency={result.currency} />
       <Scenarios estimate={estimate} />
 
       <h3>Work breakdown ({estimate.tasks.length} tasks)</h3>
@@ -623,8 +650,8 @@ export default function EstimateTab() {
               <td>{formatNumber(r.headcount)}</td>
               <td>{formatNumber(r.hours)}</td>
               <td>{formatNumber(r.person_days)}</td>
-              <td>{formatMoney(r.hourly_rate, result.currency)}</td>
-              <td>{formatMoney(r.cost, result.currency)}</td>
+              <td>{format(r.hourly_rate, result.currency)}</td>
+              <td>{format(r.cost, result.currency)}</td>
             </tr>
           ))}
         </tbody>

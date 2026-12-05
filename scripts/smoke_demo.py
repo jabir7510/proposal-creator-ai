@@ -6,7 +6,7 @@
 Creates a new fictional lead, uploads the synthetic RFP PDF, requirements XLSX, the
 prompt-injection briefing and a file that must be rejected, then runs analysis, estimation,
 proposal authoring, rendering, approval by a second person and the email send through the
-configured SMTP server (Mailtrap sandbox for testing). Uses the live Gemini provider.
+configured SMTP server (Mailtrap sandbox for testing). Uses the live provider selected by AI_PROVIDER.
 """
 
 import asyncio

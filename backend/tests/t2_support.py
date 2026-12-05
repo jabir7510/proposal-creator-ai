@@ -43,7 +43,7 @@ def vectors() -> Iterator[VectorRepository]:
     get_settings.cache_clear()
     vector_store.get_vector_repository.cache_clear()
     repo = vector_store.get_vector_repository()
-    assert repo.collection == TEST_COLLECTION
+    assert repo.collection.startswith(TEST_COLLECTION)
     yield repo
     import asyncio
 

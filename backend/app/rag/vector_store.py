@@ -8,6 +8,7 @@ pymilvus is synchronous, so calls run in a worker thread; one client per process
 """
 
 import asyncio
+import hashlib
 import threading
 import time
 import uuid
@@ -370,13 +371,27 @@ def _client(uri: str) -> MilvusClient:
     return MilvusClient(uri=uri, token=token, timeout=CALL_TIMEOUT)
 
 
+def collection_name(base: str, model: str, dimensions: int, *versions: int) -> str:
+    """`<base>_<hash of model, dimensions and schema versions>`: vectors of different embedding
+    models can never share a collection. Older collections are left untouched."""
+    key = "|".join([model, str(dimensions), *map(str, versions)])
+    return f"{base}_{hashlib.sha256(key.encode()).hexdigest()[:8]}"
+
+
 @lru_cache
 def get_vector_repository() -> VectorRepository:
     from app.providers.ai import get_ai_provider
 
     settings = get_settings()
+    provider = get_ai_provider()
     return VectorRepository(
         _client(settings.milvus_uri),
-        settings.milvus_collection,
-        get_ai_provider().embedding_dimensions,
+        collection_name(
+            settings.milvus_collection,
+            provider.embedding_model,
+            provider.embedding_dimensions,
+            settings.milvus_schema_version,
+            settings.embedding_schema_version,
+        ),
+        provider.embedding_dimensions,
     )

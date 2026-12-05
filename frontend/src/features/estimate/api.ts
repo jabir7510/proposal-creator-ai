@@ -24,12 +24,6 @@ export const estimateKeys = {
 /** If-Match value for an entity version (the API's weak ETag). */
 export const ifMatch = (version: number) => ({ "If-Match": `W/"${version}"` });
 
-/** Decimals arrive as strings; null money means "commercial estimate pending". */
-export function formatMoney(value: string | null | undefined, currency: string): string {
-  if (value === null || value === undefined) return "—";
-  return new Intl.NumberFormat(undefined, { style: "currency", currency }).format(Number(value));
-}
-
 export function formatNumber(value: string | number, digits = 2): string {
   return new Intl.NumberFormat(undefined, { maximumFractionDigits: digits }).format(Number(value));
 }

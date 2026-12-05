@@ -280,6 +280,7 @@ class CountingProvider:
         self.embedding_dimensions = self.inner.embedding_dimensions
         self.embedding_model = self.inner.embedding_model
         self.model_name = self.inner.model_name
+        self.max_input_tokens = self.inner.max_input_tokens
         self.calls = 0
         self.texts = 0
 

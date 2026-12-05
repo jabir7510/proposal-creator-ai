@@ -7,22 +7,29 @@ _override: AIProvider | None = None
 
 
 def get_ai_provider() -> AIProvider:
-    """The Gemini provider (created once per process). Tests inject a double with
-    `set_ai_provider`; there is no fallback, so a missing key fails loudly."""
-    return _override if _override is not None else _gemini()
+    """The provider selected by AI_PROVIDER (created once per process). Embeddings run locally in
+    both. Tests inject a double with `set_ai_provider`; there is no fallback between providers."""
+    return _override if _override is not None else _selected()
 
 
 @lru_cache
-def _gemini() -> AIProvider:
+def _selected() -> AIProvider:
+    settings = get_settings()
+    if settings.ai_provider == "groq":
+        from app.providers.ai.groq import GroqProvider
+
+        return GroqProvider(settings)
     from app.providers.ai.gemini import GeminiProvider
 
-    settings = get_settings()
-    if not settings.gemini_api_key.get_secret_value():
-        raise RuntimeError("GEMINI_API_KEY is not set; add it to .env")
     return GeminiProvider(settings)
 
 
+def reset_ai_provider() -> None:
+    """Forget the created provider (tests that change settings)."""
+    _selected.cache_clear()
+
+
 def set_ai_provider(provider: AIProvider | None) -> None:
-    """Replace the provider for this process (test seam); None restores Gemini."""
+    """Replace the provider for this process (test seam); None restores the configured one."""
     global _override
     _override = provider
