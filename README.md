@@ -60,3 +60,8 @@ make down
   `docker build -f backend/Dockerfile.documents -t proposal-ai-documents:local .`
 - Brand assets, logo provenance and design tokens: `assets/brand/README.md`. Logo use is pending
   AInsurtech approval; every slide carries the demonstration label.
+## Approval and email
+Sales saves the email draft and submits; a different approver approves the exact revision, PDF
+checksum, recipient, subject and message, then sends. Sending is off by default: set
+`EMAIL_SEND_ENABLED=true` in `.env` and run a worker for the `email` queue. Locally, mail goes to
+Mailpit (http://localhost:18025) with no credentials. Any edit after approval blocks the send.

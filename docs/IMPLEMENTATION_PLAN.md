@@ -24,6 +24,7 @@ A phase starts only after the previous exit proof passes (format, lint, types, m
 | 6 | WBS, rate cards, deterministic estimator, editor | Golden and property tests | Not started |
 | 7 | Logo, template, proposal JSON, PPTX/PDF | 8-14 slides, no overflow, no AI at render | Done 2026-12-05 (track T4): logo extracted from the company-profile PDF; Carlito font; phase end_week treated as exclusive; analysis and estimate read stubs return None, so content shows pending sections until those tracks merge |
 | 8 | Revisions, approval, email | Unapproved or modified sends refused; no duplicates | Not started |
+| 8 | Revisions, approval, email | Unapproved or modified sends refused; no duplicates | Done 2026-12-05 (T5; proposal rows seeded by test helper until phase 7 merges) |
 | 9 | Rate limits, quotas, retention, observability, E2E, demo script | Spec section 19 criteria 1-14 from a clean start | Not started |
 
 ## Conflicts and unsupported assumptions
