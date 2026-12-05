@@ -172,8 +172,12 @@ services:
       <<: *worker-health
       test: ["CMD-SHELL", "celery -A app.workers.celery_app inspect ping -d analysis@$$HOSTNAME"]
 
-  worker-documents:
+  worker-documents: # LibreOffice + bundled fonts for PPTX -> PDF (backend/Dockerfile.documents)
     <<: *worker
+    image: proposal-ai-documents:local
+    build:
+      context: .
+      dockerfile: backend/Dockerfile.documents
     command: ["celery", "-A", "app.workers.celery_app", "worker", "-Q", "documents", "-n", "documents@%h", "-c", "1"]
     healthcheck:
       <<: *worker-health

@@ -1,0 +1,22 @@
+# Design tokens for the AInsurtech demonstration proposal template (spec 9.1).
+# Colours sampled from assets/brand/ainsurtech-logo-original.png; pending AInsurtech approval.
+template_version: "ainsurtech-proposal-v1"
+brand:
+  company_name: "AInsurtech"
+  tagline: "Insuring your technology"
+  logo: "ainsurtech-logo-original.png"
+  primary_blue: "#257CE1"   # sampled from the logo wordmark
+  accent_orange: "#FD6C03"  # sampled from the logo "A"
+  dark_text: "#202936"
+  muted_text: "#5B6577"
+  background: "#FFFFFF"
+  light_surface: "#F4F7FB"
+  border: "#D9E1EC"
+  warning_fill: "#FFF4E8"
+  font_heading: "Carlito"   # substitute for Aptos Display (not available on Linux)
+  font_body: "Carlito"      # substitute for Aptos
+  font_files:
+    regular: "../fonts/Carlito-Regular.ttf"
+    bold: "../fonts/Carlito-Bold.ttf"
+  aspect_ratio: "16:9"
+confidentiality_label: "Confidential"
