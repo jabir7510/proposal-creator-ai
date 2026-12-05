@@ -1,0 +1,118 @@
+"""Central settings. Nothing else in the codebase reads environment variables."""
+
+from decimal import Decimal
+from functools import lru_cache
+from typing import Literal, Self
+
+from pydantic import Field, SecretStr, model_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+WEAK_SECRETS = {"", "change-me", "changeme", "secret"}
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=("../.env", ".env"), extra="ignore")
+
+    app_env: Literal["local", "test", "staging", "production"] = "local"
+    app_name: str = "AInsurtech Proposal AI Demo"
+    log_level: str = "INFO"
+
+    app_secret_key: SecretStr = SecretStr("")
+    jwt_secret_key: SecretStr = SecretStr("")
+    access_token_minutes: int = Field(30, ge=1, le=120)
+    refresh_token_days: int = Field(7, ge=1, le=30)
+    cors_origins: str = "http://localhost:5173"
+
+    database_url: SecretStr = SecretStr("postgresql+asyncpg://app:app@localhost:15432/proposal_ai")
+    redis_url: SecretStr = SecretStr("redis://localhost:16379/0")
+    celery_result_backend: SecretStr = SecretStr("redis://localhost:16379/1")
+
+    app_object_storage_endpoint: str = "http://localhost:13900"
+    app_object_storage_public_endpoint: str = "http://localhost:13900"
+    app_object_storage_region: str = "garage"
+    app_object_storage_access_key: SecretStr = SecretStr("")
+    app_object_storage_secret_key: SecretStr = SecretStr("")
+    app_object_storage_upload_bucket: str = "prospect-uploads"
+    app_object_storage_artifact_bucket: str = "proposal-artifacts"
+
+    # Used only by the one-off Garage bootstrap job.
+    garage_admin_endpoint: str = "http://localhost:13903"
+    garage_admin_token: SecretStr = SecretStr("")
+
+    milvus_uri: str = "http://localhost:19530"
+    milvus_token: SecretStr = SecretStr("")
+    milvus_collection: str = "proposal_chunks_v1"
+    milvus_schema_version: int = 1
+
+    ai_provider: Literal["fake", "gemini"] = "fake"
+    gemini_api_key: SecretStr = SecretStr("")
+    gemini_analysis_model: str = "gemini-3.8-flash"
+    gemini_reasoning_model: str = "gemini-3.8-flash"
+    gemini_embedding_model: str = "gemini-embedding-2"
+    gemini_embedding_dimensions: int = Field(3072, ge=128, le=3072)
+    gemini_embedding_batch_size: int = Field(64, ge=1, le=100)
+    gemini_max_concurrency: int = Field(4, ge=1, le=32)
+    gemini_request_timeout_seconds: int = Field(90, ge=5, le=600)
+    embedding_schema_version: int = 1
+
+    smtp_host: str = "localhost"
+    smtp_port: int = 11025
+    smtp_use_tls: bool = False
+    smtp_username: str = ""
+    smtp_password: SecretStr = SecretStr("")
+    email_from_name: str = "AInsurtech Proposal Team"
+    email_from_address: str = "proposals@example.test"
+    email_send_enabled: bool = False
+    email_require_approval: bool = True
+    approval_requires_second_person: bool = True
+
+    crawler_max_pages: int = Field(50, ge=1, le=500)
+    crawler_max_depth: int = Field(2, ge=0, le=5)
+    crawler_per_host_concurrency: int = Field(2, ge=1, le=8)
+    crawler_request_timeout_seconds: int = Field(10, ge=1, le=60)
+    crawler_total_timeout_seconds: int = Field(300, ge=10, le=3600)
+    crawler_max_page_bytes: int = Field(5 * 1024 * 1024, ge=1024)
+    crawler_user_agent: str = "AInsurtechProposalDemoBot/1.0 (+set-contact-address)"
+
+    default_currency: str = Field("USD", pattern="^[A-Z]{3}$")
+    estimation_contingency_low: Decimal = Decimal("0.10")
+    estimation_contingency_base: Decimal = Decimal("0.15")
+    estimation_contingency_high: Decimal = Decimal("0.25")
+    proposal_validity_days: int = Field(30, ge=1, le=365)
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+
+    @property
+    def is_dev(self) -> bool:
+        return self.app_env in ("local", "test")
+
+    @model_validator(mode="after")
+    def validate_safety(self) -> Self:
+        if self.ai_provider == "gemini" and not self.gemini_api_key.get_secret_value():
+            raise ValueError("AI_PROVIDER=gemini requires GEMINI_API_KEY")
+        if not self.email_require_approval:
+            raise ValueError("EMAIL_REQUIRE_APPROVAL cannot be disabled")
+        if "*" in self.cors_origin_list:
+            raise ValueError("CORS_ORIGINS cannot contain a wildcard")
+        low, base, high = (
+            self.estimation_contingency_low,
+            self.estimation_contingency_base,
+            self.estimation_contingency_high,
+        )
+        if not Decimal(0) <= low <= base <= high <= Decimal(1):
+            raise ValueError("Contingency values must satisfy 0 <= low <= base <= high <= 1")
+        if not self.is_dev:
+            if self.ai_provider == "fake":
+                raise ValueError("The fake AI provider is only allowed in local or test")
+            for name in ("app_secret_key", "jwt_secret_key"):
+                value = getattr(self, name).get_secret_value()
+                if value in WEAK_SECRETS or len(value) < 32:
+                    raise ValueError(f"{name.upper()} must be a random value of 32+ characters")
+        return self
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

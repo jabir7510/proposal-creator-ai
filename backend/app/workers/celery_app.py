@@ -1,0 +1,33 @@
+"""Celery application. Task modules only delegate to services."""
+
+from celery import Celery
+from kombu import Queue
+
+from app.core.config import get_settings
+
+QUEUES = ("crawl", "ingestion", "analysis", "documents", "email")
+
+settings = get_settings()
+celery_app = Celery(
+    "proposal_ai",
+    broker=settings.redis_url.get_secret_value(),
+    backend=settings.celery_result_backend.get_secret_value(),
+    include=["app.workers.system"],
+)
+celery_app.conf.update(
+    task_queues=[Queue(name) for name in QUEUES],
+    task_default_queue="ingestion",
+    task_routes={f"{name}.*": {"queue": name} for name in QUEUES},
+    task_serializer="json",
+    accept_content=["json"],
+    result_serializer="json",
+    result_expires=3600,
+    task_acks_late=True,
+    task_reject_on_worker_lost=True,
+    worker_prefetch_multiplier=1,
+    task_soft_time_limit=540,
+    task_time_limit=600,
+    broker_connection_retry_on_startup=True,
+    broker_transport_options={"visibility_timeout": 3600},
+    timezone="UTC",
+)

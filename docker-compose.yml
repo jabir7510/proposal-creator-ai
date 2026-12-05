@@ -1,0 +1,204 @@
+# Local development stack. Credentials are generated into .env by `make env`.
+name: proposal-ai
+
+x-backend: &backend
+  image: proposal-ai-backend:local
+  pull_policy: never # built once by the `migrate` service
+  env_file: .env
+  environment: &backend-env
+    DATABASE_URL: postgresql+asyncpg://app:${POSTGRES_PASSWORD:?run make env}@postgres:5432/proposal_ai
+    REDIS_URL: redis://redis:6379/0
+    CELERY_RESULT_BACKEND: redis://redis:6379/1
+    APP_OBJECT_STORAGE_ENDPOINT: http://garage:3900
+    GARAGE_ADMIN_ENDPOINT: http://garage:3903
+    MILVUS_URI: http://milvus:19530
+    SMTP_HOST: ${SMTP_HOST_DOCKER:-mailpit}
+    SMTP_PORT: ${SMTP_PORT_DOCKER:-1025}
+  restart: unless-stopped
+
+x-worker: &worker
+  <<: *backend
+  depends_on:
+    migrate: { condition: service_completed_successfully }
+    redis: { condition: service_healthy }
+
+x-worker-health: &worker-health
+  interval: 60s
+  timeout: 20s
+  retries: 3
+  start_period: 30s
+
+services:
+  postgres:
+    image: postgres:15.15-alpine
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run make env}
+      POSTGRES_DB: proposal_ai
+    ports: ["127.0.0.1:15432:5432"]
+    volumes: [postgres-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d proposal_ai"]
+      interval: 5s
+      retries: 20
+
+  redis:
+    image: redis:7.4.2-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports: ["127.0.0.1:16379:6379"]
+    volumes: [redis-data:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 20
+
+  garage:
+    image: dxflrs/garage:v2.3.0
+    environment:
+      GARAGE_RPC_SECRET: ${GARAGE_RPC_SECRET:?run make env}
+      GARAGE_ADMIN_TOKEN: ${GARAGE_ADMIN_TOKEN:?run make env}
+    ports: ["127.0.0.1:13900:3900", "127.0.0.1:13903:3903"]
+    volumes:
+      - ./infra/garage/garage.toml:/etc/garage.toml:ro
+      - garage-data:/var/lib/garage
+    healthcheck:
+      test: ["CMD", "/garage", "status"]
+      interval: 5s
+      retries: 20
+
+  garage-init:
+    <<: *backend
+    command: ["python", "-m", "app.providers.garage_bootstrap"]
+    restart: "no"
+    depends_on:
+      garage: { condition: service_healthy }
+
+  # Milvus keeps its own object storage, separate from application files.
+  milvus-etcd:
+    image: quay.io/coreos/etcd:v3.5.18
+    command: >
+      etcd -advertise-client-urls=http://milvus-etcd:2379
+      -listen-client-urls=http://0.0.0.0:2379 --data-dir=/etcd
+    environment:
+      ETCD_AUTO_COMPACTION_MODE: revision
+      ETCD_AUTO_COMPACTION_RETENTION: "1000"
+      ETCD_QUOTA_BACKEND_BYTES: "4294967296"
+    volumes: [milvus-etcd-data:/etcd]
+    healthcheck:
+      test: ["CMD", "etcdctl", "endpoint", "health"]
+      interval: 10s
+      retries: 20
+
+  milvus-minio:
+    image: cgr.dev/chainguard/minio@sha256:59667194421209c2c1eacbe761e24787e047985c5dfa96b15da9b59fe9b55cd0
+    user: "0:0" # development only: the named volume is root-owned
+    command: ["server", "/data"]
+    environment:
+      MINIO_ROOT_USER: ${MILVUS_STORAGE_ACCESS_KEY:?run make env}
+      MINIO_ROOT_PASSWORD: ${MILVUS_STORAGE_SECRET_KEY:?run make env}
+    volumes: [milvus-minio-data:/data]
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/9000"]
+      interval: 10s
+      retries: 20
+
+  milvus:
+    image: milvusdb/milvus:v2.5.4
+    command: ["milvus", "run", "standalone"]
+    security_opt: ["seccomp:unconfined"]
+    environment:
+      ETCD_ENDPOINTS: milvus-etcd:2379
+      MINIO_ADDRESS: milvus-minio:9000
+      MINIO_ACCESS_KEY_ID: ${MILVUS_STORAGE_ACCESS_KEY:?run make env}
+      MINIO_SECRET_ACCESS_KEY: ${MILVUS_STORAGE_SECRET_KEY:?run make env}
+    ports: ["127.0.0.1:19530:19530"]
+    volumes: [milvus-data:/var/lib/milvus]
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9091/healthz"]
+      interval: 10s
+      retries: 30
+      start_period: 30s
+    depends_on:
+      milvus-etcd: { condition: service_healthy }
+      milvus-minio: { condition: service_healthy }
+
+  mailpit: # local capture server: nothing leaves the machine
+    image: axllent/mailpit:v1.27.0
+    ports: ["127.0.0.1:18025:8025", "127.0.0.1:11025:1025"]
+
+  migrate:
+    <<: *backend
+    build: ./backend
+    pull_policy: build
+    command: ["alembic", "upgrade", "head"]
+    restart: "no"
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api:
+    <<: *backend
+    ports: ["127.0.0.1:8000:8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/api/v1/health/ready', timeout=5)"]
+      interval: 10s
+      retries: 12
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+      garage-init: { condition: service_completed_successfully }
+
+  worker-crawl:
+    <<: *worker
+    command: ["celery", "-A", "app.workers.celery_app", "worker", "-Q", "crawl", "-n", "crawl@%h", "-c", "2"]
+    healthcheck:
+      <<: *worker-health
+      test: ["CMD-SHELL", "celery -A app.workers.celery_app inspect ping -d crawl@$$HOSTNAME"]
+
+  worker-ingestion:
+    <<: *worker
+    command: ["celery", "-A", "app.workers.celery_app", "worker", "-Q", "ingestion", "-n", "ingestion@%h", "-c", "1"]
+    healthcheck:
+      <<: *worker-health
+      test: ["CMD-SHELL", "celery -A app.workers.celery_app inspect ping -d ingestion@$$HOSTNAME"]
+
+  worker-analysis:
+    <<: *worker
+    command: ["celery", "-A", "app.workers.celery_app", "worker", "-Q", "analysis", "-n", "analysis@%h", "-c", "1"]
+    healthcheck:
+      <<: *worker-health
+      test: ["CMD-SHELL", "celery -A app.workers.celery_app inspect ping -d analysis@$$HOSTNAME"]
+
+  worker-documents:
+    <<: *worker
+    command: ["celery", "-A", "app.workers.celery_app", "worker", "-Q", "documents", "-n", "documents@%h", "-c", "1"]
+    healthcheck:
+      <<: *worker-health
+      test: ["CMD-SHELL", "celery -A app.workers.celery_app inspect ping -d documents@$$HOSTNAME"]
+
+  worker-email:
+    <<: *worker
+    command: ["celery", "-A", "app.workers.celery_app", "worker", "-Q", "email", "-n", "email@%h", "-c", "1"]
+    healthcheck:
+      <<: *worker-health
+      test: ["CMD-SHELL", "celery -A app.workers.celery_app inspect ping -d email@$$HOSTNAME"]
+
+  frontend:
+    image: proposal-ai-frontend:local
+    build: ./frontend
+    environment:
+      API_PROXY_TARGET: http://api:8000
+    ports: ["127.0.0.1:5173:5173"]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:5173/"]
+      interval: 10s
+      retries: 12
+    depends_on:
+      api: { condition: service_healthy }
+
+volumes:
+  postgres-data:
+  redis-data:
+  garage-data:
+  milvus-etcd-data:
+  milvus-minio-data:
+  milvus-data:
