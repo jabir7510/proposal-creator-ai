@@ -26,6 +26,7 @@ class Permission(StrEnum):
     RATE_CARD_MANAGE = "rate_card:manage"
     USER_MANAGE = "user:manage"
     AUDIT_READ = "audit:read"
+    METRICS_READ = "metrics:read"
 
 
 _READ = {

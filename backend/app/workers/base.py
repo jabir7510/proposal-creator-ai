@@ -103,6 +103,7 @@ async def run_job(
     kwargs: dict[str, Any],
     *,
     stale_after_seconds: int = 600,
+    task_name: str | None = None,
 ) -> float | None:
     """Executes one attempt. Returns a retry delay in seconds, or None when finished.
 
@@ -139,42 +140,47 @@ async def run_job(
             ctx = JobContext(job.id, job.workspace_id, job.prospect_id, job.entity_id, sm)
             await session.commit()
 
-        structlog.contextvars.bind_contextvars(
+        tokens = structlog.contextvars.bind_contextvars(
+            correlation_id=job.correlation_id,
             job_id=str(job_id),
             workspace_id=str(ctx.workspace_id),
-            correlation_id=job.correlation_id,
+            prospect_id=str(ctx.prospect_id) if ctx.prospect_id else None,
+            task_name=task_name or job.job_type,
         )
-        outcome: tuple[JobStatus, str | None, str | None, dict[str, Any]]
-        delay: float | None = None
         try:
-            summary = await handler(ctx, **kwargs) or {}
-            outcome = (JobStatus.SUCCEEDED, None, None, summary)
-        except PermanentJobError as exc:
-            outcome = (JobStatus.FAILED, exc.code, exc.safe_message, {})
-        except TransientJobError as exc:
-            outcome = (JobStatus.QUEUED, exc.code, exc.safe_message, {})
-        except Exception as exc:
-            log.exception("job_crashed", error=type(exc).__name__)
-            outcome = (JobStatus.QUEUED, "internal_error", "Unexpected error, retrying", {})
+            outcome: tuple[JobStatus, str | None, str | None, dict[str, Any]]
+            delay: float | None = None
+            try:
+                summary = await handler(ctx, **kwargs) or {}
+                outcome = (JobStatus.SUCCEEDED, None, None, summary)
+            except PermanentJobError as exc:
+                outcome = (JobStatus.FAILED, exc.code, exc.safe_message, {})
+            except TransientJobError as exc:
+                outcome = (JobStatus.QUEUED, exc.code, exc.safe_message, {})
+            except Exception as exc:
+                log.exception("job_crashed", error=type(exc).__name__)
+                outcome = (JobStatus.QUEUED, "internal_error", "Unexpected error, retrying", {})
 
-        async with sm() as session:
-            job = await session.get_one(Job, job_id, with_for_update=True)
-            if job.status == JobStatus.CANCELLED:
+            async with sm() as session:
+                job = await session.get_one(Job, job_id, with_for_update=True)
+                if job.status == JobStatus.CANCELLED:
+                    await session.commit()
+                    return None
+                status, code, message, summary = outcome
+                if status == JobStatus.QUEUED and job.retry_count >= job.max_retries:
+                    status, message = JobStatus.FAILED, "Failed after several retries"
+                if status == JobStatus.QUEUED:
+                    job.retry_count += 1
+                    delay = _backoff(job.retry_count)
+                transition(job, status)
+                job.safe_error_code, job.safe_error_message = code, message
+                if summary:
+                    job.result = summary
                 await session.commit()
-                return None
-            status, code, message, summary = outcome
-            if status == JobStatus.QUEUED and job.retry_count >= job.max_retries:
-                status, message = JobStatus.FAILED, "Failed after several retries"
-            if status == JobStatus.QUEUED:
-                job.retry_count += 1
-                delay = _backoff(job.retry_count)
-            transition(job, status)
-            job.safe_error_code, job.safe_error_message = code, message
-            if summary:
-                job.result = summary
-            await session.commit()
-            log.info("job_finished", status=status.value, error_code=code)
-        return delay
+                log.info("job_finished", status=status.value, error_code=code)
+            return delay
+        finally:
+            structlog.contextvars.reset_contextvars(**tokens)
 
 
 def job_task(name: str, *, queue: str, soft_time_limit: int = 540) -> Callable[[Handler], Any]:
@@ -190,7 +196,11 @@ def job_task(name: str, *, queue: str, soft_time_limit: int = 540) -> Callable[[
         def task(self: Any, /, job_id: str, **kwargs: Any) -> None:
             delay = asyncio.run(
                 run_job(
-                    uuid.UUID(job_id), handler, kwargs, stale_after_seconds=soft_time_limit + 60
+                    uuid.UUID(job_id),
+                    handler,
+                    kwargs,
+                    stale_after_seconds=soft_time_limit + 60,
+                    task_name=name,
                 )
             )
             if delay is not None:
