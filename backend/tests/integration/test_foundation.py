@@ -299,3 +299,35 @@ async def test_new_revision_invalidates_approval(
     with pytest.raises(DBAPIError, match="immutable"):
         await session.execute(text("UPDATE proposal_revisions SET content_hash = 'x'"))
     await session.rollback()
+
+
+async def test_stale_running_job_is_recovered_after_worker_crash(
+    session: AsyncSession, make_workspace: MakeWorkspace, make_member: MakeMember
+) -> None:
+    from datetime import UTC, datetime, timedelta
+
+    job = await _job(session, await _principal(make_workspace, make_member), max_retries=1)
+
+    async def ok(ctx: JobContext) -> dict[str, object]:
+        return {"done": True}
+
+    job.status = JobStatus.RUNNING
+    job.started_at = datetime.now(UTC)
+    await session.commit()
+    assert await run_job(job.id, ok, {}) is None  # fresh: owned by another worker
+    await session.refresh(job)
+    assert job.status == JobStatus.RUNNING
+
+    job.started_at = datetime.now(UTC) - timedelta(hours=1)  # the owner crashed
+    await session.commit()
+    await run_job(job.id, ok, {}, stale_after_seconds=600)
+    await session.refresh(job)
+    assert (job.status, job.retry_count) == (JobStatus.SUCCEEDED, 1)
+
+    # A second crash after retries are exhausted fails safely instead of looping.
+    job2 = await _job(session, await _principal(make_workspace, make_member), max_retries=0)
+    job2.status, job2.started_at = JobStatus.RUNNING, datetime.now(UTC) - timedelta(hours=1)
+    await session.commit()
+    await run_job(job2.id, ok, {})
+    await session.refresh(job2)
+    assert (job2.status, job2.safe_error_code) == (JobStatus.FAILED, "worker_crashed")

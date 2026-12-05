@@ -75,8 +75,8 @@ def transition(job: Job, new_status: JobStatus) -> None:
             code="invalid_job_transition",
         )
     now = datetime.now(UTC)
-    if new_status == JobStatus.RUNNING and job.started_at is None:
-        job.started_at = now
+    if new_status == JobStatus.RUNNING:
+        job.started_at = now  # start of the current attempt (used to detect crashed workers)
     if new_status in TERMINAL_JOB_STATUSES:
         job.finished_at = now
         if new_status == JobStatus.SUCCEEDED:

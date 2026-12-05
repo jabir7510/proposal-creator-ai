@@ -17,6 +17,7 @@ import uuid
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from typing import Any
 
 import structlog
@@ -89,11 +90,43 @@ def _backoff(retry_count: int) -> float:
     return float(min(300, 2**retry_count * 5) + random.uniform(0, 3))  # noqa: S311
 
 
-async def run_job(job_id: uuid.UUID, handler: Handler, kwargs: dict[str, Any]) -> float | None:
-    """Executes one attempt. Returns a retry delay in seconds, or None when finished."""
+def _is_stale(job: Job, stale_after_seconds: int) -> bool:
+    started = job.started_at
+    return (
+        started is not None and (datetime.now(UTC) - started).total_seconds() > stale_after_seconds
+    )
+
+
+async def run_job(
+    job_id: uuid.UUID,
+    handler: Handler,
+    kwargs: dict[str, Any],
+    *,
+    stale_after_seconds: int = 600,
+) -> float | None:
+    """Executes one attempt. Returns a retry delay in seconds, or None when finished.
+
+    A job still `running` past `stale_after_seconds` belongs to a crashed worker (the broker
+    redelivers only after its visibility timeout): it counts as a failed attempt and is retried,
+    or failed when retries are exhausted. A fresh `running` job is owned by another worker.
+    """
     async with worker_sessionmaker() as sm:
         async with sm() as session:
             job = await session.get(Job, job_id, with_for_update=True)
+            if (
+                job is not None
+                and job.status == JobStatus.RUNNING
+                and _is_stale(job, stale_after_seconds)
+            ):
+                log.warning("job_recovered_after_crash", job_id=str(job_id))
+                transition(job, JobStatus.QUEUED)
+                job.retry_count += 1
+                if job.retry_count > job.max_retries:
+                    transition(job, JobStatus.FAILED)
+                    job.safe_error_code = "worker_crashed"
+                    job.safe_error_message = "Processing stopped unexpectedly"
+                    await session.commit()
+                    return None
             if (
                 job is None
                 or job.status in TERMINAL_JOB_STATUSES
@@ -155,7 +188,11 @@ def job_task(name: str, *, queue: str, soft_time_limit: int = 540) -> Callable[[
             max_retries=None,
         )
         def task(self: Any, /, job_id: str, **kwargs: Any) -> None:
-            delay = asyncio.run(run_job(uuid.UUID(job_id), handler, kwargs))
+            delay = asyncio.run(
+                run_job(
+                    uuid.UUID(job_id), handler, kwargs, stale_after_seconds=soft_time_limit + 60
+                )
+            )
             if delay is not None:
                 raise self.retry(countdown=delay, kwargs={"job_id": job_id, **kwargs})
 
