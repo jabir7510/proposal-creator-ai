@@ -1,6 +1,6 @@
 COMPOSE = docker compose
 
-.PHONY: env up down logs migrate migration-check test test-integration lint format typecheck worker
+.PHONY: seed env up down logs migrate migration-check test test-integration lint format typecheck worker
 
 env:
 	python3 scripts/init_env.py
@@ -41,3 +41,6 @@ typecheck:
 
 worker: env
 	cd backend && uv run celery -A app.workers.celery_app worker -Q crawl,ingestion,analysis,documents,email -c 1
+
+seed: env
+	cd backend && PYTHONPATH=. uv run python ../scripts/seed_demo.py

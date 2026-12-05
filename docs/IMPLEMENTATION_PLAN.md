@@ -11,7 +11,7 @@ A phase starts only after the previous exit proof passes (format, lint, types, m
 | Phase | Scope | Exit proof | Status |
 |---|---|---|---|
 | 0 | Tooling, settings, logs, Compose, health checks, CI | One command starts the stack; health checks pass | Done 2026-12-05 |
-| 1 | Auth, RBAC, workspaces, prospects, audit, chat intake, UI | RBAC and cross-workspace tests; query counts | Not started |
+| 1 | Auth, RBAC, workspaces, prospects, audit, chat intake, UI | RBAC and cross-workspace tests; query counts | Backend done; UI in progress |
 | 2 | Presigned uploads, validation, dedupe, scan hook | Unsafe files rejected with reasons | Not started |
 | 3 | SSRF-safe crawler, parsers, outbox, Celery, SSE | SSRF, provenance and restart tests | Not started |
 | 4 | Capability review, chunking, embeddings, Milvus hybrid search | Isolation tests; saved RAG evaluation | Not started |
@@ -46,3 +46,9 @@ A phase starts only after the previous exit proof passes (format, lint, types, m
 | Approved rate card | "Commercial estimate pending" |
 | Brand permission and official colours | Output labelled as demonstration |
 | Crawler contact address | Placeholder in user agent; set before crawling real sites |
+
+## Verification findings (docs/verification-2026-12-05.md)
+All eight findings and both minor items have regression tests and were re-probed over HTTP against
+the Compose API on 2026-12-05. Finding 5 (concurrent refresh) is handled in the frontend client.
+Finding 8: health latency during 15 concurrent logins fell from 22.9 ms to 9.7 ms; Argon2 now runs
+in threads, but still competes for CPU.

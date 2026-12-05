@@ -22,6 +22,10 @@ class Settings(BaseSettings):
     access_token_minutes: int = Field(30, ge=1, le=120)
     refresh_token_days: int = Field(7, ge=1, le=30)
     cors_origins: str = "http://localhost:5173"
+    # Used only by scripts/seed_demo.py.
+    demo_user_password: SecretStr = SecretStr("")
+    # Workspace that receives public chatbot leads; empty disables public intake.
+    public_intake_workspace_slug: str = ""
 
     database_url: SecretStr = SecretStr("postgresql+asyncpg://app:app@localhost:15432/proposal_ai")
     redis_url: SecretStr = SecretStr("redis://localhost:16379/0")

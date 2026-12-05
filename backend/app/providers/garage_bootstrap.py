@@ -54,10 +54,16 @@ def bootstrap(settings: Settings) -> None:
             _call(admin, "POST", "ApplyClusterLayout", json={"version": 1})
         keys = _call(admin, "GET", "ListKeys")
         if not any(k["id"] == access_key for k in keys):
-            body = {"accessKeyId": access_key, "secretAccessKey": secret_key, "name": "proposal-app"}
+            body = {
+                "accessKeyId": access_key,
+                "secretAccessKey": secret_key,
+                "name": "proposal-app",
+            }
             _call(admin, "POST", "ImportKey", json=body)
         existing = {
-            alias: b["id"] for b in _call(admin, "GET", "ListBuckets") for alias in b["globalAliases"]
+            alias: b["id"]
+            for b in _call(admin, "GET", "ListBuckets")
+            for alias in b["globalAliases"]
         }
         for name in buckets:
             bucket_id = existing.get(name)

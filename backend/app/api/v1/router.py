@@ -1,6 +1,7 @@
 from fastapi import APIRouter
 
-from app.api.v1 import health
+from app.api.v1 import admin_users, audit, auth, chat, health, prospects
 
 api_router = APIRouter(prefix="/api/v1")
-api_router.include_router(health.router)
+for module in (health, auth, prospects, chat, admin_users, audit):
+    api_router.include_router(module.router)

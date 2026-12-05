@@ -9,7 +9,11 @@ from app.core.config import Settings, get_settings
 from app.core.errors import register_error_handlers
 from app.db.session import get_engine
 from app.observability.logging import configure_logging
-from app.observability.middleware import HEADER, RequestContextMiddleware
+from app.observability.middleware import (
+    HEADER,
+    BodySizeLimitMiddleware,
+    RequestContextMiddleware,
+)
 
 
 @asynccontextmanager
@@ -45,7 +49,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         ],
         expose_headers=[HEADER, "ETag"],
     )
-    app.add_middleware(RequestContextMiddleware)
+    app.add_middleware(BodySizeLimitMiddleware)
+    app.add_middleware(RequestContextMiddleware)  # outermost: wraps every response
     register_error_handlers(app)
     app.include_router(api_router)
     return app

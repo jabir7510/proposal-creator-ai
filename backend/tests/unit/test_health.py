@@ -43,3 +43,11 @@ async def test_request_id_and_security_headers() -> None:
 def test_log_scrubbing() -> None:
     event = scrub(None, "info", {"smtp_password": "a", "refresh_token": "b", "path": "/x"})
     assert event == {"smtp_password": "[redacted]", "refresh_token": "[redacted]", "path": "/x"}
+
+
+async def test_unknown_route_and_method_use_envelope() -> None:
+    async for client in client_with({}):
+        missing = await client.get("/api/v1/nope")
+        wrong = await client.delete("/api/v1/health/live")
+        assert missing.status_code == 404 and missing.json()["error"]["code"] == "not_found"
+        assert wrong.status_code == 405 and wrong.json()["error"]["code"] == "method_not_allowed"

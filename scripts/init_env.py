@@ -18,7 +18,8 @@ def main() -> int:
     text = (ROOT / ".env.example").read_text()
     text = re.sub(r"__generate:hex(\d+)__", lambda m: secrets.token_hex(int(m[1])), text)
     password = re.search(r"^POSTGRES_PASSWORD=(.+)$", text, re.M)
-    assert password
+    if password is None:
+        raise SystemExit(".env.example is missing POSTGRES_PASSWORD")
     text = text.replace("${POSTGRES_PASSWORD}", password[1])
     with os.fdopen(os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as fh:
         fh.write(text)
