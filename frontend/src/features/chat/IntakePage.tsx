@@ -59,7 +59,9 @@ export default function IntakePage() {
         <h1>
           Talk to <span className="brand-a">A</span>Insurtech
         </h1>
-        <p className="muted small">Demonstration intake. Do not enter real client information.</p>
+        <p className="muted small">
+          Please do not share confidential or personal policy data in this chat.
+        </p>
         <div className="chat-log" aria-live="polite">
           {lines.map((l, i) => (
             <p key={i} className={`bubble ${l.from}`}>

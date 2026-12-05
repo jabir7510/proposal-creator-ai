@@ -23,7 +23,7 @@ class SourceText:
 
 @dataclass(frozen=True)
 class StructuredRequest:
-    task: str  # stable name, e.g. "analysis.requirements"; also selects the fake generator
+    task: str  # stable name, e.g. "analysis.requirements"
     prompt_version: str
     instructions: str  # trusted, application-authored
     sources: tuple[SourceText, ...] = ()
@@ -48,6 +48,8 @@ class AIProviderError(Exception):
 class AIProvider(Protocol):
     name: str
     embedding_dimensions: int
+    embedding_model: str  # cache and index key for embeddings
+    model_name: str  # recorded on analysis runs
 
     async def generate[T: BaseModel](
         self, request: StructuredRequest, schema: type[T]

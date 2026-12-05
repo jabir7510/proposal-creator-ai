@@ -6,11 +6,11 @@ production system.
 ## What is not verified
 | Area | Status | What closes it |
 |---|---|---|
-| AI quality | Only the deterministic **fake provider** has run. It matches text; it does not understand. All numbers in `docs/rag-evaluation-report.md` prove pipeline behaviour, not model quality. | Add `GEMINI_API_KEY`, set `AI_PROVIDER=gemini`, re-run `scripts/evaluate_rag.py` and review outputs with an AInsurtech SME. |
-| Gemini integration | `providers/ai/gemini.py` is written against the `google-genai` SDK but has never called the live API. | Same as above; expect prompt and schema tuning. |
-| Semantic retrieval | Fake embeddings are hashed bags of words. Synonyms and paraphrases are not matched. | Live `gemini-embedding-2` embeddings (3072 dimensions), then re-evaluate. |
+| AI quality | The app now runs only on live Gemini. Automated tests use a deterministic test double, so they prove pipeline behaviour; model quality must be judged on live runs. | Run `make eval` with `GEMINI_API_KEY` and review outputs with an AInsurtech SME. |
+| Gemini integration | Written against the `google-genai` SDK; first live runs may need prompt and schema tuning. | Live runs, then `make eval`. |
+| Semantic retrieval | Vectors indexed before the switch to Gemini were made by the test embedder and must be rebuilt. | `make reset-demo && make seed` after adding `GEMINI_API_KEY`. |
 | Capability fit | Catalogue records carry only what the public website states (names, categories), so most fit rows read "Requires confirmation". This is the required behaviour, not a bug. | An AInsurtech reviewer fills in verified features, integrations and exclusions per capability and approves them. |
-| Real email | Only Mailpit (local capture) has received mail. No Gmail or corporate SMTP. | Configure SMTP credentials in `.env` (never in code), keep `EMAIL_SEND_ENABLED` off until approved. |
+| Real email | Mailtrap sandbox (captures mail, delivers nothing) is configured. Real delivery is untested. | Set Gmail SMTP (`smtp.gmail.com:587`) with an app password in `.env`. |
 | OCR | Scanned PDFs are marked `ocr_required` and not indexed. There is no OCR engine. | Add Tesseract or a Gemini vision fallback, behind the same validation. |
 | Malware scanning | The ClamAV hook is tested only against a fake clamd; the default scanner is `none`. | `docker compose --profile scan up -d clamav` and `MALWARE_SCANNER=clamav`. |
 | PDF conversion test | The LibreOffice pytest is skipped on hosts without LibreOffice. Conversion is verified inside the documents worker image and by `make smoke`. | Run that test inside the documents image in CI. |

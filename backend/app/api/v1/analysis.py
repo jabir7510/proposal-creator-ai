@@ -33,12 +33,7 @@ Runner = Annotated[Principal, Depends(require(Permission.ANALYSIS_RUN))]
 
 
 def _run_out(run: AnalysisRun) -> AnalysisRunOut:
-    return AnalysisRunOut.model_validate(
-        {
-            **{c: getattr(run, c) for c in AnalysisRunOut.model_fields if c != "is_fake"},
-            "is_fake": run.provider == "fake",
-        }
-    )
+    return AnalysisRunOut.model_validate(run)
 
 
 def _requirement_out(r: Requirement) -> RequirementOut:

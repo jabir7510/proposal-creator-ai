@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
 """Create (or promote) an administrator for a workspace.
 
-    make create-admin EMAIL=you@example.com NAME="Your Name"
+    make create-admin EMAIL=you@example.com NAME="Your Name" PASSWORD='a-long-passphrase'
+    make create-admin EMAIL=you@example.com NAME="Your Name"      # asks for the password
 
 An admin holds every permission in the workspace (users, rate cards, capabilities, approval,
-sending, audit, metrics). The password is asked at a hidden prompt (twice) and never echoed or
-logged. For automation, set ADMIN_PASSWORD in the environment instead.
+sending, audit, metrics). The password comes from ADMIN_PASSWORD (the make target passes
+PASSWORD through it, never as a command-line argument) or a hidden prompt. It is never echoed or
+logged.
 
 - New email: the user is created with that password and made admin.
-- Existing user: made admin of the workspace; the password changes only with --reset-password.
+- Existing user: made admin of the workspace. A password given via PASSWORD/ADMIN_PASSWORD (or
+  --reset-password with the prompt) replaces the old one; otherwise the password is unchanged.
 """
 
 import argparse
@@ -32,7 +35,7 @@ MIN_PASSWORD = 12
 
 
 def read_password() -> str:
-    password = os.environ.get("ADMIN_PASSWORD")
+    password = os.environ.get("ADMIN_PASSWORD") or None
     if password is None:
         password = getpass.getpass("Password (12+ characters): ")
         if getpass.getpass("Repeat password: ") != password:
@@ -54,7 +57,7 @@ async def create_admin(
             raise SystemExit(f"Workspace {workspace_slug!r} not found (run `make seed` first)")
         user = await session.scalar(select(User).where(User.email == email))
         created = user is None
-        password_set = created or reset_password
+        password_set = created or reset_password or bool(os.environ.get("ADMIN_PASSWORD"))
         password_hash = await hash_password_async(read_password()) if password_set else None
         if user is None:
             user = User(id=uuid.uuid4(), email=email, full_name=name, password_hash=password_hash)

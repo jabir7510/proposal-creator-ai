@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { Navigate, useLocation } from "react-router";
+import { Link, Navigate, useLocation } from "react-router";
 import { z } from "zod";
 
 import { ApiError } from "../../api/client";
@@ -24,17 +24,38 @@ export default function LoginPage() {
   const error = login.error instanceof ApiError ? login.error : null;
   return (
     <div className="auth-page">
-      <form className="card auth-card" onSubmit={handleSubmit((v) => login.mutate(v))} noValidate>
-        <h1>
-          <span className="brand-a">A</span>Insurtech Proposal AI
-        </h1>
-        <p className="muted">Demonstration system — sign in with a demo account.</p>
+      <aside className="auth-story" aria-label="How proposals are built">
+        <p className="auth-brand">
+          <span className="brand-a">A</span>Insurtech <span>Proposal AI</span>
+        </p>
+        <h2>From a prospect's documents to an approved proposal.</h2>
+        <ol className="auth-steps">
+          {[
+            ["Collect", "RFPs, requirement sheets and the prospect's website"],
+            ["Analyse", "Requirements and capability fit, each with its source"],
+            ["Estimate", "Effort, timeline and price from your approved rate card"],
+            ["Propose", "A branded deck and PDF, revision by revision"],
+            ["Approve and send", "A second person signs off the exact email and PDF"],
+          ].map(([title, text]) => (
+            <li key={title}>
+              <strong>{title}</strong>
+              <span>{text}</span>
+            </li>
+          ))}
+        </ol>
+      </aside>
+      <form className="auth-card" onSubmit={handleSubmit((v) => login.mutate(v))} noValidate>
+        <h1>Sign in</h1>
+        <p className="muted">Use your workspace email and password.</p>
         <Field label="Email" error={formState.errors.email?.message}>
           <input type="email" autoComplete="username" {...register("email")} />
         </Field>
         <Field label="Password" error={formState.errors.password?.message}>
           <input type="password" autoComplete="current-password" {...register("password")} />
         </Field>
+        <Link className="auth-forgot" to="/forgot-password">
+          Forgot password?
+        </Link>
         {error && (
           <p role="alert" className="field-error">
             {error.status === 429 ? "Too many attempts. Wait a few minutes." : error.message}

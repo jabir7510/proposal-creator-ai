@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 import { login, PASSWORD, unique, users } from "./helpers";
 
-test("login rejects a wrong password, then signs in and shows the demo label", async ({ page }) => {
+test("login rejects a wrong password, then signs in to the requested page", async ({ page }) => {
   await page.goto("/leads");
   await expect(page).toHaveURL(/\/login$/); // protected route redirects
   await page.getByLabel("Email").fill(users.sales);
@@ -12,7 +12,8 @@ test("login rejects a wrong password, then signs in and shows the demo label", a
   await page.getByLabel("Password").fill(PASSWORD);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/leads$/); // returns to the page originally requested
-  await expect(page.getByText(/subject to AInsurtech review and approval/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Leads" })).toBeVisible();
+  await expect(page.getByText(/Demonstration system/)).toHaveCount(0);
 });
 
 test("sales creates, finds, edits a lead and manages contacts", async ({ page }) => {
@@ -151,4 +152,24 @@ test("public chat intake creates a lead only with consent", async ({ page, brows
   const row = sales.getByRole("row", { name: new RegExp(company) });
   await expect(row).toContainText("Chat");
   await expect(row).toContainText("Broking");
+});
+
+test("forgot password answers the same for any email and rejects a bad link", async ({ page }) => {
+  await page.goto("/login");
+  await page.getByRole("link", { name: "Forgot password?" }).click();
+  await page.getByLabel("Email").fill(`nobody-${Date.now()}@example.com`);
+  await page.getByRole("button", { name: "Send reset link" }).click();
+  await expect(page.getByRole("status")).toContainText("If an account exists for that email");
+
+  await page.goto("/reset-password");
+  await expect(page.getByRole("heading", { name: "Link incomplete" })).toBeVisible();
+  await page.goto(`/reset-password#token=${"x".repeat(43)}`);
+  await page.getByLabel("New password", { exact: true }).fill("short");
+  await page.getByLabel("Repeat new password").fill("other");
+  await page.getByRole("button", { name: "Save new password" }).click();
+  await expect(page.getByText("Use at least 12 characters")).toBeVisible();
+  await page.getByLabel("New password", { exact: true }).fill("a-long-new-passphrase-1");
+  await page.getByLabel("Repeat new password").fill("a-long-new-passphrase-1");
+  await page.getByRole("button", { name: "Save new password" }).click();
+  await expect(page.getByRole("alert")).toContainText("invalid or has expired");
 });

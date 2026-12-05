@@ -348,11 +348,6 @@ function Results({ prospectId, latest }: { prospectId: string; latest: AnalysisL
   const previous = latest.result_run_id && latest.result_run_id !== latest.run.id;
   return (
     <EvidenceProvider>
-      {latest.run.is_fake && (
-        <div className="warning-box" role="note">
-          Results from the offline fake AI provider prove pipeline behaviour, not model quality.
-        </div>
-      )}
       {previous && <p className="muted">Showing results from the most recent successful run.</p>}
       {profile && <ProfileSection profile={profile} labels={labels} />}
       <section aria-labelledby="req-h" className="analysis-section">

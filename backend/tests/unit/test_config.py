@@ -21,14 +21,18 @@ def test_safe_defaults() -> None:
 @pytest.mark.parametrize(
     "overrides",
     [
-        {"ai_provider": "gemini", "gemini_api_key": ""},
+        {
+            "app_env": "production",
+            "gemini_api_key": "",
+            "app_secret_key": STRONG,
+            "jwt_secret_key": STRONG,
+        },
         {"email_require_approval": False},
         {"cors_origins": "*"},
         {"estimation_contingency_low": "0.5", "estimation_contingency_base": "0.1"},
         {"app_env": "production", "app_secret_key": STRONG, "jwt_secret_key": STRONG},
         {
             "app_env": "production",
-            "ai_provider": "gemini",
             "gemini_api_key": "k",
             "app_secret_key": "change-me",
             "jwt_secret_key": STRONG,

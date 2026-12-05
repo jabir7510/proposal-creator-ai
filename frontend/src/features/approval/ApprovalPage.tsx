@@ -5,6 +5,7 @@ import { useParams } from "react-router";
 import { ApiError } from "../../api/client";
 import { Empty, ErrorState, Field, Skeleton, formatDate } from "../../components/ui";
 import { useJobProgress } from "../../hooks/useJobProgress";
+import { WorkflowSteps } from "../guide/WorkflowSteps";
 import { useCan, useSession } from "../auth/session";
 import {
   type ApprovalEvent,
@@ -71,6 +72,14 @@ function Approval({ proposalId, data }: { proposalId: string; data: ApprovalView
   const { proposal, revision, binding, email } = data;
   return (
     <section className="t5-approval">
+      <nav aria-label="Lead workflow">
+        <WorkflowSteps
+          leadId={proposal.prospect_id}
+          status={proposal.status === "sent" ? "proposal_sent" : "proposal_in_progress"}
+          current="approval"
+          proposalId={proposalId}
+        />
+      </nav>
       <div className="page-head">
         <h1>Approval and sending</h1>
         <Status value={proposal.status} />

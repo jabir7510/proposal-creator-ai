@@ -14,13 +14,13 @@ from app.core.permissions import Role
 from app.core.principal import Principal
 from app.models.jobs import Job, JobStatus, OutboxEvent
 from app.providers.ai.base import EmbedKind, StructuredRequest
-from app.providers.ai.fake import FakeAIProvider, register_fake
 from app.providers.storage import Keys, get_storage, safe_filename
 from app.schemas.jobs import JobAccepted
 from app.services import jobs as job_service
 from app.services.idempotency import run_idempotent
 from app.services.outbox import publish_pending
 from app.workers.base import JobContext, PermanentJobError, TransientJobError, run_job
+from tests.fakes import FakeAIProvider, register_fake
 from tests.integration.conftest import MakeMember, MakeWorkspace
 
 

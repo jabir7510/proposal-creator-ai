@@ -73,7 +73,6 @@ class AnalysisRunOut(Schema):
     job_id: uuid.UUID | None
     status: AnalysisRunStatus
     provider: str
-    is_fake: bool
     model: str
     prompt_versions: dict[str, str]
     input_tokens: int

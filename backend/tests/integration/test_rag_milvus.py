@@ -278,6 +278,8 @@ class CountingProvider:
         self.inner = get_ai_provider()
         self.name = self.inner.name
         self.embedding_dimensions = self.inner.embedding_dimensions
+        self.embedding_model = self.inner.embedding_model
+        self.model_name = self.inner.model_name
         self.calls = 0
         self.texts = 0
 

@@ -204,7 +204,7 @@ async def test_results_requirements_and_evidence(
         latest = await client.get(f"/api/v1/prospects/{prospect.id}/analysis/latest", headers=h)
         assert latest.status_code == 200
         assert query_counter.count <= 6, query_counter.count
-        assert latest.json()["run"]["is_fake"] is True
+        assert latest.json()["run"]["provider"] == "fake"
         query_counter.count = 0
         page = await client.get(f"/api/v1/prospects/{prospect.id}/requirements", headers=h)
         assert query_counter.count <= 7, query_counter.count

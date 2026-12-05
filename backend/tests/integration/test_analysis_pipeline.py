@@ -27,7 +27,7 @@ from app.providers.ai.base import AIProviderError, StructuredRequest, Usage
 from app.services import analysis_read
 from app.services import jobs as job_service
 from app.services.analysis_pipeline import AnalysisPipeline
-from app.services.analysis_stages import FAKE_LABEL, REQUIREMENTS_TASK, SOLUTION_TASK
+from app.services.analysis_stages import REQUIREMENTS_TASK, SOLUTION_TASK
 from app.workers import tasks_analysis
 from app.workers.base import run_job
 from tests.integration.conftest import MakeWorkspace
@@ -61,6 +61,8 @@ class RecordingProvider:
         self.inner = get_ai_provider()
         self.name = self.inner.name
         self.embedding_dimensions = self.inner.embedding_dimensions
+        self.embedding_model = self.inner.embedding_model
+        self.model_name = self.inner.model_name
         self.requests: list[StructuredRequest] = []
         self.bogus_ids = bogus_ids
         self.fail = fail
@@ -148,7 +150,6 @@ async def test_pipeline_is_source_backed_deterministic_and_catalogue_safe(
     # Unsupported claims are never presented as evidence.
     for claim in summary.executive_summary + summary.solution_overview + summary.understanding:
         assert claim.basis != "evidence" or claim.evidence
-    assert summary.assumptions[0] == FAKE_LABEL
 
     # Stated vs inferred: "must" sentences are stated; others are inferred with a question.
     stated = [q for q in r["reqs"] if not q.is_inferred]

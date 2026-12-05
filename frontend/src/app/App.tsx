@@ -9,6 +9,12 @@ import { signOutLocally, useCan, useSession } from "../features/auth/session";
 import { Layout } from "./Layout";
 
 const LoginPage = lazy(() => import("../features/auth/LoginPage"));
+const ForgotPasswordPage = lazy(() =>
+  import("../features/auth/PasswordResetPages").then((m) => ({ default: m.ForgotPasswordPage })),
+);
+const ResetPasswordPage = lazy(() =>
+  import("../features/auth/PasswordResetPages").then((m) => ({ default: m.ResetPasswordPage })),
+);
 const DashboardPage = lazy(() => import("../features/dashboard/DashboardPage"));
 const LeadsPage = lazy(() => import("../features/leads/LeadsPage"));
 const NewLeadPage = lazy(() => import("../features/leads/NewLeadPage"));
@@ -22,6 +28,7 @@ const EstimateTab = lazy(() => import("../features/estimate/EstimateTab"));
 const ProposalTab = lazy(() => import("../features/proposal/ProposalTab"));
 const ApprovalPage = lazy(() => import("../features/approval/ApprovalPage"));
 const CapabilitiesPage = lazy(() => import("../features/catalog/CapabilitiesPage"));
+const GuidePage = lazy(() => import("../features/guide/GuidePage"));
 const RateCardsPage = lazy(() => import("../features/ratecards/RateCardsPage"));
 
 function RequireAuth() {
@@ -51,6 +58,8 @@ const router = createBrowserRouter([
     element: <Public />,
     children: [
       { path: "/login", element: <LoginPage /> },
+      { path: "/forgot-password", element: <ForgotPasswordPage /> },
+      { path: "/reset-password", element: <ResetPasswordPage /> },
       { path: "/intake", element: <IntakePage /> },
     ],
   },
@@ -76,6 +85,7 @@ const router = createBrowserRouter([
           },
           { path: "/proposals/:proposalId/approval", element: <ApprovalPage /> },
           { path: "/admin/capabilities", element: <CapabilitiesPage /> },
+          { path: "/guide", element: <GuidePage /> },
           {
             element: <RequireAdmin />,
             children: [

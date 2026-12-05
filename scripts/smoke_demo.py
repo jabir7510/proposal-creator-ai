@@ -5,8 +5,8 @@
 
 Creates a new fictional lead, uploads the synthetic RFP PDF, requirements XLSX, the
 prompt-injection briefing and a file that must be rejected, then runs analysis, estimation,
-proposal authoring, rendering, approval by a second person and the email send to Mailpit.
-Results come from the fake AI provider: they prove pipeline behaviour, not model quality.
+proposal authoring, rendering, approval by a second person and the email send through the
+configured SMTP server (Mailtrap sandbox for testing). Uses the live Gemini provider.
 """
 
 import asyncio
@@ -22,7 +22,6 @@ import httpx
 from app.core.config import get_settings
 
 API = "http://127.0.0.1:8000/api/v1"
-MAILPIT = "http://127.0.0.1:18025/api/v1"
 DEMO = Path(__file__).resolve().parents[1] / "assets" / "demo"
 TERMINAL = {"succeeded", "failed", "cancelled"}
 
@@ -137,7 +136,7 @@ async def main() -> int:
         )
         await s.wait_idle(lead, sales)
 
-        print("3. Analysis (fake provider)")
+        print("3. Analysis")
         run_job = await s.call(
             "POST",
             f"/prospects/{lead}/analysis-runs",
@@ -224,10 +223,9 @@ async def main() -> int:
         check(again["job_id"] == sent["job_id"], "repeated send replays the same job")
         job = await s.wait_job(sent["job_id"], approver)
         check(job["status"] == "succeeded", f"send {job['status']} {job['safe_error_code']}")
-        found = (
-            await client.get(f"{MAILPIT}/search", params={"query": f'subject:"{subject}"'})
-        ).json()
-        check(found.get("messages_count", 0) == 1, "exactly one message in Mailpit")
+        deliveries = await s.call("GET", f"/proposals/{pid}/email-deliveries", approver, 200)
+        sent_rows = [d for d in deliveries["items"] if d["status"] == "sent"]
+        check(len(sent_rows) == 1, "exactly one delivery sent (check the Mailtrap inbox)")
         lead_after = await s.call("GET", f"/prospects/{lead}", sales, 200)
         check(lead_after["status"] == "proposal_sent", f"lead status {lead_after['status']}")
 

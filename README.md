@@ -8,7 +8,7 @@ Plan: [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md) · Decisions:
 
 ## Stack
 React + TypeScript (Vite) frontend; Python FastAPI API and Celery workers; PostgreSQL; Redis;
-Garage (S3) for files; Milvus for vectors; Mailpit captures email locally.
+Garage (S3) for files; Milvus for vectors; Gemini for analysis and embeddings; SMTP (Mailtrap sandbox for testing, Gmail for real delivery) for email.
 
 ## Requirements
 Docker with Compose, Python 3.12 with `uv`, Node 22 with `pnpm` (only for building the frontend).
@@ -22,7 +22,6 @@ make up        # creates .env with random local secrets, builds, starts, waits f
 |---|---|
 | Web app | http://localhost:5173 |
 | API docs | http://localhost:8000/api/docs |
-| Captured email | http://localhost:18025 |
 
 Host ports are shifted (Postgres 15432, Redis 16379, Garage 13900) to avoid clashing with
 other local projects. All ports bind to 127.0.0.1 only.
@@ -41,23 +40,22 @@ your local `.env`.
 
 Public lead chat: http://localhost:5173/intake
 
-Create your own administrator (all permissions in the workspace). The password is asked at a
-hidden prompt:
+Create your own administrator (all permissions in the workspace):
 ```bash
-make create-admin EMAIL=you@example.com NAME="Your Name"
+make create-admin EMAIL=you@example.com NAME="Your Name" PASSWORD='at-least-12-characters'
 ```
-Run it again for an existing user to make them admin; add `--reset-password` (direct script call)
-to change their password.
+Leave out `PASSWORD` to be asked at a hidden prompt. Running it again for an existing user makes
+them admin and, if `PASSWORD` is given, sets the new password. Users can also reset a forgotten
+password from the sign-in page; the link is emailed and expires after 30 minutes.
 
 ## Demo
 ```bash
 make seed      # users, rate card, approved public capability records, a fictional lead
-make smoke     # drives the whole flow over HTTP: upload -> analysis -> estimate -> PPTX/PDF -> approval -> Mailpit
+make smoke     # drives the whole flow over HTTP: upload -> analysis -> estimate -> PPTX/PDF -> approval -> email (Mailtrap)
 make reset-demo && make seed   # start the demo workspace again (deletes only that workspace)
 ```
 Walkthrough: [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md). Limits of this build:
-[`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md). Results come from the **fake AI
-provider** and prove pipeline behaviour, not model quality.
+[`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md). Analysis uses the live Gemini model, so each run spends API credits.
 
 ## Run the API and web app in your own terminals
 The databases, storage and workers stay in Docker; free ports 8000 and 5173 first.
@@ -76,7 +74,7 @@ React (Vite) --/api--> FastAPI (api -> services -> repositories/providers; pure 
                           ^                                                 crawl | ingestion |
                           +------------- progress, results ----------------  analysis | documents | email
 Garage S3: uploads, extracted JSON, artefacts     Milvus: dense + BM25 hybrid, RRF
-Mailpit: local mail capture                       AI provider: fake (local/test) or Gemini
+SMTP: Mailtrap sandbox / Gmail                    AI provider: Gemini
 ```
 | Phase | What it does | Key modules |
 |---|---|---|
@@ -103,9 +101,8 @@ docs/          adr  DEMO_SCRIPT  KNOWN_LIMITATIONS  IMPLEMENTATION_PLAN  rag-eva
 
 ## Configuration
 All settings are read in `backend/app/core/config.py`; `.env.example` lists them with safe
-defaults. Notable: `AI_PROVIDER` (`fake` | `gemini`, Gemini needs `GEMINI_API_KEY`),
-`EMAIL_SEND_ENABLED` (off by default; the local demo enables it because mail only goes to
-Mailpit), `UPLOAD_MAX_BYTES`, `MALWARE_SCANNER`, `PROSPECT_AI_TOKEN_BUDGET`, `ESTIMATION_HOLIDAYS`.
+defaults. Notable: `GEMINI_API_KEY` (required),
+`EMAIL_SEND_ENABLED` (off by default), `SMTP_*` (Mailtrap sandbox or Gmail app password), `UPLOAD_MAX_BYTES`, `MALWARE_SCANNER`, `PROSPECT_AI_TOKEN_BUDGET`, `ESTIMATION_HOLIDAYS`.
 Secrets live only in the git-ignored `.env`.
 
 ## Develop

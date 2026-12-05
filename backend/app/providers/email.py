@@ -4,8 +4,8 @@ Sending is split into `connect()` and `send()` so the caller can persist `sendin
 connection exists: a failure to connect is provably "not sent" and may be retried, while a failure
 after the message was handed over has an unknown outcome and must go to human review.
 
-Credentials are optional: local Mailpit (localhost:11025) accepts unauthenticated mail. Nothing
-here logs credentials, message bodies or full recipient addresses.
+Works with any STARTTLS/SSL server (Mailtrap sandbox for testing, Gmail with an app password for
+real delivery). Nothing here logs credentials, message bodies or full recipient addresses.
 """
 
 import asyncio
@@ -49,8 +49,8 @@ class OutgoingEmail:
     recipient: str
     subject: str
     body: str
-    attachment_name: str
-    attachment: bytes
+    attachment_name: str = ""
+    attachment: bytes | None = None
 
 
 def mask_email(address: str) -> str:
@@ -69,9 +69,10 @@ def build_message(settings: Settings, email: OutgoingEmail) -> EmailMessage:
     message["Message-ID"] = email.message_id
     message["Date"] = formatdate(usegmt=True)
     message.set_content(email.body)
-    message.add_attachment(
-        email.attachment, maintype="application", subtype="pdf", filename=email.attachment_name
-    )
+    if email.attachment is not None:
+        message.add_attachment(
+            email.attachment, maintype="application", subtype="pdf", filename=email.attachment_name
+        )
     return message
 
 

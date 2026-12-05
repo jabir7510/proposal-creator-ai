@@ -1,5 +1,7 @@
-"""Deterministic offline provider for local and test use. Output derives from input hashes, so
-runs are repeatable. Results prove pipeline behaviour, not model quality.
+"""Deterministic AI provider for tests only (never shipped with the app).
+
+Output derives from input hashes, so runs are repeatable. Results prove pipeline behaviour,
+not model quality.
 
 Each structured task registers a generator:
 
@@ -45,6 +47,8 @@ def hashed_embedding(text: str, dimensions: int) -> list[float]:
 
 class FakeAIProvider:
     name = "fake"
+    embedding_model = "fake-hashed-v1"
+    model_name = "fake-deterministic-v1"
 
     def __init__(self, dimensions: int) -> None:
         self.embedding_dimensions = dimensions

@@ -86,6 +86,7 @@ async def test_approved_email_is_sent_once_with_the_approved_pdf(
     assert (await _proposal(session, team)).status == ProposalStatus.SENT
     assert (await _job(session, job_id)).status == JobStatus.SUCCEEDED
     [message] = fake_smtp.sent
+    assert message.attachment is not None
     assert message.recipient == DRAFT["recipient_email"] and message.subject == DRAFT["subject"]
     assert hashlib.sha256(message.attachment).hexdigest() == team.proposal.pdf_sha256
     assert message.attachment_name.endswith("-r1.pdf")

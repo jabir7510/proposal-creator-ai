@@ -85,13 +85,6 @@ h2 {
   gap: 0.75rem;
   align-items: center;
 }
-.demo-banner {
-  margin: 0;
-  padding: 0.35rem 1.5rem;
-  background: #fff4e5;
-  font-size: 0.85rem;
-  color: #8a4b00;
-}
 .content {
   padding: 1.5rem;
   max-width: 1100px;
@@ -546,6 +539,7 @@ textarea {
   border-radius: 4px;
   max-height: 40vh;
   overflow-y: auto;
+}
 /* --- T3 estimation --- */
 .pending-banner {
   border: 2px solid var(--orange);
@@ -781,6 +775,7 @@ button.link {
 }
 .t4-proposal tr[aria-current="true"] {
   background: var(--surface);
+}
 /* --- T5: approval and email (phase 8) --- */
 .t5-grid {
   display: grid;
@@ -867,6 +862,7 @@ button.link {
 }
 .t5-history {
   margin-top: 1rem;
+}
 /* ---- T1: documents and website crawl ---- */
 .t1-documents .card {
   margin-bottom: 1rem;
@@ -956,4 +952,719 @@ button.link {
 }
 
 /* Phase 9: manual resolution of an uncertain email outcome */
-.t5-resolve { display: flex; gap: 0.5rem; align-items: end; flex-wrap: wrap; margin: 0.5rem 0 1rem; }
+.t5-resolve {
+  display: flex;
+  gap: 0.5rem;
+  align-items: end;
+  flex-wrap: wrap;
+  margin: 0.5rem 0 1rem;
+}
+
+/* Guide: "i" button, workflow steps, guide page */
+.content {
+  position: relative;
+}
+.page-help {
+  position: absolute;
+  top: 0.9rem;
+  right: 1rem;
+  z-index: 20;
+}
+.guide-info {
+  position: relative;
+  display: inline-block;
+}
+.guide-i {
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 50%;
+  border: 2px solid var(--blue);
+  background: #fff;
+  color: var(--blue);
+  font:
+    italic 700 1rem Georgia,
+    serif;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+.guide-i:hover,
+.guide-i[aria-expanded="true"] {
+  background: var(--blue);
+  color: #fff;
+}
+.guide-i:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 2px;
+}
+.guide-i-inline {
+  width: 1.3rem;
+  height: 1.3rem;
+  font-size: 0.8rem;
+  border-width: 1.5px;
+  vertical-align: middle;
+}
+.guide-panel {
+  position: absolute;
+  right: 0;
+  top: 2.4rem;
+  width: min(26rem, 90vw);
+  background: #fff;
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--orange);
+  border-radius: var(--radius);
+  box-shadow: 0 12px 32px rgb(16 24 40 / 0.18);
+  padding: 1rem 1.1rem;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  text-align: left;
+}
+.guide-panel:focus {
+  outline: none;
+}
+.guide-panel h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1.05rem;
+  color: var(--blue-dark);
+}
+.guide-panel ol,
+.guide-card ol {
+  margin: 0.2rem 0 0.6rem;
+  padding-left: 1.2rem;
+}
+.guide-label {
+  margin: 0.6rem 0 0.1rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.guide-safety {
+  background: #fff6ec;
+  border-left: 3px solid var(--orange);
+  padding: 0.4rem 0.6rem;
+  margin: 0.6rem 0;
+}
+.guide-next {
+  color: var(--blue-dark);
+  margin: 0.4rem 0 0;
+}
+.guide-foot {
+  display: flex;
+  justify-content: space-between;
+  margin: 0.8rem 0 0;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--border);
+}
+
+.workflow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  list-style: none;
+  padding: 0;
+  margin: 0.4rem 0 1.25rem;
+  counter-reset: none;
+}
+.workflow li {
+  display: flex;
+  align-items: center;
+}
+.workflow li + li::before {
+  content: "";
+  width: 1.2rem;
+  height: 2px;
+  background: var(--border);
+  margin-right: 0.35rem;
+}
+.workflow li.wf-done + li::before {
+  background: var(--blue);
+}
+.workflow a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.75rem 0.35rem 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  text-decoration: none;
+  color: var(--text);
+  background: #fff;
+}
+.workflow a:hover {
+  border-color: var(--blue);
+}
+.wf-num {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  background: var(--surface);
+  color: var(--muted);
+}
+.wf-done .wf-num {
+  background: var(--blue);
+  color: #fff;
+}
+.wf-current a {
+  border: 2px solid var(--orange);
+  font-weight: 600;
+}
+.wf-current .wf-num {
+  background: var(--orange);
+  color: #fff;
+}
+
+.guide-page {
+  max-width: 60rem;
+}
+.guide-flow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0 1.5rem;
+}
+.guide-flow li {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 0.8rem;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.guide-flow li + li::before {
+  content: "→";
+  color: var(--orange);
+  font-weight: 700;
+  margin-right: 0.3rem;
+}
+.guide-flow .wf-num {
+  background: var(--blue);
+  color: #fff;
+}
+.guide-roles {
+  border-collapse: collapse;
+  margin-bottom: 1rem;
+}
+.guide-roles th,
+.guide-roles td {
+  text-align: left;
+  padding: 0.45rem 0.8rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+.guide-card {
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--blue);
+  border-radius: var(--radius);
+  padding: 0.8rem 1rem;
+  margin: 0 0 1rem;
+  scroll-margin-top: 1rem;
+}
+.guide-card h3 {
+  margin: 0 0 0.3rem;
+  color: var(--blue-dark);
+}
+@media print {
+  .page-help,
+  .topbar nav {
+    display: none;
+  }
+}
+
+/* ======================================================================================
+   Design layer: navy sidebar shell, IBM Plex Sans, blue for actions, orange only for
+   "current step / needs attention". Declared last so it refines the feature styles above.
+   ====================================================================================== */
+:root {
+  --ink: #13233b;
+  --ink-2: #1d3352;
+  --blue: #2f78c8;
+  --blue-dark: #235f9f;
+  --blue-tint: #eaf2fb;
+  --orange: #f28c20;
+  --orange-tint: #fff4e8;
+  --text: #1b2738;
+  --muted: #5f6c80;
+  --surface: #f5f7fa;
+  --border: #dde3ec;
+  --success: #1d7f55;
+  --danger: #b42318;
+  --radius: 6px;
+  --radius-lg: 10px;
+  font-family: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--surface);
+  -webkit-font-smoothing: antialiased;
+}
+body {
+  background: var(--surface);
+}
+h1 {
+  font-size: 1.6rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+h2 {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+h3 {
+  font-weight: 600;
+}
+table,
+.stat-value,
+.num,
+td {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Shell */
+.shell {
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  min-height: 100vh;
+}
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  padding: 1.4rem 0.9rem 1.1rem;
+  background: var(--ink);
+  color: #c9d4e4;
+}
+.sidebar .brand {
+  color: #fff;
+  font-size: 1.05rem;
+  font-weight: 600;
+  padding: 0 0.6rem;
+}
+.sidebar .brand-sub {
+  display: block;
+  color: #8fa2bd;
+  font-weight: 400;
+  font-size: 0.85rem;
+}
+.sidebar nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+.sidebar nav a {
+  color: #c9d4e4;
+  text-decoration: none;
+  padding: 0.55rem 0.7rem;
+  border-radius: var(--radius);
+  border-left: 3px solid transparent;
+  font-weight: 500;
+}
+.sidebar nav a:hover {
+  background: var(--ink-2);
+  color: #fff;
+}
+.sidebar nav a.active {
+  background: var(--ink-2);
+  color: #fff;
+  border-left-color: var(--orange);
+}
+.sidebar .user {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.15rem 0.6rem;
+  align-items: center;
+  padding: 0.9rem 0.6rem 0;
+  border-top: 1px solid var(--ink-2);
+  font-size: 0.88rem;
+}
+.avatar {
+  grid-row: span 2;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 50%;
+  background: var(--blue);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+}
+.user-name {
+  color: #fff;
+  line-height: 1.25;
+}
+.user-role {
+  display: block;
+  color: #8fa2bd;
+  font-size: 0.8rem;
+  text-transform: capitalize;
+}
+.sidebar .user button.link {
+  color: #8fa2bd;
+  justify-self: start;
+  font-size: 0.85rem;
+}
+.sidebar .user button.link:hover {
+  color: #fff;
+}
+.content {
+  max-width: 1180px;
+  width: 100%;
+  margin: 0;
+  padding: 2rem 2.5rem 4rem;
+}
+.page-help {
+  top: 1.6rem;
+  right: 2.5rem;
+}
+
+/* Surfaces */
+.card {
+  border-radius: var(--radius-lg);
+  border-color: var(--border);
+  background: #fff;
+}
+.table {
+  background: #fff;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.table th {
+  background: #fafbfd;
+  color: var(--muted);
+  font-weight: 500;
+  font-size: 0.85rem;
+  text-align: left;
+}
+.table th,
+.table td {
+  padding: 0.7rem 0.9rem;
+  border-bottom: 1px solid var(--border);
+}
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.table tbody tr:hover {
+  background: #fafcff;
+}
+
+/* Controls */
+button,
+.button {
+  border-radius: var(--radius);
+  font-weight: 500;
+  transition:
+    background-color 0.12s,
+    border-color 0.12s;
+}
+button:hover:not(:disabled),
+.button:hover {
+  border-color: #b9c6d8;
+}
+.primary {
+  background: var(--blue);
+  border-color: var(--blue);
+}
+.primary:hover:not(:disabled) {
+  background: var(--blue-dark);
+  border-color: var(--blue-dark);
+}
+input,
+select,
+textarea {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: #fff;
+  padding: 0.5rem 0.65rem;
+}
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px var(--blue-tint);
+  outline: none;
+}
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+.field > span:first-child {
+  font-weight: 500;
+  font-size: 0.88rem;
+}
+
+/* Status badges: colour carries state */
+.badge {
+  border-radius: 999px;
+  font-weight: 500;
+  font-size: 0.78rem;
+  padding: 0.12rem 0.6rem;
+}
+
+/* Dashboard numbers */
+.stat {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+.stat-value {
+  font-size: 1.7rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* Workflow track: the one bold element */
+.workflow {
+  gap: 0;
+  margin: 0.6rem 0 1.75rem;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 0.35rem;
+}
+.workflow li {
+  flex: 1;
+}
+.workflow li + li::before {
+  width: 0.9rem;
+  margin: 0;
+}
+.workflow a {
+  width: 100%;
+  border: 0;
+  border-radius: var(--radius);
+  padding: 0.5rem 0.6rem;
+  background: transparent;
+  font-weight: 500;
+}
+.workflow a:hover {
+  background: var(--surface);
+}
+.wf-done a {
+  color: var(--ink);
+}
+.wf-current a {
+  background: var(--orange-tint);
+  border: 0;
+  box-shadow: inset 0 -3px 0 var(--orange);
+}
+
+/* Sign-in */
+.auth-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  min-height: 100vh;
+  padding: 0;
+  background: #fff;
+}
+.auth-story {
+  background: var(--ink);
+  color: #c9d4e4;
+  padding: 3.5rem 4rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.auth-brand {
+  color: #fff;
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 0 0 2.5rem;
+}
+.auth-brand span:last-child {
+  color: #8fa2bd;
+  font-weight: 400;
+}
+.auth-story h2 {
+  color: #fff;
+  font-size: 1.9rem;
+  line-height: 1.25;
+  font-weight: 500;
+  max-width: 22ch;
+  margin: 0 0 2.25rem;
+}
+.auth-steps {
+  list-style: none;
+  counter-reset: step;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 1.1rem;
+  max-width: 34rem;
+}
+.auth-steps li {
+  counter-increment: step;
+  display: grid;
+  grid-template-columns: 2.1rem 1fr;
+  column-gap: 0.9rem;
+}
+.auth-steps li::before {
+  content: counter(step);
+  grid-row: span 2;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 50%;
+  border: 1.5px solid #3d5778;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 500;
+}
+.auth-steps li:last-child::before {
+  border-color: var(--orange);
+  color: var(--orange);
+}
+.auth-steps strong {
+  color: #fff;
+  font-weight: 500;
+}
+.auth-steps span {
+  font-size: 0.92rem;
+}
+.auth-card {
+  align-self: center;
+  justify-self: center;
+  width: min(24rem, 100% - 3rem);
+  display: grid;
+  gap: 0.4rem;
+  border: 0;
+  background: transparent;
+}
+.auth-card h1 {
+  margin: 0;
+}
+.auth-card .muted {
+  margin: 0 0 1rem;
+}
+.auth-card button.primary {
+  margin-top: 0.75rem;
+  padding: 0.65rem;
+}
+
+@media (max-width: 900px) {
+  .shell {
+    grid-template-columns: 1fr;
+  }
+  .sidebar {
+    position: static;
+    height: auto;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+  }
+  .sidebar nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .sidebar nav a {
+    border-left: 0;
+    border-bottom: 3px solid transparent;
+  }
+  .sidebar nav a.active {
+    border-bottom-color: var(--orange);
+  }
+  .sidebar .user {
+    border-top: 0;
+    padding: 0;
+  }
+  .content {
+    padding: 1.25rem 1rem 3rem;
+  }
+  .page-help {
+    right: 1rem;
+    top: 1rem;
+  }
+  .auth-page {
+    grid-template-columns: 1fr;
+  }
+  .auth-story {
+    padding: 2rem 1.5rem;
+  }
+  .auth-card {
+    padding: 2rem 0;
+  }
+  .workflow li {
+    flex: 0 0 auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+.workflow li + li::before {
+  display: none;
+}
+.workflow li {
+  flex: 1 1 auto;
+}
+.workflow li + li {
+  border-left: 1px solid var(--border);
+}
+.workflow a {
+  white-space: nowrap;
+  justify-content: center;
+}
+.auth-page {
+  place-items: stretch;
+}
+.auth-story {
+  min-height: 100vh;
+}
+@media (max-width: 900px) {
+  .auth-story {
+    min-height: 0;
+  }
+}
+.auth-page-single {
+  grid-template-columns: 1fr;
+  place-items: center;
+  background: var(--surface);
+}
+.auth-page-single .auth-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 2rem;
+  gap: 0.75rem;
+}
+.auth-form {
+  display: grid;
+  gap: 0.5rem;
+}
+.auth-form .muted {
+  margin: 0 0 0.75rem;
+}
+.auth-brand-dark {
+  font-weight: 600;
+  margin: 0 0 1rem;
+  color: var(--ink);
+}
+.auth-brand-dark span:last-child {
+  color: var(--muted);
+  font-weight: 400;
+}
+.auth-forgot {
+  justify-self: end;
+  font-size: 0.88rem;
+}

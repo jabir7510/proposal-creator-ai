@@ -40,6 +40,8 @@ class GeminiProvider:
         )
         self._settings = settings
         self.embedding_dimensions = settings.gemini_embedding_dimensions
+        self.embedding_model = settings.gemini_embedding_model
+        self.model_name = f"{settings.gemini_analysis_model}/{settings.gemini_reasoning_model}"
         self._semaphore = asyncio.Semaphore(settings.gemini_max_concurrency)
 
     async def _call(self, fn: Any, *args: Any, **kwargs: Any) -> Any:

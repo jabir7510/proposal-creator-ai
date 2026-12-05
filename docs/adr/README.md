@@ -14,3 +14,5 @@
 - [0012: Deterministic PPTX and PDF rendering](0012-rendering.md)
 - [0013: Estimate versions and rate-card lifecycle](0013-estimate-versions-rate-cards.md)
 - [0014: Observability for the demo](0014-observability.md)
+- [0015: Live providers only](0015-live-providers-only.md)
+- [0016: Self-service password reset](0016-password-reset.md)

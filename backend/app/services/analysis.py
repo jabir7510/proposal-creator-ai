@@ -35,10 +35,7 @@ ACTIVE = (AnalysisRunStatus.QUEUED, AnalysisRunStatus.RUNNING)
 
 
 def _model_name() -> str:
-    settings = get_settings()
-    if get_ai_provider().name == "fake":
-        return "fake-deterministic-v1"
-    return f"{settings.gemini_analysis_model}/{settings.gemini_reasoning_model}"
+    return get_ai_provider().model_name
 
 
 async def prospect_tokens_used(

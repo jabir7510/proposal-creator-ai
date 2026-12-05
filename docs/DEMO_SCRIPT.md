@@ -1,8 +1,7 @@
 # Demo script (about 15 minutes)
 
-> Demonstration proposal - subject to AInsurtech review and approval. All companies, people and
-> documents are fictional. Results come from the **fake AI provider**: they prove that the pipeline,
-> citations, isolation and approvals work, **not** the quality of a language model.
+> All companies, people and documents in the walkthrough are fictional. Analysis runs on the live
+> Gemini model; email goes through the configured SMTP server (Mailtrap sandbox while testing).
 
 ## 0. Prepare (once, before the audience arrives)
 ```bash
@@ -10,7 +9,7 @@ make up            # build and start the stack; waits for health checks
 make seed          # users, rate card, approved public capability records, demo lead
 make smoke         # optional: drives the whole flow over HTTP and checks every step
 ```
-Open http://localhost:5173 and keep http://localhost:18025 (Mailpit) open in a second tab.
+Open http://localhost:5173 and keep your Mailtrap inbox (https://mailtrap.io/inboxes) open in a second tab.
 The password for every demo user is `DEMO_USER_PASSWORD` in your local `.env`.
 Demo files are in `assets/demo/`.
 
@@ -71,7 +70,7 @@ To start again from nothing: `make reset-demo && make seed` (deletes only the de
 3. Sign in as **approver@ainsurtech-demo.example.com**, open the proposal's approval page.
    The binding shows the exact revision hash, PDF checksum, recipient and subject. **Approve**.
 4. **Send email**. The confirmation repeats the exact recipient and subject. Status moves to *Sent*.
-5. In **Mailpit** the message arrives with the PDF attached. Sending again does not send twice.
+5. In the **Mailtrap inbox** the message arrives with the PDF attached. Sending again does not send twice.
 6. Show that an edit after approval blocks sending until a new approval.
 
 ## 7. Isolation and safety (criterion 14)
@@ -80,5 +79,5 @@ To start again from nothing: `make reset-demo && make seed` (deletes only the de
 - `docs/rag-evaluation-report.md`: zero cross-prospect or cross-workspace leaks.
 
 ## Talking points: what this demo does not prove
-See [`KNOWN_LIMITATIONS.md`](KNOWN_LIMITATIONS.md). Most important: the fake AI provider is
-deterministic text matching. Live Gemini analysis needs `GEMINI_API_KEY` and review of its output.
+See [`KNOWN_LIMITATIONS.md`](KNOWN_LIMITATIONS.md). Model output still needs review by an
+AInsurtech expert before any proposal is approved.

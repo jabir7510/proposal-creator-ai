@@ -47,7 +47,6 @@ from app.rag.retrieval import RetrievedChunk, Retriever
 from app.rag.vector_store import CatalogScope, ProspectScope, VectorRepository
 from app.services import audit
 from app.services.analysis_stages import (
-    FAKE_LABEL,
     FIT_TASK,
     INSTRUCTIONS,
     PROFILE_TASK,
@@ -618,8 +617,6 @@ class AnalysisPipeline:
             ]
             if c.basis == "assumption"
         ]
-        if self.provider.name == "fake":
-            assumptions.insert(0, FAKE_LABEL)
         open_questions = list(
             dict.fromkeys(
                 [

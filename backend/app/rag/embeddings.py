@@ -17,13 +17,9 @@ from app.providers.ai import get_ai_provider
 from app.providers.ai.base import AIProvider, EmbedKind
 from app.rag.chunker import normalise, text_hash
 
-FAKE_EMBEDDING_MODEL = "fake-hashed-v1"
-
 
 def embedding_model_id(provider: AIProvider) -> str:
-    if provider.name == "fake":
-        return FAKE_EMBEDDING_MODEL
-    return get_settings().gemini_embedding_model
+    return provider.embedding_model
 
 
 def pack(vector: Sequence[float]) -> bytes:

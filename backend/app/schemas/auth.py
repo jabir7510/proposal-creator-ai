@@ -37,3 +37,16 @@ class TokenOut(Schema):
     token_type: str = "bearer"  # noqa: S105 (OAuth token type, not a secret)
     expires_in: int
     me: MeOut
+
+
+class PasswordResetIn(InputSchema):
+    email: EmailStr
+
+
+class PasswordResetConfirmIn(InputSchema):
+    token: str = Field(min_length=20, max_length=200)
+    password: str = Field(min_length=12, max_length=256)
+
+
+class AcceptedOut(Schema):
+    message: str

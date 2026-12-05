@@ -22,6 +22,8 @@ class Settings(BaseSettings):
     access_token_minutes: int = Field(30, ge=1, le=120)
     refresh_token_days: int = Field(7, ge=1, le=30)
     cors_origins: str = "http://localhost:5173"
+    public_web_url: str = "http://localhost:5173"  # base of links in emails
+    password_reset_minutes: int = Field(30, ge=5, le=120)
     # Used only by scripts/seed_demo.py.
     demo_user_password: SecretStr = SecretStr("")
     # Workspace that receives public chatbot leads; empty disables public intake.
@@ -48,7 +50,6 @@ class Settings(BaseSettings):
     milvus_collection: str = "proposal_chunks_v1"
     milvus_schema_version: int = 1
 
-    ai_provider: Literal["fake", "gemini"] = "fake"
     gemini_api_key: SecretStr = SecretStr("")
     gemini_analysis_model: str = "gemini-3.8-flash"
     gemini_reasoning_model: str = "gemini-3.8-flash"
@@ -59,9 +60,9 @@ class Settings(BaseSettings):
     gemini_request_timeout_seconds: int = Field(90, ge=5, le=600)
     embedding_schema_version: int = 1
 
-    smtp_host: str = "localhost"
-    smtp_port: int = 11025
-    smtp_use_tls: bool = False
+    smtp_host: str = "sandbox.smtp.mailtrap.io"
+    smtp_port: int = 2525
+    smtp_use_tls: bool = True
     smtp_username: str = ""
     smtp_password: SecretStr = SecretStr("")
     email_from_name: str = "AInsurtech Proposal Team"
@@ -140,8 +141,6 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def validate_safety(self) -> Self:
-        if self.ai_provider == "gemini" and not self.gemini_api_key.get_secret_value():
-            raise ValueError("AI_PROVIDER=gemini requires GEMINI_API_KEY")
         if not self.email_require_approval:
             raise ValueError("EMAIL_REQUIRE_APPROVAL cannot be disabled")
         if "*" in self.cors_origin_list:
@@ -154,8 +153,8 @@ class Settings(BaseSettings):
         if not Decimal(0) <= low <= base <= high <= Decimal(1):
             raise ValueError("Contingency values must satisfy 0 <= low <= base <= high <= 1")
         if not self.is_dev:
-            if self.ai_provider == "fake":
-                raise ValueError("The fake AI provider is only allowed in local or test")
+            if not self.gemini_api_key.get_secret_value():
+                raise ValueError("GEMINI_API_KEY is required outside local and test")
             for name in ("app_secret_key", "jwt_secret_key"):
                 value = getattr(self, name).get_secret_value()
                 if value in WEAK_SECRETS or len(value) < 32:

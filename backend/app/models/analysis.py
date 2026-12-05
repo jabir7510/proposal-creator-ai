@@ -63,7 +63,7 @@ class AnalysisRun(UUIDPrimaryKey, Timestamps, Base):
     status: Mapped[AnalysisRunStatus] = mapped_column(
         enum_column(AnalysisRunStatus, "analysis_run_status"), default=AnalysisRunStatus.QUEUED
     )
-    provider: Mapped[str] = mapped_column(String(40))  # "fake" results prove pipeline only
+    provider: Mapped[str] = mapped_column(String(40))
     model: Mapped[str] = mapped_column(String(120))
     prompt_versions: Mapped[dict[str, str]] = mapped_column(JSONB, default=dict)
     input_tokens: Mapped[int] = mapped_column(Integer, default=0)

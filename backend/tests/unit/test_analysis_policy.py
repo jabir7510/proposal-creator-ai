@@ -18,6 +18,7 @@ from app.rag.vector_store import (
     search_scope,
 )
 from app.services import analysis_stages as stages
+from tests.fakes import analysis as fake_analysis
 
 WS, P = uuid.uuid4(), uuid.uuid4()
 
@@ -114,13 +115,17 @@ def test_fake_generators_are_deterministic_and_cite_only_given_refs() -> None:
         (stages.PROFILE_TASK, stages.ProfileOut),
         (stages.REQUIREMENTS_TASK, stages.RequirementsOut),
     ):
-        fake = stages.fake_profile if task == stages.PROFILE_TASK else stages.fake_requirements
+        fake = (
+            fake_analysis.fake_profile
+            if task == stages.PROFILE_TASK
+            else fake_analysis.fake_requirements
+        )
         a = fake(_req(task, SOURCES, company_name="Acme"))
         b = fake(_req(task, SOURCES, company_name="Acme"))
         assert a == b
         parsed = schema.model_validate(a)
         assert stages.cited_ids(parsed.model_dump()) <= {"r1", "r3"}  # never the flagged one
-    reqs = stages.fake_requirements(_req(stages.REQUIREMENTS_TASK, SOURCES))["requirements"]
+    reqs = fake_analysis.fake_requirements(_req(stages.REQUIREMENTS_TASK, SOURCES))["requirements"]
     assert reqs[0]["is_inferred"] is False  # "must" -> stated
     assert reqs[1]["is_inferred"] is True and reqs[1]["open_question"]
     assert not any("attacker" in r["description"] for r in reqs)

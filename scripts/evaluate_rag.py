@@ -7,9 +7,8 @@ Runs in a scratch database (`proposal_ai_eval_t2`, or EVAL_DATABASE_NAME) and a 
 collection, both created here and dropped afterwards, so no audit rows or vectors are left in
 the development database. Writes docs/rag-evaluation-report.md.
 
-With AI_PROVIDER=fake the embeddings are hashed bags of words and the "model" is a
-deterministic generator: numbers prove pipeline behaviour (filters, citations, fusion), NOT
-semantic quality. Re-run with a live provider before claiming retrieval accuracy.
+Uses the live Gemini provider (GEMINI_API_KEY), so the numbers measure real retrieval and
+analysis quality on the synthetic corpus. Each run spends API credits.
 """
 
 import argparse
@@ -362,7 +361,6 @@ def write_report(
     req_precision,
     injection_hits,
 ) -> None:
-    fake = provider == "fake"
     lines = [
         "# RAG and analysis evaluation report",
         "",
@@ -371,15 +369,6 @@ def write_report(
         "(synthetic, fictional companies and capability fixtures).",
         "",
     ]
-    if fake:
-        lines += [
-            "> **Fake provider.** Embeddings are hashed bags of words and stage outputs come from "
-            "deterministic generators. These numbers prove pipeline behaviour (scope filters, "
-            "BM25 + dense fusion, citation validation, injection handling, determinism). They say "
-            "nothing about semantic retrieval quality or model reasoning. Re-run with "
-            "`AI_PROVIDER=gemini` before claiming accuracy.",
-            "",
-        ]
     lines += [
         "## Summary",
         "",

@@ -5,8 +5,8 @@ import { expect, test } from "@playwright/test";
 import { apiToken, login, unique, users } from "./helpers";
 
 /**
- * T2: capability catalogue review and the AI analysis tab. Runs against the fake AI provider, so
- * results prove pipeline behaviour, not model quality. Serial: later tests reuse the lead.
+ * T2: capability catalogue review and the AI analysis tab (live Gemini provider, so runs take
+ * longer and spend API credits). Serial: later tests reuse the lead.
  */
 test.describe.configure({ mode: "serial" });
 
@@ -107,11 +107,9 @@ test("sales runs the analysis, opens a citation and accepts a requirement", asyn
   await expect(page.getByRole("progressbar", { name: "Analysis progress" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Analysis running…" })).toBeDisabled();
 
-  await expect(page.getByRole("note")).toHaveText(
-    "Results from the offline fake AI provider prove pipeline behaviour, not model quality.",
-    { timeout: 60_000 },
-  );
-  await expect(page.getByRole("heading", { name: "Prospect profile" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Prospect profile" })).toBeVisible({
+    timeout: 240_000,
+  });
   await expect(page.getByRole("heading", { name: "Capability fit matrix" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Assumptions" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Open questions" })).toBeVisible();
