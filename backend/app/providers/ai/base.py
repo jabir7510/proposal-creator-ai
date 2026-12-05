@@ -72,7 +72,12 @@ Respond only with JSON matching the given schema."""
 
 def render_sources(sources: tuple[SourceText, ...]) -> str:
     def esc(value: str) -> str:
-        return value.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+        return (
+            value.replace("&", "&amp;")
+            .replace("<", "&lt;")
+            .replace(">", "&gt;")
+            .replace('"', "&quot;")
+        )
 
     return "\n".join(
         f'<source ref="{esc(s.ref)}" label="{esc(s.label)}">\n{esc(s.text)}\n</source>'
