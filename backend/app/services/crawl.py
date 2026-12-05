@@ -39,6 +39,7 @@ from app.providers.crawler import (
     SafeFetcher,
     canonical,
     check_url,
+    fetch_rendered_html,
     registrable_domain,
     same_site,
     system_resolver,
@@ -332,6 +333,26 @@ class CrawlRun:
                 key=previous.extracted_object_key,
             )
             return links
+        if not extracted.blocks:
+            rendered = await fetch_rendered_html(
+                final_url,
+                site=self.site,
+                user_agent=self.fetcher.user_agent,
+                resolver=self.fetcher.resolver,
+            )
+            if rendered is not None:
+                final_url, rendered_html = rendered
+                meta = SourceMeta(
+                    self.ctx.workspace_id, self.prospect_id, page_id, 1, url=final_url
+                )
+                extracted, links = await asyncio.to_thread(parse_html, rendered_html, meta)
+                content_hash = hashlib.sha256(rendered_html.encode("utf-8", "replace")).hexdigest()
+                log.info(
+                    "crawl_browser_fallback",
+                    url=final_url,
+                    blocks=len(extracted.blocks),
+                    links=len(links),
+                )
         if not extracted.blocks:
             await self.record(
                 url,

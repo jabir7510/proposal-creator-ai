@@ -150,44 +150,16 @@ services:
     <<: *worker
     command: ["python", "-m", "app.workers.outbox_relay"]
 
-  worker-crawl:
+  worker: # single Celery worker for crawl, ingestion, analysis, documents, email
     <<: *worker
-    command: ["celery", "-A", "app.workers.celery_app", "worker", "-Q", "crawl", "-n", "crawl@%h", "-c", "2"]
-    healthcheck:
-      <<: *worker-health
-      test: ["CMD-SHELL", "celery -A app.workers.celery_app inspect ping -d crawl@$$HOSTNAME"]
-
-  worker-ingestion:
-    <<: *worker
-    command: ["celery", "-A", "app.workers.celery_app", "worker", "-Q", "ingestion", "-n", "ingestion@%h", "-c", "1"]
-    healthcheck:
-      <<: *worker-health
-      test: ["CMD-SHELL", "celery -A app.workers.celery_app inspect ping -d ingestion@$$HOSTNAME"]
-
-  worker-analysis:
-    <<: *worker
-    command: ["celery", "-A", "app.workers.celery_app", "worker", "-Q", "analysis", "-n", "analysis@%h", "-c", "1"]
-    healthcheck:
-      <<: *worker-health
-      test: ["CMD-SHELL", "celery -A app.workers.celery_app inspect ping -d analysis@$$HOSTNAME"]
-
-  worker-documents: # LibreOffice + bundled fonts for PPTX -> PDF (backend/Dockerfile.documents)
-    <<: *worker
-    image: proposal-ai-documents:local
+    image: proposal-ai-worker:local
     build:
       context: .
-      dockerfile: backend/Dockerfile.documents
-    command: ["celery", "-A", "app.workers.celery_app", "worker", "-Q", "documents", "-n", "documents@%h", "-c", "1"]
+      dockerfile: backend/Dockerfile.worker
+    command: ["celery", "-A", "app.workers.celery_app", "worker", "-Q", "crawl,ingestion,analysis,documents,email", "-n", "worker@%h", "-c", "2"]
     healthcheck:
       <<: *worker-health
-      test: ["CMD-SHELL", "celery -A app.workers.celery_app inspect ping -d documents@$$HOSTNAME"]
-
-  worker-email:
-    <<: *worker
-    command: ["celery", "-A", "app.workers.celery_app", "worker", "-Q", "email", "-n", "email@%h", "-c", "1"]
-    healthcheck:
-      <<: *worker-health
-      test: ["CMD-SHELL", "celery -A app.workers.celery_app inspect ping -d email@$$HOSTNAME"]
+      test: ["CMD-SHELL", "celery -A app.workers.celery_app inspect ping -d worker@$$HOSTNAME"]
 
   frontend:
     image: proposal-ai-frontend:local

@@ -102,8 +102,11 @@ function TaskRow({
 
   const save = () => {
     const body = dirtyFields(saved, edits);
-    for (const k of ["effort_low_hours", "effort_likely_hours", "effort_high_hours"] as const) {
-      if (k in body && !hoursOk(String(body[k]))) return;
+    if ("effort_likely_hours" in body) {
+      const h = String(body.effort_likely_hours);
+      if (!hoursOk(h)) return;
+      body.effort_low_hours = h;
+      body.effort_high_hours = h;
     }
     if (Object.keys(body).length) onSave(task.id, body as TaskUpdate);
   };
@@ -117,14 +120,11 @@ function TaskRow({
       onBlur={save}
     />
   );
-  const hours = (
-    k: "effort_low_hours" | "effort_likely_hours" | "effort_high_hours",
-    label: string,
-  ) => (
+  const hours = (k: "effort_likely_hours", label: string) => (
     <input
       className="num"
       inputMode="decimal"
-      aria-label={`${label} hours for ${task.code}`}
+      aria-label={`${label} for ${task.code}`}
       value={value(k)}
       disabled={!canEdit}
       onChange={(e) => set(k, e.target.value)}
@@ -164,9 +164,7 @@ function TaskRow({
           ))}
         </select>
       </td>
-      <td>{hours("effort_low_hours", "Low")}</td>
-      <td>{hours("effort_likely_hours", "Likely")}</td>
-      <td>{hours("effort_high_hours", "High")}</td>
+      <td>{hours("effort_likely_hours", "Hours")}</td>
       <td>
         <input
           aria-label={`Depends on for ${task.code}`}
@@ -223,9 +221,9 @@ function AddTask({
         category: "custom_development",
         role_key: get("role_key"),
         seniority: get("seniority"),
-        effort_low_hours: get("low"),
-        effort_likely_hours: get("likely"),
-        effort_high_hours: get("high"),
+        effort_low_hours: get("hours"),
+        effort_likely_hours: get("hours"),
+        effort_high_hours: get("hours"),
         depends_on: [],
       },
     });
@@ -254,15 +252,7 @@ function AddTask({
           <option key={s}>{s}</option>
         ))}
       </select>
-      <input name="low" aria-label="New task low hours" placeholder="Low h" required size={4} />
-      <input
-        name="likely"
-        aria-label="New task likely hours"
-        placeholder="Likely h"
-        required
-        size={4}
-      />
-      <input name="high" aria-label="New task high hours" placeholder="High h" required size={4} />
+      <input name="hours" aria-label="New task hours" placeholder="Hours" required size={6} />
       <button type="submit">Add task</button>
     </form>
   );
@@ -271,37 +261,33 @@ function AddTask({
 function Scenarios({ estimate }: { estimate: EstimateDetail }) {
   const { result } = estimate;
   const { format } = useMoney();
+  const base = result.scenarios.find((s) => s.name === "base") ?? result.scenarios[0];
+  if (!base) return null;
   return (
     <div className="scenarios">
-      {result.scenarios.map((s) => (
-        <section
-          key={s.name}
-          className={`card scenario scenario-${s.name}`}
-          aria-label={`${s.name} scenario`}
-        >
-          <h3>{s.name.charAt(0).toUpperCase() + s.name.slice(1)}</h3>
-          <p className="scenario-total">{format(s.total, result.currency)}</p>
-          <dl className="facts">
-            <dt>Effort</dt>
-            <dd>
-              {formatNumber(s.effort_hours)} h · {formatNumber(s.person_days)} person-days
-            </dd>
-            <dt>Duration</dt>
-            <dd>{s.duration_weeks} weeks</dd>
-            <dt>Labour</dt>
-            <dd>{format(s.labour_cost, result.currency)}</dd>
-            <dt>Third-party</dt>
-            <dd>{format(s.third_party_cost, result.currency)}</dd>
-            <dt>Contingency</dt>
-            <dd>
-              {formatNumber(Number(s.contingency_pct) * 100)}% ·{" "}
-              {format(s.contingency_amount, result.currency)}
-            </dd>
-            <dt>Discount</dt>
-            <dd>{format(s.discount_amount, result.currency)}</dd>
-          </dl>
-        </section>
-      ))}
+      <section className="card scenario scenario-base" aria-label="Estimate summary">
+        <h3>Estimate total</h3>
+        <p className="scenario-total">{format(base.total, result.currency)}</p>
+        <dl className="facts">
+          <dt>Effort</dt>
+          <dd>
+            {formatNumber(base.effort_hours)} h · {formatNumber(base.person_days)} person-days
+          </dd>
+          <dt>Duration</dt>
+          <dd>{base.duration_weeks} weeks</dd>
+          <dt>Labour</dt>
+          <dd>{format(base.labour_cost, result.currency)}</dd>
+          <dt>Third-party</dt>
+          <dd>{format(base.third_party_cost, result.currency)}</dd>
+          <dt>Contingency</dt>
+          <dd>
+            {formatNumber(Number(base.contingency_pct) * 100)}% ·{" "}
+            {format(base.contingency_amount, result.currency)}
+          </dd>
+          <dt>Extra discount</dt>
+          <dd>{format(base.discount_amount, result.currency)}</dd>
+        </dl>
+      </section>
     </div>
   );
 }
@@ -349,7 +335,6 @@ function CommercialLines({
   const currency = estimate.result.currency;
   const { format } = useMoney();
   const [amount, setAmount] = useState("");
-  const [kind, setKind] = useState("percent");
   const [discount, setDiscount] = useState("");
   const addCost = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -370,17 +355,17 @@ function CommercialLines({
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     const raw = Number(String(f.get("value")).trim());
+    const desc = String(f.get("description") ?? "").trim() || "Extra discount";
     write({
       path: "/discounts",
       method: "POST",
       json: {
-        description: String(f.get("description")).trim(),
-        kind,
-        value: kind === "percent" ? (raw / 100).toFixed(4) : raw.toFixed(2),
+        description: desc,
+        kind: "percent",
+        value: (raw / 100).toFixed(4),
       },
     });
     e.currentTarget.reset();
-    setKind("percent");
     setDiscount("");
   };
   return (
@@ -431,7 +416,7 @@ function CommercialLines({
         )}
       </div>
       <div>
-        <h3>Discounts</h3>
+        <h3>Extra discount (%)</h3>
         <ul className="lines">
           {estimate.discounts.map((d) => (
             <li key={d.id}>
@@ -457,29 +442,24 @@ function CommercialLines({
             <input
               name="description"
               aria-label="Discount description"
-              placeholder="Description"
-              required
+              placeholder="Label (optional)"
+              defaultValue="Extra discount"
             />
-            <select
-              name="kind"
-              aria-label="Discount type"
-              value={kind}
-              onChange={(e) => setKind(e.target.value)}
-            >
-              <option value="percent">%</option>
-              <option value="amount">{currency}</option>
-            </select>
             <input
               name="value"
-              aria-label="Discount value"
-              placeholder="Value"
+              type="number"
+              min="0"
+              max="100"
+              step="0.5"
+              aria-label="Extra discount percentage"
+              placeholder="Discount %"
               required
-              size={6}
+              size={8}
               value={discount}
               onChange={(e) => setDiscount(e.target.value)}
             />
-            {kind === "amount" && <ConvertedHint value={discount} currency={currency} />}
-            <button type="submit">Add discount</button>
+            <span className="muted">%</span>
+            <button type="submit">Apply discount</button>
           </form>
         )}
       </div>
@@ -602,9 +582,7 @@ export default function EstimateTab() {
               <th>Phase</th>
               <th>Role</th>
               <th>Seniority</th>
-              <th>Low h</th>
-              <th>Likely h</th>
-              <th>High h</th>
+              <th>Hours</th>
               <th>Depends on</th>
               <th>
                 <span className="sr-only">Actions</span>

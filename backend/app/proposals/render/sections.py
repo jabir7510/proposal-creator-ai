@@ -25,7 +25,7 @@ from app.proposals.render.elements import (
 from app.proposals.render.metrics import Insets, Measurer, Para
 from app.proposals.render.tokens import Tokens
 
-MAX_SLIDES = 14
+MAX_SLIDES = 15
 GUTTER = 18.0
 PANEL_PAD = 10.0
 CELL_INSETS = Insets(left=5, right=5, top=3, bottom=3)
@@ -39,6 +39,7 @@ class Ctx:
     citations: dict[uuid.UUID, int] = field(default_factory=dict)
     labels: dict[int, str] = field(default_factory=dict)
     warnings: list[str] = field(default_factory=list)
+    shrink: float = 0.0
 
     def warn(self, message: str) -> None:
         if message not in self.warnings:
@@ -142,6 +143,8 @@ def column_pages(
 ) -> list[PageSpec]:
     """Side-by-side columns, each continuing onto further slides when needed."""
     t = ctx.tokens
+    if ctx.shrink > 0:
+        sizes = tuple(max(8.5, s - ctx.shrink) for s in sizes)
     panels = len(columns) > 1 if panels is None else panels
     count = len(columns)
     col_w = (CONTENT_W - GUTTER * (count - 1)) / count
@@ -211,6 +214,8 @@ def table_pages(
     max_row_h: float = 110.0,
 ) -> list[PageSpec]:
     t = ctx.tokens
+    if ctx.shrink > 0:
+        size = max(8.5, size - ctx.shrink)
     widths = [width * f / sum(fractions) for f in fractions]
 
     def cells(values: list[str], bold: bool, color: str) -> list[Para]:
@@ -520,26 +525,28 @@ def commercial(ctx: Ctx, content: ProposalContent) -> list[PageSpec]:
         )
         return column_pages(ctx, "commercial", title, [Column(None, [pending_item(ctx, text)])])
     s = estimate.scenarios
+    base = next((x for x in s if x.name == "base"), s[0])
     priced = estimate.status == EstimateStatus.PRICED
     cur = estimate.currency
     rows = [
-        ["Effort (hours)", *[_num(x.effort_hours) for x in s]],
-        ["Person-days", *[_num(x.person_days) for x in s]],
-        ["Duration (weeks)", *[str(x.duration_weeks) for x in s]],
-        ["Contingency", *[_pct(x.contingency_pct) for x in s]],
-        [f"Total ({cur}, excl. taxes)", *[_money(x.total if priced else None, cur) for x in s]],
+        ["Effort (hours)", _num(base.effort_hours)],
+        ["Person-days", _num(base.person_days)],
+        ["Duration (weeks)", str(base.duration_weeks)],
+        ["Contingency", _pct(base.contingency_pct)],
+        ["Discount", _money(base.discount_amount if priced else None, cur)],
+        [f"Total ({cur}, excl. taxes)", _money(base.total if priced else None, cur)],
     ]
     table_w = 520.0
     pages = table_pages(
         ctx,
         "commercial",
         title,
-        ["", "Low", "Base", "High"],
+        ["Item", "Estimate"],
         rows,
-        [34, 22, 22, 22],
+        [58, 42],
         size=13,
         width=table_w,
-        height=200,
+        height=230,
     )
     page = pages[0]
     table = page.elements[0]
@@ -565,13 +572,18 @@ def commercial(ctx: Ctx, content: ProposalContent) -> list[PageSpec]:
     notes = [ctx.m.shorten(p, table_w, notes_h / 3) for p in notes]
     page.elements.append(TextEl(MARGIN_X, notes_top, table_w, notes_h, notes))
     chart_x = MARGIN_X + table_w + 30
+    phase_bars = estimate.phases[:6]
+    chart_labels = [p.name for p in phase_bars] if phase_bars else ["Base"]
+    chart_values = (
+        [float(p.effort_hours) for p in phase_bars] if phase_bars else [float(base.effort_hours)]
+    )
     page.elements.append(
         TextEl(
             chart_x,
             BODY_TOP,
             SLIDE_W - MARGIN_X - chart_x,
             24,
-            [Para("Effort by scenario (hours)", 14, bold=True, color=t.primary_blue)],
+            [Para("Effort by phase (hours)", 14, bold=True, color=t.primary_blue)],
         )
     )
     page.elements.append(
@@ -580,9 +592,9 @@ def commercial(ctx: Ctx, content: ProposalContent) -> list[PageSpec]:
             BODY_TOP + 28,
             SLIDE_W - MARGIN_X - chart_x,
             BODY_H - 28,
-            ["Low", "Base", "High"],
+            chart_labels,
             "Effort (hours)",
-            [float(x.effort_hours) for x in s],
+            chart_values,
             t.primary_blue,
         )
     )
@@ -736,6 +748,20 @@ def build_pages(ctx: Ctx, content: ProposalContent) -> list[list[PageSpec]]:
             columns.append(Column("Estimate exclusions", _texts(ctx, exclusions)))
         sections.append(column_pages(ctx, "appendix", "Appendix", columns, sizes=(12, 11)))
     return sections
+
+
+def fit_pages(ctx: Ctx, content: ProposalContent) -> list[PageSpec]:
+    """Reflows font density so all content fits within MAX_SLIDES (15) without truncation."""
+    sections: list[list[PageSpec]] = []
+    for shrink in (0.0, 1.5, 3.0, 4.5):
+        ctx.citations.clear()
+        ctx.labels.clear()
+        ctx.warnings.clear()
+        ctx.shrink = shrink
+        sections = build_pages(ctx, content)
+        if sum(len(s) for s in sections) <= MAX_SLIDES:
+            return [page for section in sections for page in section]
+    return cap_pages(ctx, sections)
 
 
 def cap_pages(ctx: Ctx, sections: list[list[PageSpec]]) -> list[PageSpec]:

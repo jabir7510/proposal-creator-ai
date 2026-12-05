@@ -65,7 +65,7 @@ Walkthrough: [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md). Limits of this build:
 | Text generation (analysis, work breakdown) | Gemini or Groq, one at a time | `AI_PROVIDER=gemini` or `groq` |
 
 Set the key of the selected provider (`GEMINI_API_KEY` or `GROQ_API_KEY`), then recreate the API
-and workers so they read it: `docker compose up -d --force-recreate api worker-analysis`.
+and worker so they read it: `docker compose up -d --force-recreate api worker`.
 Groq limits tokens per minute, so analyses are sent in small batches and take longer; keep
 `GROQ_MAX_REQUEST_TOKENS` within your account's limit (ADR 0017).
 

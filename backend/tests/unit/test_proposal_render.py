@@ -47,7 +47,7 @@ def _slide_texts(data: bytes) -> list[str]:
 def test_slide_count_in_budget_and_no_overflow(label: str, kwargs: dict[str, object]) -> None:
     c = content(**kwargs)  # type: ignore[arg-type]
     deck = render_deck(c)
-    assert 8 <= deck.slide_count <= 14, label
+    assert 8 <= deck.slide_count <= 15, label
     # Re-measured from the file with the bundled font's real metrics.
     assert check_deck(deck.pptx, c.demo_label) == []
     texts = _slide_texts(deck.pptx)

@@ -25,7 +25,7 @@ import { type DraftValues, EmailDraftForm } from "./EmailDraftForm";
 
 const DEMO_LABEL = "Demonstration proposal - subject to AInsurtech review and approval";
 const OPEN = new Set(["draft", "approval_pending", "approved"]);
-const CANCELLABLE = new Set(["draft", "approval_pending", "approved", "queued"]);
+const CANCELLABLE = new Set(["draft", "approval_pending", "approved"]);
 const LABELS: Record<string, string> = {
   draft: "Draft",
   approval_pending: "Awaiting approval",
@@ -70,7 +70,7 @@ export default function ApprovalPage() {
 }
 
 function Approval({ proposalId, data }: { proposalId: string; data: ApprovalView }) {
-  const { proposal, revision, binding, email } = data;
+  const { proposal, revision, email } = data;
   return (
     <section className="t5-approval">
       <nav aria-label="Lead workflow">
@@ -99,7 +99,6 @@ function Approval({ proposalId, data }: { proposalId: string; data: ApprovalView
       ) : (
         <div className="t5-grid">
           <ArtifactCard data={data} />
-          <BindingCard binding={binding} revisionHash={revision.content_hash} />
           <EmailCard proposalId={proposalId} data={data} />
           <ActionsCard proposalId={proposalId} data={data} />
         </div>
@@ -150,48 +149,6 @@ function ArtifactCard({ data }: { data: ApprovalView }) {
             <img key={p.page} src={p.url} alt={`Page ${p.page} preview`} loading="lazy" />
           ))}
         </div>
-      )}
-    </div>
-  );
-}
-
-function BindingCard({
-  binding,
-  revisionHash,
-}: {
-  binding: ApprovalEvent | null;
-  revisionHash: string;
-}) {
-  return (
-    <div className="card" aria-label="Approval binding">
-      <h2>Approval binding</h2>
-      {!binding ? (
-        <p className="muted">Nothing is submitted for the current revision.</p>
-      ) : (
-        <dl className="t5-facts">
-          <dt>State</dt>
-          <dd>
-            <Status value={binding.decision} /> by {binding.actor_name ?? "unknown"} ·{" "}
-            {formatDate(binding.created_at)}
-          </dd>
-          <dt>Revision hash</dt>
-          <dd>
-            <code title={binding.revision_hash}>{short(binding.revision_hash)}</code>
-            {binding.revision_hash === revisionHash ? " (current)" : " (outdated)"}
-          </dd>
-          <dt>PDF checksum</dt>
-          <dd>
-            <code title={binding.artifact_sha256 ?? ""}>{short(binding.artifact_sha256)}</code>
-          </dd>
-          <dt>Recipient</dt>
-          <dd data-testid="bound-recipient">{binding.recipient_email}</dd>
-          <dt>Subject</dt>
-          <dd data-testid="bound-subject">{binding.subject}</dd>
-          <dt>Message hash</dt>
-          <dd>
-            <code title={binding.body_sha256 ?? ""}>{short(binding.body_sha256)}</code>
-          </dd>
-        </dl>
       )}
     </div>
   );
@@ -274,7 +231,12 @@ function ActionsCard({ proposalId, data }: { proposalId: string; data: ApprovalV
     ["draft", "rejected", "approved"].includes(proposal.status);
   const showDecision = canApprove && proposal.status === "approval_pending";
   const showSend = canSend && proposal.status === "approved" && email?.status === "approved";
-  const showCancel = (canSubmit || canSend) && email && CANCELLABLE.has(email.status);
+  const showCancel =
+    (canSubmit || canSend) &&
+    email &&
+    CANCELLABLE.has(email.status) &&
+    proposal.status !== "sent" &&
+    !jobId;
 
   const openConfirm = () => {
     sendKey.current = crypto.randomUUID(); // reused on retry, so a double send is replayed

@@ -38,7 +38,7 @@ async function draftAndSubmit(page: Page, proposalId: string, subject: string) {
   await page.getByRole("button", { name: "Save email draft" }).click();
   await expect(page.getByRole("button", { name: "Submit for approval" })).toBeEnabled();
   await page.getByRole("button", { name: "Submit for approval" }).click();
-  await expect(page.getByTestId("bound-subject")).toHaveText(subject);
+  await expect(page.getByText("Awaiting approval").first()).toBeVisible();
 }
 
 test("sales submits, approver approves, the email is sent once", async ({ browser }) => {
@@ -94,5 +94,5 @@ test("an edit after approval blocks sending", async ({ browser }) => {
   await approver.reload();
   await expect(approver.getByRole("button", { name: "Send email" })).toHaveCount(0);
   await expect(approver.getByRole("table").first()).toContainText("Invalidated");
-  await expect(approver.getByText("Nothing is submitted for the current revision.")).toBeVisible();
+  await expect(approver.getByRole("button", { name: "Submit for approval" })).toBeVisible();
 });

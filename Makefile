@@ -6,7 +6,7 @@ env:
 	python3 scripts/init_env.py
 
 up: env
-	$(COMPOSE) up -d --build --wait
+	$(COMPOSE) up -d --build --wait --remove-orphans
 
 down:
 	$(COMPOSE) down

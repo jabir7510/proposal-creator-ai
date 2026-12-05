@@ -25,7 +25,9 @@ function ProposalView({ proposal, canEdit }: { proposal: ProposalDetail; canEdit
       <div className="card t4-meta">
         <div className="t4-section-head">
           <h2>{proposal.title}</h2>
-          <Link to={`/proposals/${proposal.id}/approval`}>Go to approval</Link>
+          <Link className="btn-approval" to={`/proposals/${proposal.id}/approval`}>
+            Go to approval
+          </Link>
         </div>
         <p className="t4-demo">{content.demo_label}</p>
         <dl className="facts">

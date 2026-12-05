@@ -58,8 +58,8 @@ test("draft, edit, conflict and pending estimate", async ({ page, request }) => 
     expect(before).toMatch(/\$/);
 
     // Edit a task: autosave on blur, totals recalculate.
-    await page.getByLabel("Likely hours for CORE-1").fill("100");
-    await page.getByLabel("Likely hours for CORE-1").press("Tab");
+    await page.getByLabel("Hours for CORE-1").fill("100");
+    await page.getByLabel("Hours for CORE-1").press("Tab");
     await expect(baseTotal).not.toHaveText(before ?? "");
     await expect(page.getByText("All changes saved")).toBeVisible();
 
@@ -76,8 +76,8 @@ test("draft, edit, conflict and pending estimate", async ({ page, request }) => 
       },
     );
     expect(other.ok()).toBeTruthy();
-    await page.getByLabel("Likely hours for DIS-1").fill("33");
-    await page.getByLabel("Likely hours for DIS-1").press("Tab");
+    await page.getByLabel("Hours for DIS-1").fill("33");
+    await page.getByLabel("Hours for DIS-1").press("Tab");
     await expect(page.getByText(/changed by someone else/)).toBeVisible();
     await page.getByRole("button", { name: "Reload" }).click();
     await expect(page.getByLabel("Name for DIS-1")).toHaveValue("Workshops (edited elsewhere)");

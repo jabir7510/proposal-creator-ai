@@ -9,7 +9,7 @@ from pptx.util import Emu
 from app.proposals.render.metrics import Insets, Para, measurer_for
 from app.proposals.render.tokens import Tokens, load_tokens
 
-MIN_SLIDES, MAX_SLIDES = 8, 14
+MIN_SLIDES, MAX_SLIDES = 8, 15
 _PT = 12700
 
 

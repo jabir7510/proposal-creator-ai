@@ -32,7 +32,7 @@ from app.proposals.render.elements import (
     TextEl,
 )
 from app.proposals.render.metrics import BULLET_INDENT, Insets, Para, measurer_for
-from app.proposals.render.sections import CELL_INSETS, Ctx, build_pages, cap_pages
+from app.proposals.render.sections import CELL_INSETS, Ctx, fit_pages
 from app.proposals.render.tokens import Tokens, load_tokens
 
 LOGO_H = 26.0
@@ -299,7 +299,7 @@ def render_deck(content: ProposalContent, tokens: Tokens | None = None) -> Rende
     tokens = tokens or load_tokens()
     content = ProposalContent.model_validate(content.model_dump())
     ctx = Ctx(tokens, measurer_for(tokens.font_regular_path, tokens.font_bold_path))
-    pages = cap_pages(ctx, build_pages(ctx, content))
+    pages = fit_pages(ctx, content)
     writer = _Writer(tokens)
     for number, page in enumerate(pages, start=1):
         _draw_page(writer, ctx, page, number, content)

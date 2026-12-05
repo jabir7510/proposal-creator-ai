@@ -110,7 +110,7 @@ class EstimateInput:
     assumptions: tuple[str, ...] = ()
     exclusions: tuple[str, ...] = ()
     max_tasks: int = 300
-    max_discount_pct: Decimal = Decimal("0.20")
+    max_discount_pct: Decimal = Decimal("1.00")
 
 
 def pool_key(role_key: str, seniority: Seniority) -> str:

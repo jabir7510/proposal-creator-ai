@@ -1,0 +1,37 @@
+# Unified Celery worker image (crawl, ingestion, analysis, documents, email):
+# includes local embeddings, LibreOffice + fonts for PPTX->PDF, and Playwright Chromium for SPAs.
+# Build from the repository root:
+#   docker build -f backend/Dockerfile.worker -t proposal-ai-worker:local .
+FROM ghcr.io/astral-sh/uv:python3.12-bookworm-slim AS deps
+WORKDIR /app
+ENV UV_PROJECT_ENVIRONMENT=/opt/venv UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never
+COPY backend/pyproject.toml backend/uv.lock ./
+RUN uv sync --frozen --no-dev
+
+FROM python:3.12-slim-bookworm
+ENV PATH=/opt/venv/bin:$PATH PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 \
+    SAL_USE_VCLPLUGIN=svp PLAYWRIGHT_BROWSERS_PATH=/srv/playwright
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        libreoffice-impress-nogui fontconfig libatomic1 \
+    && rm -rf /var/lib/apt/lists/* /usr/share/doc/* /usr/share/man/*
+RUN useradd --system --uid 10001 --create-home app
+WORKDIR /srv/backend
+COPY --from=deps /opt/venv /opt/venv
+ARG LOCAL_EMBEDDING_MODEL=nomic-ai/nomic-embed-text-v1.5-Q
+RUN HF_HUB_DISABLE_XET=1 python -c "import sys; from fastembed import TextEmbedding; \
+    TextEmbedding(sys.argv[1], cache_dir='/srv/models')" "$LOCAL_EMBEDDING_MODEL" \
+    && chmod -R a+rX /srv/models \
+    && playwright install chromium --with-deps \
+    && chmod -R a+rX /srv/playwright \
+    && rm -rf /var/lib/apt/lists/* /root/.cache /tmp/*
+ENV EMBEDDING_CACHE_DIR=/srv/models HF_HUB_OFFLINE=1
+COPY assets /srv/assets
+COPY backend/alembic.ini ./
+COPY backend/alembic ./alembic
+COPY backend/app ./app
+RUN mkdir -p /usr/local/share/fonts/proposal \
+    && cp /srv/assets/fonts/*.ttf /usr/local/share/fonts/proposal/ \
+    && fc-cache -f >/dev/null
+USER app
+CMD ["celery", "-A", "app.workers.celery_app", "worker", "-Q", "crawl,ingestion,analysis,documents,email", "-n", "worker@%h", "-c", "2"]

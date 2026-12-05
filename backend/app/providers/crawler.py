@@ -7,6 +7,7 @@ the name), so a second DNS answer cannot rebind the request to an internal addre
 """
 
 import asyncio
+import contextlib
 import ipaddress
 import random
 import socket
@@ -254,3 +255,81 @@ class SafeFetcher:
         if retry_after and retry_after.strip().isdigit():
             return min(MAX_RETRY_AFTER, float(retry_after.strip()))
         return float(min(MAX_RETRY_AFTER, 0.5 * 2**attempt) + random.uniform(0, 0.5))  # noqa: S311
+
+
+async def fetch_rendered_html(
+    url: str,
+    *,
+    site: str,
+    user_agent: str,
+    resolver: Resolver = system_resolver,
+    timeout_ms: int = 20000,
+) -> tuple[str, str] | None:
+    """Headless Chromium fallback for JS-rendered SPAs. Enforces SSRF IP checks on every hop."""
+    try:
+        from playwright.async_api import async_playwright
+    except ImportError:
+        log.info("crawl_browser_unavailable")
+        return None
+    try:
+        parts = check_url(url)
+        host = (parts.hostname or "").rstrip(".").lower()
+        if not same_site(host, site):
+            return None
+        port = parts.port or DEFAULT_PORTS[parts.scheme.lower()]
+        ips = await resolver(host, port)
+        if not ips or not all(ip_allowed(ip) for ip in ips):
+            return None
+    except (BlockedURLError, OSError):
+        return None
+
+    try:
+        async with async_playwright() as p:
+            browser = await p.chromium.launch(
+                headless=True,
+                args=["--no-sandbox", "--disable-dev-shm-usage"],
+            )
+            try:
+                context = await browser.new_context(user_agent=user_agent)
+                page = await context.new_page()
+
+                async def _route(route: object) -> None:
+                    req = getattr(route, "request", None)
+                    if req is None:
+                        await route.continue_()  # type: ignore[attr-defined]
+                        return
+                    if req.resource_type in ("image", "media", "font"):
+                        await route.abort()  # type: ignore[attr-defined]
+                        return
+                    req_url = req.url
+                    if req_url.startswith(("data:", "blob:", "about:")):
+                        await route.continue_()  # type: ignore[attr-defined]
+                        return
+                    try:
+                        rp = check_url(req_url)
+                        rh = (rp.hostname or "").rstrip(".").lower()
+                        rport = rp.port or DEFAULT_PORTS[rp.scheme.lower()]
+                        rips = await resolver(rh, rport)
+                        if not rips or not all(ip_allowed(ip) for ip in rips):
+                            await route.abort()  # type: ignore[attr-defined]
+                            return
+                    except (BlockedURLError, OSError):
+                        await route.abort()  # type: ignore[attr-defined]
+                        return
+                    await route.continue_()  # type: ignore[attr-defined]
+
+                await page.route("**/*", _route)
+                await page.goto(url, wait_until="domcontentloaded", timeout=timeout_ms)
+                with contextlib.suppress(Exception):
+                    await page.wait_for_load_state("networkidle", timeout=5000)
+                await page.wait_for_timeout(500)
+                final_parts = check_url(page.url)
+                final_host = (final_parts.hostname or "").rstrip(".").lower()
+                if not same_site(final_host, site):
+                    return None
+                return page.url, await page.content()
+            finally:
+                await browser.close()
+    except Exception as exc:
+        log.warning("crawl_browser_failed", url=url, error=type(exc).__name__)
+        return None

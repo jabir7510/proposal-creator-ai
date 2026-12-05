@@ -237,8 +237,8 @@ def test_too_many_tasks() -> None:
 @pytest.mark.parametrize(
     ("overrides", "code"),
     [
-        ({"discounts": (est.Discount("x", "percent", D("0.21")),)}, "discount_too_large"),
-        ({"discounts": (est.Discount("x", "amount", D("5000")),)}, "discount_too_large"),
+        ({"discounts": (est.Discount("x", "percent", D("1.01")),)}, "discount_too_large"),
+        ({"discounts": (est.Discount("x", "amount", D("50000")),)}, "discount_too_large"),
         ({"allocation": {"dev:senior": D("0")}}, "invalid_allocation"),
         ({"third_party": (est.ThirdPartyCost("x", D("1"), "EUR"),)}, "currency_mismatch"),
     ],
