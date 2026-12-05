@@ -15,7 +15,6 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
-from app.core.permissions import Role
 from app.domain.contracts import (
     INDEX_SOURCE_TASK,
     PURGE_SOURCE_TASK,
@@ -38,7 +37,7 @@ from app.services.documents import DELETE_DOCUMENT_FILES_TASK, PROCESS_DOCUMENT_
 from app.services.rate_limit import MemoryRateLimiter, get_rate_limiter
 from app.workers.base import run_job
 from tests import sample_files as files
-from tests.integration.conftest import MakeMember, MakeWorkspace, Member, QueryCounter, login
+from tests.integration.conftest import MakeMember, MakeWorkspace, Member, QueryCounter, Role, login
 from tests.unit.test_t1_crawler_ssrf import PUBLIC, Web, html
 
 API = "/api/v1"

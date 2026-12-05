@@ -9,11 +9,10 @@ from httpx import AsyncClient
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.permissions import Role
 from app.models.analysis import AnalysisRun, AnalysisRunStatus
 from app.models.jobs import Job, OutboxEvent
 from app.models.prospects import ProspectStatus
-from tests.integration.conftest import MakeMember, MakeWorkspace, QueryCounter, login
+from tests.integration.conftest import MakeMember, MakeWorkspace, QueryCounter, Role, login
 from tests.t2_support import make_prospect, seed_results
 
 CAP = {

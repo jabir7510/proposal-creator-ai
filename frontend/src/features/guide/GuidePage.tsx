@@ -5,12 +5,13 @@ const ADMIN: GuideKey[] = ["capabilities", "rate-cards", "users"];
 
 const ROLES = [
   [
-    "Sales",
-    "Creates leads, uploads documents, runs analysis, edits the estimate and proposal, submits for approval.",
+    "Super Admin",
+    "Full access to every operation: leads, documents, analysis, estimates, proposals, approval, sending, capabilities, rate cards, users and custom roles.",
   ],
-  ["Approver", "Reviews and approves or rejects the exact proposal and email, then sends it."],
-  ["Admin", "Everything above, plus users, rate cards and the capability catalogue."],
-  ["Reviewer", "Reads everything; changes nothing."],
+  [
+    "Custom roles",
+    "Created by Super Admin from Users & roles with any combination of permissions for your team.",
+  ],
 ] as const;
 
 /** The whole workflow on one page: flow diagram, roles, and each step's guidance. */

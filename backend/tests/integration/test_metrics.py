@@ -10,11 +10,10 @@ from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 from structlog.testing import capture_logs
 
-from app.core.permissions import Role
 from app.models.jobs import Job
 from app.services.jobs import create_job
 from app.workers.base import JobContext, run_job
-from tests.integration.conftest import MakeMember, MakeWorkspace, Member, QueryCounter, login
+from tests.integration.conftest import MakeMember, MakeWorkspace, Member, QueryCounter, Role, login
 
 API = "/api/v1"
 UUID_RE = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", re.I)

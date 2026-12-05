@@ -1,13 +1,12 @@
-"""Roles and permissions. The single source of truth for authorization rules."""
+"""Permissions and built-in super admin constant.
+
+Authorization is either the built-in `super_admin` (all permissions, all operations) or a
+workspace-scoped custom role created from the dashboard with an explicit list of `Permission`s.
+"""
 
 from enum import StrEnum
 
-
-class Role(StrEnum):
-    ADMIN = "admin"
-    SALES = "sales"
-    APPROVER = "approver"
-    REVIEWER = "reviewer"
+SUPER_ADMIN_ROLE = "super_admin"
 
 
 class Permission(StrEnum):
@@ -29,29 +28,10 @@ class Permission(StrEnum):
     METRICS_READ = "metrics:read"
 
 
-_READ = {
-    Permission.PROSPECT_READ,
-    Permission.PROPOSAL_READ,
-    Permission.CATALOG_READ,
-}
-_SALES = _READ | {
-    Permission.PROSPECT_WRITE,
-    Permission.DOCUMENT_WRITE,
-    Permission.ANALYSIS_RUN,
-    Permission.ESTIMATE_EDIT,
-    Permission.PROPOSAL_EDIT,
-    Permission.PROPOSAL_SUBMIT,
-}
-
-ROLE_PERMISSIONS: dict[Role, frozenset[Permission]] = {
-    Role.ADMIN: frozenset(Permission),
-    Role.SALES: frozenset(_SALES),
-    Role.APPROVER: frozenset(
-        _READ | {Permission.PROPOSAL_APPROVE, Permission.PROPOSAL_SEND, Permission.AUDIT_READ}
-    ),
-    Role.REVIEWER: frozenset(_READ),
-}
+ALL_PERMISSIONS: frozenset[Permission] = frozenset(Permission)
 
 
-def has_permission(role: Role, permission: Permission) -> bool:
-    return permission in ROLE_PERMISSIONS[role]
+def parse_permissions(values: list[str] | tuple[str, ...] | set[str]) -> frozenset[Permission]:
+    """Converts stored permission strings into valid Permission enums, ignoring unknown entries."""
+    valid = {p.value: p for p in Permission}
+    return frozenset(valid[v] for v in values if v in valid)

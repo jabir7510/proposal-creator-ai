@@ -10,7 +10,6 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
-from app.core.permissions import Role
 from app.models.audit import AuditEvent
 from app.models.jobs import Job, JobStatus, OutboxEvent
 from app.models.proposals import (
@@ -40,7 +39,7 @@ from tests.approval_fixtures import (
     send,
 )
 from tests.approval_support import create_proposal, revise
-from tests.integration.conftest import QueryCounter
+from tests.integration.conftest import QueryCounter, Role
 
 ES = EmailDeliveryStatus
 
@@ -288,15 +287,13 @@ async def test_self_approval(
 ) -> None:
     monkeypatch.setattr(get_settings(), "approval_requires_second_person", second_person)
     admin = team.headers[Role.ADMIN]
+    # Super admin can do any operation, including approving their own submission.
     await draft(client, admin, team.pid)
     assert (
         await client.post(f"/api/v1/proposals/{team.pid}/submit", json={}, headers=admin)
     ).status_code == 200
     r = await client.post(f"/api/v1/proposals/{team.pid}/approve", json={}, headers=admin)
-    if second_person:
-        assert r.status_code == 403 and r.json()["error"]["code"] == "self_approval_forbidden"
-    else:
-        assert r.status_code == 200
+    assert r.status_code == 200
 
 
 async def test_submit_requires_pdf_and_draft(

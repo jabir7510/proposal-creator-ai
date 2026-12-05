@@ -20,7 +20,6 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
-from app.core.permissions import Role
 from app.core.security import hash_password_async
 from app.db.session import get_engine, get_sessionmaker
 from app.models.identity import User, Workspace, WorkspaceMembership
@@ -32,11 +31,7 @@ DEMO_PROSPECT = "Northwind Mutual Insurance (fictional)"
 
 WORKSPACE_SLUG = "ainsurtech-demo"
 USERS = [
-    ("admin@ainsurtech-demo.example.com", "Demo Admin", Role.ADMIN),
-    ("sales@ainsurtech-demo.example.com", "Sam Sales", Role.SALES),
-    ("sales2@ainsurtech-demo.example.com", "Sana Sales", Role.SALES),
-    ("approver@ainsurtech-demo.example.com", "Alex Approver", Role.APPROVER),
-    ("reviewer@ainsurtech-demo.example.com", "Riya Reviewer", Role.REVIEWER),
+    ("admin@ainsurtech-demo.example.com", "Demo Admin"),
 ]
 
 
@@ -62,7 +57,7 @@ async def main() -> int:
         await session.execute(
             insert(User)
             .values(
-                [{"email": e, "full_name": n, "password_hash": password_hash} for e, n, _ in USERS]
+                [{"email": e, "full_name": n, "password_hash": password_hash} for e, n in USERS]
             )
             .on_conflict_do_nothing(index_elements=["email"])
         )
@@ -76,16 +71,23 @@ async def main() -> int:
         await session.execute(
             insert(WorkspaceMembership)
             .values(
-                [{"workspace_id": workspace_id, "user_id": ids[e], "role": r} for e, _, r in USERS]
+                [
+                    {
+                        "workspace_id": workspace_id,
+                        "user_id": ids[e],
+                        "is_super_admin": True,
+                        "custom_role_id": None,
+                    }
+                    for e, _ in USERS
+                ]
             )
             .on_conflict_do_nothing(index_elements=["workspace_id", "user_id"])
         )
         await session.commit()
-        await seed_estimation(
-            session, workspace_id, ids[USERS[0][0]], ids["approver@ainsurtech-demo.example.com"]
-        )
-        capabilities = await seed_capabilities(session, workspace_id, ids[USERS[0][0]])
-        await seed_prospect(session, workspace_id, ids["sales@ainsurtech-demo.example.com"])
+        admin_id = ids[USERS[0][0]]
+        await seed_estimation(session, workspace_id, admin_id, admin_id)
+        capabilities = await seed_capabilities(session, workspace_id, admin_id)
+        await seed_prospect(session, workspace_id, admin_id)
     await get_engine().dispose()
     print(f"Capabilities newly approved and queued for indexing: {capabilities}")
     print(f"Workspace '{WORKSPACE_SLUG}' ready. Users (password = DEMO_USER_PASSWORD in .env):")

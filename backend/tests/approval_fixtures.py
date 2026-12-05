@@ -9,11 +9,10 @@ from httpx import AsyncClient, Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
-from app.core.permissions import Role
 from app.providers.email import OutgoingEmail
 from app.workers import tasks_email
 from tests.approval_support import SeededProposal, create_proposal
-from tests.integration.conftest import MakeMember, MakeWorkspace, Member, login
+from tests.integration.conftest import MakeMember, MakeWorkspace, Member, Role, login
 
 __all__ = [
     "FakeEmailProvider",

@@ -223,7 +223,11 @@ async def approve(
     # Phase 1: read-only checks, then end the transaction before the storage read.
     proposal = await load_proposal(session, principal, proposal_id)
     submitted = await _pending_submission(session, principal, proposal)
-    if get_settings().approval_requires_second_person and submitted.actor_id == principal.user_id:
+    if (
+        get_settings().approval_requires_second_person
+        and not principal.is_super_admin
+        and submitted.actor_id == principal.user_id
+    ):
         raise PermissionDeniedError(
             "A different person must approve this proposal", code="self_approval_forbidden"
         )
@@ -235,7 +239,11 @@ async def approve(
     # Phase 2: lock and re-verify everything; state may have moved during the storage read.
     proposal = await load_proposal(session, principal, proposal_id, lock=True)
     submitted = await _pending_submission(session, principal, proposal)
-    if get_settings().approval_requires_second_person and submitted.actor_id == principal.user_id:
+    if (
+        get_settings().approval_requires_second_person
+        and not principal.is_super_admin
+        and submitted.actor_id == principal.user_id
+    ):
         raise PermissionDeniedError(
             "A different person must approve this proposal", code="self_approval_forbidden"
         )

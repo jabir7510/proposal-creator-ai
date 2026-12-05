@@ -24,7 +24,6 @@ import uuid
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 
-from app.core.permissions import Role
 from app.core.security import hash_password_async
 from app.db.session import get_engine, get_sessionmaker
 from app.domain.validation import normalize_email
@@ -67,9 +66,15 @@ async def create_admin(
             user.password_hash = password_hash
         await session.execute(
             insert(WorkspaceMembership)
-            .values(workspace_id=workspace_id, user_id=user.id, role=Role.ADMIN)
+            .values(
+                workspace_id=workspace_id,
+                user_id=user.id,
+                is_super_admin=True,
+                custom_role_id=None,
+            )
             .on_conflict_do_update(
-                index_elements=["workspace_id", "user_id"], set_={"role": Role.ADMIN}
+                index_elements=["workspace_id", "user_id"],
+                set_={"is_super_admin": True, "custom_role_id": None},
             )
         )
         audit.record(

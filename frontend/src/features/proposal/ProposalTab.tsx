@@ -145,7 +145,7 @@ export default function ProposalTab() {
           No proposal yet.{" "}
           {canEdit
             ? "Create one from the latest analysis and estimate; missing parts are marked as pending."
-            : "A sales user can create one."}
+            : "You do not have permission to create a proposal."}
         </Empty>
       ) : proposal.isPending ? (
         <Skeleton rows={6} />

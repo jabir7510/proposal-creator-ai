@@ -13,7 +13,6 @@ from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
-from app.core.permissions import Role
 from app.domain.contracts import KnowledgeDomain, SourceType
 from app.models.audit import AuditEvent
 from app.models.identity import User, Workspace, WorkspaceMembership
@@ -21,7 +20,7 @@ from app.models.proposals import Proposal, ProposalRevision
 from app.models.prospects import Prospect
 from app.providers.storage import get_storage
 from app.rag.vector_store import VectorRepository, VectorRow, WorkspaceScope
-from tests.integration.conftest import MakeMember, MakeWorkspace
+from tests.integration.conftest import MakeMember, MakeWorkspace, Role
 from tests.t2_support import make_prospect, sessionmaker, vectors  # noqa: F401
 
 _path = Path(__file__).resolve().parents[3] / "scripts" / "reset_demo_data.py"
@@ -175,7 +174,7 @@ async def test_shared_and_non_demo_users_survive(
     shared = await session.scalar(select(User).where(User.email == a.user_email))
     assert shared
     session.add(
-        WorkspaceMembership(workspace_id=b.workspace_id, user_id=shared.id, role=Role.ADMIN)
+        WorkspaceMembership(workspace_id=b.workspace_id, user_id=shared.id, is_super_admin=True)
     )
     await session.commit()
     await reset_mod.reset_workspace(a.slug, confirm=True, vectors=vectors)

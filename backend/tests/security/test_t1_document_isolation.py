@@ -8,11 +8,10 @@ import pytest
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.permissions import Role
 from app.models.crawl import CrawlPage, CrawlPageStatus
 from app.models.jobs import Job, JobStatus
 from tests import sample_files as files
-from tests.integration.conftest import MakeMember, MakeWorkspace, login
+from tests.integration.conftest import MakeMember, MakeWorkspace, Role, login
 from tests.integration.test_t1_documents import API, Flow, api, storage  # noqa: F401
 
 pytestmark = pytest.mark.usefixtures("database")

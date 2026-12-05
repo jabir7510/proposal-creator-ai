@@ -41,9 +41,9 @@ export const GUIDE: Record<GuideKey, GuideEntry> = {
     steps: [
       "Search by company name; filter by status.",
       "Open a lead to see its documents, analysis, estimate and proposal.",
-      "Create a lead with New lead (sales and admin).",
+      "Create a lead with New lead.",
     ],
-    who: "Everyone can read. Sales and admin can create and edit.",
+    who: "Super Admin and custom roles with lead permissions.",
     next: "Open a lead, then go to its Documents tab.",
   },
   "new-lead": {
@@ -54,7 +54,7 @@ export const GUIDE: Record<GuideKey, GuideEntry> = {
       "Describe the problem in a sentence or two; it guides the analysis.",
       "Add a primary contact if you have one. Leads from the public chat arrive here with consent recorded.",
     ],
-    who: "Sales and admin.",
+    who: "Super Admin and custom roles with lead write permission.",
     next: "Upload the prospect's documents.",
   },
   overview: {
@@ -64,7 +64,7 @@ export const GUIDE: Record<GuideKey, GuideEntry> = {
       "Edit details or contacts. If someone else saved first you will be asked to reload (no silent overwrite).",
       "Move status manually only for qualification or closing; the workflow advances it otherwise.",
     ],
-    who: "Sales and admin edit; approvers and reviewers read.",
+    who: "Super Admin and custom roles with lead permissions.",
     next: "Documents: upload files and crawl the website.",
   },
   documents: {
@@ -76,7 +76,7 @@ export const GUIDE: Record<GuideKey, GuideEntry> = {
       "Wait for Extracted. Rejected files show the reason (for example a renamed executable).",
       "Optionally Crawl website: same site only, robots.txt respected, private addresses refused.",
     ],
-    who: "Sales and admin upload; everyone can see the list.",
+    who: "Super Admin and custom roles with document write permission.",
     safety:
       "Files and web pages are untrusted data. Macros, encrypted files, zip bombs and spoofed types are rejected. Text that tries to instruct the AI is treated as data.",
     next: "Analysis, once at least one document is Extracted.",
@@ -91,7 +91,7 @@ export const GUIDE: Record<GuideKey, GuideEntry> = {
       "Accept, edit or reject requirements. Inferred ones are marked and need confirmation.",
       "Read the capability fit: rows without official evidence say Requires confirmation.",
     ],
-    who: "Sales and admin run it; everyone can read.",
+    who: "Super Admin and custom roles with analysis permission.",
     safety:
       "Every claim needs evidence or is labelled an assumption. The AI never sets prices, dates or recipients.",
     next: "Estimate.",
@@ -106,7 +106,7 @@ export const GUIDE: Record<GuideKey, GuideEntry> = {
       "Add third-party costs or a discount if needed.",
       "No approved rate card? The estimate shows Commercial estimate pending, with no prices.",
     ],
-    who: "Sales and admin edit; everyone can read.",
+    who: "Super Admin and custom roles with estimate edit permission.",
     safety:
       "Money is exact decimal arithmetic. The same inputs always give the same totals. AI never sets rates.",
     next: "Proposal.",
@@ -120,7 +120,7 @@ export const GUIDE: Record<GuideKey, GuideEntry> = {
       "Edit wording where needed. Each edit creates a new revision; older revisions never change.",
       "Download the PPTX or PDF, then Go to approval.",
     ],
-    who: "Sales and admin create and edit; everyone can read.",
+    who: "Super Admin and custom roles with proposal edit permission.",
     safety:
       "Rendering never calls AI. Editing after approval cancels that approval. Every slide carries the review label until AInsurtech approves it.",
     next: "Approval and sending.",
@@ -130,12 +130,12 @@ export const GUIDE: Record<GuideKey, GuideEntry> = {
     purpose:
       "A second person approves the exact revision, PDF, recipient, subject and message. Only then can it be sent.",
     steps: [
-      "Sales: write the email and Submit for approval.",
-      "Approver (not the submitter): check the binding and the PDF, then Approve or Reject.",
-      "Approver: Send email and confirm the exact recipient and subject.",
+      "Write the email and Submit for approval.",
+      "Check the binding and the PDF, then Approve or Reject.",
+      "Send email and confirm the exact recipient and subject.",
       "If the outcome is ever unknown, record what you checked; it is never resent automatically.",
     ],
-    who: "Sales submit. Approvers and admin approve and send.",
+    who: "Super Admin can perform all steps; custom roles follow their assigned submit, approve and send permissions.",
     safety:
       "Nothing is sent without the Send click. Any edit after approval blocks sending. Delivery uses the configured mail server only.",
     next: "The lead moves to Proposal sent.",
@@ -164,14 +164,15 @@ export const GUIDE: Record<GuideKey, GuideEntry> = {
     who: "Admins.",
   },
   users: {
-    title: "Users",
-    purpose: "Who can work in this workspace and with which role.",
+    title: "Users & roles",
+    purpose: "Manage custom roles and workspace members.",
     steps: [
-      "Add a user with a role: admin, sales, approver or reviewer.",
-      "Change roles as responsibilities change. You cannot remove your own admin role.",
+      "Create custom roles with the exact permissions needed, or assign Super Admin for full access.",
+      "Add users and assign them Super Admin or a custom role.",
+      "Change roles as responsibilities change. You cannot remove your own Super Admin role.",
     ],
-    who: "Admins.",
-    safety: "Approval needs two different people, so keep at least one approver besides sales.",
+    who: "Super Admin (or custom roles with user management permission).",
+    safety: "Custom roles still require a second person to approve proposals when configured.",
   },
   guide: {
     title: "How the workflow works",

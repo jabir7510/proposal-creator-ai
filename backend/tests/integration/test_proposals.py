@@ -10,7 +10,6 @@ from sqlalchemy import select, text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.permissions import Role
 from app.models.audit import AuditEvent
 from app.models.jobs import Job, JobStatus, OutboxEvent
 from app.models.proposals import (
@@ -26,7 +25,7 @@ from app.services import analysis_read, estimate_read, proposal_render
 from app.services import proposals as proposal_service
 from app.workers.base import run_job
 from app.workers.tasks_proposals import render_proposal
-from tests.integration.conftest import MakeMember, MakeWorkspace, Member, QueryCounter, login
+from tests.integration.conftest import MakeMember, MakeWorkspace, Member, QueryCounter, Role, login
 from tests.proposal_samples import estimate, fake_pdf, summary
 
 API = "/api/v1"

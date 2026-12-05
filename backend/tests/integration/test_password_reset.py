@@ -10,7 +10,6 @@ from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
-from app.core.permissions import Role
 from app.db.session import get_sessionmaker
 from app.models.audit import AuditEvent
 from app.models.identity import PasswordResetRequest, RefreshToken, User
@@ -18,7 +17,7 @@ from app.models.jobs import OutboxEvent
 from app.providers.email import EmailUnavailableError
 from app.services import password_reset
 from tests.approval_fixtures import FakeEmailProvider
-from tests.integration.conftest import PASSWORD, MakeMember, MakeWorkspace, login
+from tests.integration.conftest import PASSWORD, MakeMember, MakeWorkspace, Role, login
 
 NEW_PASSWORD = "a-brand-new-passphrase-7"
 

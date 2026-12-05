@@ -15,7 +15,6 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
-from app.core.permissions import Role
 from app.domain.contracts import EstimateStatus, RequirementRef, WbsDraft
 from app.models.audit import AuditEvent
 from app.models.estimation import Estimate, EstimateState
@@ -24,7 +23,7 @@ from app.providers.ai.base import AIProviderError, StructuredRequest, Usage
 from app.services import analysis_read, estimate_read, wbs_drafting
 from app.workers.base import run_job
 from app.workers.tasks_estimation import draft_wbs
-from tests.integration.conftest import MakeMember, MakeWorkspace, Member, QueryCounter, login
+from tests.integration.conftest import MakeMember, MakeWorkspace, Member, QueryCounter, Role, login
 
 pytestmark = pytest.mark.usefixtures("database")
 API = "/api/v1"

@@ -3,8 +3,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.permissions import Role
-from tests.integration.conftest import PASSWORD, MakeMember, MakeWorkspace, login
+from tests.integration.conftest import PASSWORD, MakeMember, MakeWorkspace, Role, login
 
 
 async def test_login_me_refresh_logout(

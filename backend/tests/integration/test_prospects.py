@@ -1,8 +1,7 @@
 import pytest
 from httpx import AsyncClient
 
-from app.core.permissions import Role
-from tests.integration.conftest import MakeMember, MakeWorkspace, QueryCounter, login
+from tests.integration.conftest import MakeMember, MakeWorkspace, QueryCounter, Role, login
 
 LEAD = {
     "company_name": "  Gulf Takaful  Co ",
@@ -168,8 +167,16 @@ async def test_admin_cannot_lock_self_out(
 ) -> None:
     admin = await make_member(await make_workspace(), Role.ADMIN)
     headers = await login(client, admin)
+    role_resp = await client.post(
+        "/api/v1/admin/roles",
+        json={"name": "Viewer", "permissions": ["prospect:read"]},
+        headers=headers,
+    )
+    assert role_resp.status_code == 201
     demote = await client.patch(
-        f"/api/v1/admin/users/{admin.user_id}", json={"role": "sales"}, headers=headers
+        f"/api/v1/admin/users/{admin.user_id}",
+        json={"is_super_admin": False, "custom_role_id": role_resp.json()["id"]},
+        headers=headers,
     )
     remove = await client.delete(f"/api/v1/admin/users/{admin.user_id}", headers=headers)
     assert demote.status_code == remove.status_code == 400

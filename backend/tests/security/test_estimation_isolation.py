@@ -6,9 +6,8 @@ import pytest
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.permissions import Role
 from app.services import estimate_read
-from tests.integration.conftest import MakeMember, MakeWorkspace, login
+from tests.integration.conftest import MakeMember, MakeWorkspace, Role, login
 from tests.integration.test_estimation import drafted, setup_ws
 
 pytestmark = pytest.mark.usefixtures("database")

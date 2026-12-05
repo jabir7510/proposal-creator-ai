@@ -1,7 +1,6 @@
 from httpx import AsyncClient
 
-from app.core.permissions import Role
-from tests.integration.conftest import MakeMember, MakeWorkspace, login
+from tests.integration.conftest import MakeMember, MakeWorkspace, Role, login
 
 ANSWERS = [
     "Desert Re Brokers",

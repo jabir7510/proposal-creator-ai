@@ -90,7 +90,9 @@ async def get_approval(
         history=events,
         email=EmailDeliveryOut.model_validate(email) if email else None,
         email_send_enabled=settings.email_send_enabled,
-        approval_requires_second_person=settings.approval_requires_second_person,
+        approval_requires_second_person=(
+            settings.approval_requires_second_person and not principal.is_super_admin
+        ),
     )
 
 

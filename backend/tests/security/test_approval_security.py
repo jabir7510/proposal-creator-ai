@@ -6,11 +6,10 @@ import pytest
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.permissions import Role
 from tests.approval_fixtures import *  # noqa: F403
 from tests.approval_fixtures import Team, approve_flow, draft
 from tests.approval_support import create_proposal
-from tests.integration.conftest import MakeMember, MakeWorkspace, login
+from tests.integration.conftest import MakeMember, MakeWorkspace, Role, login
 
 Z = "00000000-0000-0000-0000-000000000000"
 

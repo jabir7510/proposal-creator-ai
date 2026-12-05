@@ -6,9 +6,8 @@ from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
-from app.core.permissions import Role
 from app.models.analysis import AIUsageRecord
-from tests.integration.conftest import MakeMember, MakeWorkspace, login
+from tests.integration.conftest import MakeMember, MakeWorkspace, Role, login
 from tests.t2_support import make_prospect, seed_results
 
 
