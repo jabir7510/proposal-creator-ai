@@ -5,6 +5,7 @@ import uuid
 from datetime import UTC, datetime
 from typing import Any
 
+import structlog
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
@@ -31,6 +32,7 @@ from app.services import prospects as prospect_service
 
 RENDER_TASK = "documents.render_proposal"
 RENDER_QUEUE = "documents"
+log = structlog.get_logger("proposals")
 
 
 class ContentValidationError(AppError):
@@ -245,6 +247,12 @@ async def request_render(
         entity_id=proposal.id,
         prospect_id=proposal.prospect_id,
         details={"revision": number, "job_id": str(job.id)},
+    )
+    log.info(
+        "proposal_render_queued",
+        proposal_id=str(proposal.id),
+        revision=number,
+        job_id=str(job.id),
     )
     return JobAccepted(job_id=job.id, status=job.status)
 

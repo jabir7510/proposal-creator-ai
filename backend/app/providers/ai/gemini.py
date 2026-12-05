@@ -2,6 +2,7 @@
 
 import asyncio
 import random
+import time
 from typing import Any
 
 import httpx
@@ -79,8 +80,10 @@ class GeminiProvider(LocalEmbeddings):
                     log.warning("gemini_error", status=exc.code)
                     raise error from exc
             except (httpx.TransportError, TimeoutError, ConnectionError) as exc:
+                log.warning("gemini_transport_error", attempt=attempt, error=type(exc).__name__)
                 if last:
                     raise AIProviderError("ai_unavailable", retryable=True) from exc
+            log.info("gemini_retrying", attempt=attempt + 1)
             await asyncio.sleep(min(30, 2**attempt) + random.uniform(0, 1))  # noqa: S311
         raise AIProviderError("ai_unavailable", retryable=True)  # pragma: no cover
 
@@ -98,6 +101,13 @@ class GeminiProvider(LocalEmbeddings):
         )
         usage = Usage(model)
         contents: list[Any] = [prompt]
+        started = time.monotonic()
+        log.info(
+            "gemini_request_started",
+            task=request.task,
+            model=model,
+            sources=len(request.sources),
+        )
         for attempt in range(MAX_REPAIRS + 1):
             response = await self._call(model=model, contents=contents, config=config)
             meta = response.usage_metadata
@@ -105,7 +115,16 @@ class GeminiProvider(LocalEmbeddings):
                 usage.input_tokens += meta.prompt_token_count or 0
                 usage.output_tokens += meta.candidates_token_count or 0
             try:
-                return schema.model_validate_json(response.text or ""), usage
+                parsed = schema.model_validate_json(response.text or "")
+                log.info(
+                    "gemini_request_finished",
+                    task=request.task,
+                    model=model,
+                    input_tokens=usage.input_tokens,
+                    output_tokens=usage.output_tokens,
+                    duration_ms=round((time.monotonic() - started) * 1000),
+                )
+                return parsed, usage
             except ValidationError as exc:
                 log.warning("gemini_invalid_output", task=request.task, attempt=attempt)
                 contents = [

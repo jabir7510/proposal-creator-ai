@@ -241,6 +241,13 @@ class AnalysisPipeline:
             reasoning=task in (FIT_TASK, SOLUTION_TASK),
         )
         output: T | None = None
+        log.info(
+            "analysis_stage_started",
+            run_id=str(run.id),
+            task=task,
+            sources=len(kept),
+            dropped_sources=dropped,
+        )
         for attempt in range(MAX_CITATION_REPAIRS + 1):
             try:
                 output, usage = await self.provider.generate(request, schema)
@@ -251,6 +258,14 @@ class AnalysisPipeline:
                 raise
             await self._record_usage(run, task, usage, sources=kept)
             budget.used += usage.input_tokens or sum(count_tokens(s.text) for s in kept)
+            log.info(
+                "analysis_stage_finished",
+                run_id=str(run.id),
+                task=task,
+                model=usage.model,
+                input_tokens=usage.input_tokens,
+                output_tokens=usage.output_tokens,
+            )
             invalid = cited_ids(output.model_dump()) - allowed
             if not invalid:
                 break

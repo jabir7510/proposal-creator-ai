@@ -8,6 +8,7 @@ Neither keys nor prompt or answer text are ever logged.
 import asyncio
 import json
 import random
+import time
 from collections.abc import Awaitable, Callable
 from typing import Any
 
@@ -174,10 +175,12 @@ class GroqProvider(LocalEmbeddings):
                 if waits > MAX_RATE_WAITS:
                     raise AIProviderError("ai_rate_limited", retryable=True)
                 delay = delay if delay is not None else min(60, 2**waits)
+                log.warning("groq_rate_limited", status=status, waits=waits, delay_s=delay)
                 await self._sleep(delay + random.uniform(0.5, 1.5))  # noqa: S311
                 continue
             if status >= 500 or status in (408, 498):
                 failures += 1
+                log.warning("groq_transient_error", status=status, failures=failures)
                 if failures >= MAX_FAILURES:
                     raise AIProviderError("ai_unavailable", retryable=True)
                 await self._sleep(2**failures + random.uniform(0, 1))  # noqa: S311
@@ -202,6 +205,13 @@ class GroqProvider(LocalEmbeddings):
         body = self._body(request, schema)
         usage = Usage(body["model"])
         prompt = body["messages"][1]["content"]
+        started = time.monotonic()
+        log.info(
+            "groq_request_started",
+            task=request.task,
+            model=body["model"],
+            sources=len(request.sources),
+        )
         async with httpx.AsyncClient(
             base_url=BASE_URL,
             headers={"Authorization": f"Bearer {key}"},
@@ -223,7 +233,16 @@ class GroqProvider(LocalEmbeddings):
                         raise AIProviderError("ai_output_truncated", retryable=False, usage=usage)
                     try:
                         content = choice["message"].get("content") or ""
-                        return schema.model_validate_json(content), usage
+                        parsed = schema.model_validate_json(content)
+                        log.info(
+                            "groq_request_finished",
+                            task=request.task,
+                            model=usage.model,
+                            input_tokens=usage.input_tokens,
+                            output_tokens=usage.output_tokens,
+                            duration_ms=round((time.monotonic() - started) * 1000),
+                        )
+                        return parsed, usage
                     except ValidationError as exc:
                         problem = "; ".join(
                             f"{'.'.join(map(str, e['loc']))}: {e['msg']}" for e in exc.errors()[:5]

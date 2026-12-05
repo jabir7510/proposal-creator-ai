@@ -17,3 +17,4 @@ test-results/
 frontend/test-results/
 frontend/playwright-report/
 .claude/worktrees/
+/*.pdf
