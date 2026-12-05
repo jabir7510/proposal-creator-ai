@@ -459,6 +459,25 @@ def _num(value: Decimal) -> str:
     return f"{quantized:,.0f}" if quantized == quantized.to_integral() else f"{quantized:,.1f}"
 
 
+MATCH_LABELS = {
+    "existing_product": "Existing product",
+    "configurable_extension": "Configurable extension",
+    "custom_development": "Custom development",
+    "consulting_service": "Consulting service",
+    "third_party_dependency": "Third-party dependency",
+    "not_currently_supported": "Not currently supported",
+}
+
+
+def _match_label(match_type: str, capability: str | None, needs_confirmation: bool) -> str:
+    """Spec stage 3: without official evidence the fit is "Requires confirmation", never a
+    committed (or ruled-out) feature."""
+    if capability is None and needs_confirmation:
+        return "Requires confirmation"
+    label = MATCH_LABELS.get(match_type, match_type.replace("_", " ").capitalize())
+    return label + (" (to confirm)" if needs_confirmation else "")
+
+
 def _pct(value: Decimal) -> str:
     """Scenario.contingency_pct is a fraction (0.15 -> 15 %)."""
     return f"{_num(value * 100)} %"
@@ -623,8 +642,8 @@ def build_pages(ctx: Ctx, content: ProposalContent) -> list[list[PageSpec]]:
         rows = [
             [
                 f.requirement,
-                f.capability or "No matching capability",
-                f.match_type + (" (to confirm)" if f.needs_confirmation else ""),
+                f.capability or "No approved evidence yet",
+                _match_label(f.match_type, f.capability, f.needs_confirmation),
                 f.confidence.title(),
                 f.note,
             ]

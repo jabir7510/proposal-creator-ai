@@ -266,6 +266,14 @@ def _usable(sources: tuple[SourceText, ...]) -> list[SourceText]:
     return [s for s in sources if "[flagged" not in s.label]
 
 
+# Document metadata (labels, disclaimers) is not a requirement; a real model would skip it too.
+_BOILERPLATE = re.compile(
+    r"synthetic|demonstration data|fictional company|not a real request|confidential|"
+    r"prompt-injection test|untrusted data",
+    re.I,
+)
+
+
 def _sentences(source: SourceText) -> list[str]:
     body = "\n".join(
         line for line in source.text.splitlines() if not line.startswith(("Section:", "Columns:"))
@@ -273,7 +281,7 @@ def _sentences(source: SourceText) -> list[str]:
     out = []
     for s in _SENT.split(" ".join(body.split())):
         s = s.strip(" -")
-        if 25 <= len(s) <= 400 and not looks_like_injection(s):
+        if 25 <= len(s) <= 400 and not looks_like_injection(s) and not _BOILERPLATE.search(s):
             out.append(s)
     return out
 
@@ -394,9 +402,9 @@ def fake_requirements(request: StructuredRequest) -> dict[str, Any]:
                     "is_inferred": not explicit,
                 }
             )
-            if len(out) >= 12:
-                return {"requirements": out}
-    return {"requirements": out}
+    # Explicit requirements first, then inferred ones (stable order within each group).
+    out.sort(key=lambda r: r["is_inferred"])
+    return {"requirements": out[:12]}
 
 
 def _tokens(text: str) -> set[str]:
