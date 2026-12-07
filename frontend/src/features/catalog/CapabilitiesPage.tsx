@@ -12,6 +12,7 @@ import {
   useCapabilities,
   useImportCatalogue,
   useReviewCapability,
+  useScrapeCatalogue,
 } from "./api";
 import { Pager, usePager } from "../../components/Pager";
 
@@ -24,30 +25,63 @@ const STATUS_LABELS: Record<CapabilityStatus, string> = {
 
 function ImportPanel() {
   const client = useQueryClient();
-  const start = useImportCatalogue();
-  const job = useJobProgress(start.data?.job_id, () =>
+  const [updateExisting, setUpdateExisting] = useState(false);
+  const [lastMode, setLastMode] = useState<"import" | "scrape" | null>(null);
+  const startImport = useImportCatalogue();
+  const startScrape = useScrapeCatalogue();
+  const jobId =
+    lastMode === "scrape"
+      ? startScrape.data?.job_id
+      : lastMode === "import"
+        ? startImport.data?.job_id
+        : undefined;
+  const job = useJobProgress(jobId, () =>
     client.invalidateQueries({ queryKey: catalogKeys.lists }),
   );
-  const active = !!start.data && !isTerminal(job.data);
-  const error = start.error instanceof ApiError ? start.error : null;
+  const active = !!jobId && !isTerminal(job.data);
+  const pending = startImport.isPending || startScrape.isPending || active;
+  const rawError = lastMode === "scrape" ? startScrape.error : startImport.error;
+  const error = rawError instanceof ApiError ? rawError : null;
+
+  const triggerImport = () => {
+    startScrape.reset();
+    startImport.reset();
+    setLastMode("import");
+    startImport.mutate();
+  };
+
+  const triggerScrape = () => {
+    startImport.reset();
+    startScrape.reset();
+    setLastMode("scrape");
+    startScrape.mutate({ update_existing: updateExisting });
+  };
+
   return (
     <div className="import-panel">
-      <button
-        type="button"
-        disabled={start.isPending || active}
-        onClick={() => {
-          start.reset();
-          start.mutate();
-        }}
-      >
-        {active ? "Importing…" : "Import public catalogue"}
-      </button>
+      <div className="row-actions">
+        <button type="button" className="primary" disabled={pending} onClick={triggerScrape}>
+          {active && lastMode === "scrape" ? "Scraping…" : "Scrape website"}
+        </button>
+        <button type="button" disabled={pending} onClick={triggerImport}>
+          {active && lastMode === "import" ? "Importing…" : "Import public catalogue"}
+        </button>
+      </div>
+      <label className="small muted">
+        <input
+          type="checkbox"
+          checked={updateExisting}
+          disabled={pending}
+          onChange={(e) => setUpdateExisting(e.target.checked)}
+        />{" "}
+        Update existing entries when scraping
+      </label>
       {active && (
         <div className="job-progress" aria-live="polite">
           <div
             className="progress"
             role="progressbar"
-            aria-label="Import progress"
+            aria-label={lastMode === "scrape" ? "Scrape progress" : "Import progress"}
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={job.data?.progress_percent ?? 0}
@@ -62,12 +96,15 @@ function ImportPanel() {
       )}
       {job.data?.status === "succeeded" && (
         <p className="small" role="status">
-          Import finished. New entries are drafts until reviewed.
+          {lastMode === "scrape"
+            ? "Website scrape finished. New or updated entries are drafts until reviewed."
+            : "Import finished. New entries are drafts until reviewed."}
         </p>
       )}
       {job.data?.status === "failed" && (
         <p role="alert" className="field-error">
-          Import failed{job.data.safe_error_code ? ` (${job.data.safe_error_code})` : ""}.{" "}
+          {lastMode === "scrape" ? "Scrape" : "Import"} failed
+          {job.data.safe_error_code ? ` (${job.data.safe_error_code})` : ""}.{" "}
           {job.data.safe_error_message}
         </p>
       )}

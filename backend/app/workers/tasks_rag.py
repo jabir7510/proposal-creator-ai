@@ -14,7 +14,7 @@ from app.domain.contracts import (
     PurgeSourceRequest,
 )
 from app.providers.ai.base import AIProviderError
-from app.services import capabilities, knowledge_index
+from app.services import capabilities, catalog_scrape, knowledge_index
 from app.workers.base import JobContext, PermanentJobError, TransientJobError, job_task
 
 
@@ -23,6 +23,8 @@ async def _mapped_errors() -> AsyncIterator[None]:
     try:
         yield
     except knowledge_index.IndexingError as exc:
+        raise PermanentJobError(exc.code, exc.safe_message) from exc
+    except catalog_scrape.CatalogScrapeError as exc:
         raise PermanentJobError(exc.code, exc.safe_message) from exc
     except AIProviderError as exc:
         if exc.retryable:
@@ -84,3 +86,23 @@ async def index_capability(
 async def import_catalog(ctx: JobContext) -> dict[str, Any]:
     await ctx.progress(10, "importing")
     return await _run(capabilities.run_import(ctx.sessionmaker, ctx.job_id, ctx.workspace_id))
+
+
+@job_task(catalog_scrape.SCRAPE_CATALOG_TASK, queue="ingestion")
+async def scrape_catalog(
+    ctx: JobContext,
+    base_url: str = "https://ainsurtek.com/",
+    update_existing: bool = False,
+) -> dict[str, Any]:
+    await ctx.progress(15, "scraping")
+    result = await _run(
+        catalog_scrape.run_scrape(
+            ctx.sessionmaker,
+            ctx.job_id,
+            ctx.workspace_id,
+            base_url,
+            update_existing=update_existing,
+        )
+    )
+    await ctx.progress(95, "indexed")
+    return result

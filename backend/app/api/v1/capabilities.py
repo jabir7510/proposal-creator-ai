@@ -14,9 +14,11 @@ from app.schemas.knowledge import (
     CapabilityCreate,
     CapabilityOut,
     CapabilityReview,
+    CapabilityScrapeRequest,
     CapabilityUpdate,
 )
 from app.services import capabilities as service
+from app.services import catalog_scrape
 from app.services.idempotency import run_idempotent
 from app.services.rate_limit import enforce
 
@@ -69,6 +71,34 @@ async def import_capabilities(
         scope="catalog-import:create",
         key=idempotency_key,
         body={},
+        response_model=JobAccepted,
+        action=action,
+    )
+
+
+@router.post("/scrape-jobs", response_model=JobAccepted, status_code=202)
+async def scrape_capabilities(
+    principal: Manager,
+    session: SessionDep,
+    limiter: LimiterDep,
+    body: CapabilityScrapeRequest | None = None,
+    idempotency_key: Annotated[str | None, Header()] = None,
+) -> JobAccepted:
+    await enforce(
+        limiter, f"jobs:catalog-scrape:{principal.user_id}", limit=10, window_seconds=3600
+    )
+    request = body or CapabilityScrapeRequest()
+
+    async def action() -> JobAccepted:
+        job = catalog_scrape.create_scrape_job(session, principal, request)
+        return JobAccepted(job_id=job.id, status=job.status)
+
+    return await run_idempotent(
+        session,
+        principal,
+        scope="catalog-scrape:create",
+        key=idempotency_key,
+        body=request.model_dump(mode="json"),
         response_model=JobAccepted,
         action=action,
     )

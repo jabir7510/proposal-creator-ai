@@ -1,13 +1,38 @@
-# AInsurtech public capability baseline (spec section 2). Imported as DRAFT records: an admin
-# must review and approve each one before it can be used in client-facing analysis.
+# AInsurtech public capability baseline (scraped from https://ainsurtek.com/ and its product,
+# service, technology, and about-us pages).
+# Imported as DRAFT records by `Import public catalogue`; `scripts/seed_demo.py` seeds them as
+# APPROVED demo records.
 #
-# Sources: only the official public domain https://ainsurtek.com/ (no other site was used and
-# no personal contact details are stored). Descriptions restate only what the public baseline
-# says; product features are NOT inferred from product names. Every product record says so and
-# needs confirmation from the product owner before it is proposed as a committed feature.
-# Evidence date: the date the baseline was recorded in the specification.
+# Sources: only the official public domain https://ainsurtek.com/ (including the Alif & Mehr
+# homepage section / ai-features.png, /services/, /about-us/, /technology/, and individual
+# product/service pages).
 
 capabilities:
+  # ----------------------------------------------------------------------- company profile
+  - key: company-ainsurtech-overview
+    name: AInsurtech (AJMS Group) Company Profile
+    kind: service
+    category: Company profile
+    summary: >-
+      AInsurtech is an AJMS Group entity (headquartered in Dubai, UAE, and led by Founding Partner
+      & CEO Dr. Abhishek Jajoo) specializing in bespoke IT, Regtech, Fintech, and Insurtech
+      solutions within the BFSI sector. Serving regulators, insurance companies, and industry
+      stakeholders across General Insurance, Takaful, Life Insurance, Medical Insurance, and
+      Insurance Broking, AInsurtech combines domain experts in insurance, actuarial science,
+      accounting, and technology to deliver cost-effective, scalable products and consulting.
+    industries:
+      - General insurance
+      - Takaful
+      - Life insurance
+      - Medical insurance
+      - Insurance broking
+      - Banking and financial services (BFSI)
+    use_cases:
+      - End-to-end digital transformation for insurers, brokers, and regulators
+      - Combined domain consulting (actuarial, IFRS, GRC, tax) and software delivery
+    source_urls: [https://ainsurtek.com/, https://ainsurtek.com/about-us/]
+    evidence_date: 2026-12-07
+
   # ----------------------------------------------------------------------- insurance segments
   - key: segment-general-insurance
     name: General insurance
@@ -15,182 +40,438 @@ capabilities:
     category: Insurance segment
     summary: AInsurtech lists general insurance among the insurance segments it serves.
     industries: [General insurance]
-    source_urls: [https://ainsurtek.com/]
-    evidence_date: 2026-12-05
+    source_urls: [https://ainsurtek.com/, https://ainsurtek.com/about-us/]
+    evidence_date: 2026-12-07
   - key: segment-takaful
     name: Takaful
     kind: segment
     category: Insurance segment
     summary: AInsurtech lists Takaful among the insurance segments it serves.
     industries: [Takaful]
-    source_urls: [https://ainsurtek.com/]
-    evidence_date: 2026-12-05
+    source_urls: [https://ainsurtek.com/, https://ainsurtek.com/about-us/]
+    evidence_date: 2026-12-07
   - key: segment-life-insurance
     name: Life insurance
     kind: segment
     category: Insurance segment
     summary: AInsurtech lists life insurance among the insurance segments it serves.
     industries: [Life insurance]
-    source_urls: [https://ainsurtek.com/]
-    evidence_date: 2026-12-05
+    source_urls: [https://ainsurtek.com/, https://ainsurtek.com/about-us/]
+    evidence_date: 2026-12-07
   - key: segment-medical-insurance
     name: Medical insurance
     kind: segment
     category: Insurance segment
     summary: AInsurtech lists medical insurance among the insurance segments it serves.
     industries: [Medical insurance]
-    source_urls: [https://ainsurtek.com/]
-    evidence_date: 2026-12-05
+    source_urls: [https://ainsurtek.com/, https://ainsurtek.com/about-us/]
+    evidence_date: 2026-12-07
   - key: segment-insurance-broking
     name: Insurance broking
     kind: segment
     category: Insurance segment
     summary: AInsurtech lists insurance broking among the insurance segments it serves.
     industries: [Insurance broking]
-    source_urls: [https://ainsurtek.com/]
-    evidence_date: 2026-12-05
+    source_urls: [https://ainsurtek.com/, https://ainsurtek.com/about-us/]
+    evidence_date: 2026-12-07
 
   # ----------------------------------------------------------------------- products
+  - key: alif-and-mehr
+    name: Alif & Mehr
+    kind: product
+    category: Product
+    summary: >-
+      Alif & Mehr is AInsurtech's 3D interactive AI assistant / virtual chatbot for digital
+      customer engagement. Official website capabilities include Advanced NLP for natural
+      conversation understanding, Interactive Animation (lifelike 3D characters with realistic
+      movements), Voice Recognition (accurate processing of spoken commands and dynamic,
+      interactive responses), Web Navigation (responding and redirecting users to web
+      applications based on input), and Customizable and Continuous Training (tailorable
+      responses, ongoing learning, and brand alignment).
+    use_cases:
+      - 3D interactive virtual AI assistant and conversational chatbot for websites
+      - Voice-enabled spoken command recognition with dynamic interactive responses
+      - Automated web application navigation and user redirection based on input
+      - Brand-aligned customer engagement with continuous training and custom responses
+    industries:
+      - General insurance
+      - Takaful
+      - Life insurance
+      - Medical insurance
+      - Insurance broking
+      - Banking and financial services (BFSI)
+    integration_needs:
+      - Web application embedding and navigation/redirect endpoints
+      - Domain knowledge base and brand training configuration
+    exclusions:
+      - Supported language list, hosting model, and licensing terms to be confirmed with the product owner
+    source_urls: [https://ainsurtek.com/]
+    evidence_date: 2026-12-07
   - key: icor
     name: iCOR
     kind: product
     category: Product
     summary: >-
-      iCOR is a product shown in the AInsurtech product catalogue and has its own product page.
-      Feature detail has not been verified for this catalogue record; confirm scope with the
-      product owner before proposing it as a committed feature.
-    source_urls: [https://ainsurtek.com/icor/, https://ainsurtek.com/products/]
-    exclusions: [Features not confirmed by the product owner]
-    evidence_date: 2026-12-05
-  - &product
-    key: zeos
+      iCOR is AInsurtech's full-fledged web-based General Insurance Core System (also offered as
+      the iCOR Broking Solution for insurance brokers). Built on simplified business practices
+      and Configure, Price, Quote (CPQ) concepts, iCOR covers eKYC, workflow-driven underwriting
+      and claims, a Finance module, operational/finance/actuarial reporting, data-driven
+      dashboards, configurable master setups, and a robust tariff engine.
+    use_cases:
+      - End-to-end general insurance policy administration, underwriting, and claims workflows
+      - Configure, Price, Quote (CPQ) with a configurable tariff engine
+      - Insurance broking client management, policy issuance, and claims handling (iCOR Broking Solution)
+      - Integrated eKYC, finance module, and operational/actuarial reporting
+    industries: [General insurance, Insurance broking]
+    integration_needs:
+      - Finance/accounting, eKYC, and reporting integrations as scoped per deployment
+    source_urls: [https://ainsurtek.com/icor/, https://ainsurtek.com/technology/, https://ainsurtek.com/products/]
+    evidence_date: 2026-12-07
+  - key: zeos
     name: ZEOS
     kind: product
     category: Product
     summary: >-
-      ZEOS is a product shown in the AInsurtech product catalogue. Feature detail has not been
-      verified from an official product page; confirm with the product owner before proposing.
-    source_urls: [https://ainsurtek.com/products/]
-    exclusions: [Features not confirmed by the product owner]
-    evidence_date: 2026-12-05
-  - <<: *product
-    key: adpt
+      ZEOS is AInsurtech's digital End of Service and Pension Portal for employee benefits
+      administration across the United Arab Emirates. It streamlines interactions between
+      employees, employers, and the Ministry of Human Resources and Emiratisation (MOHRE),
+      giving employees real-time access to end-of-service benefits and pension information while
+      enabling employers to manage workforce financial entitlements accurately.
+    use_cases:
+      - UAE End of Service and Pension administration portal
+      - Real-time employee self-service visibility into end-of-service and pension entitlements
+      - Employer workforce financial entitlement management and MOHRE alignment
+    industries: [Banking and financial services (BFSI), General insurance, Life insurance]
+    source_urls: [https://ainsurtek.com/zeos/, https://ainsurtek.com/products/]
+    evidence_date: 2026-12-07
+  - key: adpt
     name: ADPT
+    kind: product
+    category: Product
     summary: >-
-      ADPT is a product shown in the AInsurtech product catalogue. Feature detail has not been
-      verified from an official product page; confirm with the product owner before proposing.
-  - <<: *product
-    key: cecl
+      ADPT is AInsurtech's automated IFRS 17 software solution built by specialists in Actuary,
+      Finance, CPA, and Chartered Accountancy. It provides IFRS Actuarial Accounting (sub-ledger
+      modules), IFRS 17 Actuarial Cash Flow Modelling including Fulfilment Cash Flows (FCF) for
+      Life and Non-Life contracts, Reporting and Disclosure modules, customizable analytical
+      dashboards, and comparative IFRS 4 vs IFRS 17 parallel reporting. Supports input via Excel
+      upload, API/ETL staging database, or direct on-premise Core DB ETL staging tables.
+    use_cases:
+      - Automated IFRS 17 sub-ledger actuarial accounting and financial reporting/disclosures
+      - IFRS 17 actuarial cash flow modelling (FCF) for Life and Non-Life insurance contracts
+      - Parallel IFRS 4 vs IFRS 17 comparative impact reporting and departmental dashboards
+    industries: [General insurance, Life insurance, Takaful, Medical insurance]
+    integration_needs:
+      - Predefined Excel template upload, API/scheduler with database-agnostic ETL Staging DB, or direct on-premise Core DB ETL staging table
+    source_urls: [https://ainsurtek.com/adpt/, https://ainsurtek.com/services/, https://ainsurtek.com/products/]
+    evidence_date: 2026-12-07
+  - key: cecl
     name: CECL
+    kind: product
+    category: Product
     summary: >-
-      CECL is a product shown in the AInsurtech product catalogue. Feature detail has not been
-      verified from an official product page; confirm with the product owner before proposing.
-  - <<: *product
-    key: smrt
+      CECL (Current Expected Credit Loss) is AInsurtech's IFRS 9 digital transformation solution
+      for the insurance and banking industries. It calculates expected credit loss and related
+      parameters and supports IFRS 9 classification, initial recognition, and measurement of
+      financial assets and financial liabilities.
+    use_cases:
+      - IFRS 9 expected credit loss (ECL) calculation and parameter modelling
+      - Classification and measurement of financial assets and financial liabilities
+    industries: [General insurance, Life insurance, Takaful, Medical insurance, Banking and financial services (BFSI)]
+    source_urls: [https://ainsurtek.com/cecl/, https://ainsurtek.com/products/]
+    evidence_date: 2026-12-07
+  - key: smrt
     name: SMRT
+    kind: product
+    category: Product
     summary: >-
-      SMRT is a product shown in the AInsurtech product catalogue. Feature detail has not been
-      verified from an official product page; confirm with the product owner before proposing.
-  - <<: *product
-    key: rapd
+      SMRT (Smart) is a B2B and B2C self-service insurance portal for retail and SME customers
+      across multiple distribution channels. It supports the full journey from business enquiry
+      and quotation through policy issuance, endorsements, vehicle registration/renewal tracking,
+      and claims workflow status via interactive dashboards, with preconfigured retail products
+      and flexible integration to any core insurance application.
+    use_cases:
+      - B2B and B2C customer/partner self-service portal for retail and SME insurance
+      - End-to-end online quotation, policy issuance, and endorsements
+      - Interactive dashboards for vehicle registration, policy renewals, and claims status tracking
+    industries: [General insurance, Medical insurance, Takaful, Insurance broking]
+    integration_needs:
+      - API/connector integration with existing core insurance applications
+    source_urls: [https://ainsurtek.com/smrt/, https://ainsurtek.com/products/]
+    evidence_date: 2026-12-07
+  - key: rapd
     name: RAPD
+    kind: product
+    category: Product
     summary: >-
-      RAPD is a product shown in the AInsurtech product catalogue. Feature detail has not been
-      verified from an official product page; confirm with the product owner before proposing.
-  - <<: *product
-    key: imap
+      RAPD is AInsurtech's insurance business intelligence tool built on the Microsoft framework
+      to deliver rapid analysis and progressive executive dashboards. It includes pre-built
+      dashboards for Underwriting, Claims, Reinsurance, Vehicle Analysis, and Financial
+      Statements.
+    use_cases:
+      - Executive BI reporting and progressive visual dashboards for insurance management
+      - Pre-built analytics for Underwriting, Claims, Reinsurance, Vehicle Analysis, and Financial Statements
+    industries: [General insurance, Life insurance, Takaful, Medical insurance, Insurance broking]
+    prerequisites:
+      - Microsoft BI framework / data feed setup
+    source_urls: [https://ainsurtek.com/rapd/, https://ainsurtek.com/products/]
+    evidence_date: 2026-12-07
+  - key: imap
     name: iMAP
+    kind: product
+    category: Product
     summary: >-
-      iMAP is a product shown in the AInsurtech product catalogue. Feature detail has not been
-      verified from an official product page; confirm with the product owner before proposing.
-  - <<: *product
-    key: dg
-    name: DG
+      iMAP is AInsurtech's mobile application solution for iOS and Android designed for rapid
+      deployment and optimal user experience. It provides users and clients with fast,
+      mobile-first access to information stored in core insurance applications to streamline
+      communication.
+    use_cases:
+      - Native/cross-platform iOS and Android mobile apps for insurance clients and staff
+      - Mobile-first access to policy and customer data from insurance backend systems
+    industries: [General insurance, Life insurance, Medical insurance, Takaful, Insurance broking]
+    integration_needs:
+      - Integration with core insurance application APIs
+    source_urls: [https://ainsurtek.com/imap/, https://ainsurtek.com/products/]
+    evidence_date: 2026-12-07
+  - key: dg
+    name: DG (DIGI Suite)
+    kind: product
+    category: Product
     summary: >-
-      DG is a product shown in the AInsurtech product catalogue. Feature detail has not been
-      verified from an official product page; confirm with the product owner before proposing.
-  - <<: *product
-    key: ai-connect
+      DG (DIGI / DIGI-KYC), developed with partner Remitex Technologies Ltd, is an AI- and
+      RPA-driven digital onboarding and financial-crime compliance suite. It includes DIGI-KYC
+      (FATF- and UAE-compliant digital identity verification), DIGI Mobile App (secure client
+      requests/fund transfers), DIGI-TRANS (remittance transaction integration), DIGI-COMPLY
+      (daily-updated sanction screening, risk assessment, and Pro PEP screening), and DIGI-Q
+      (virtual branch queue management).
+    use_cases:
+      - Remote digital customer onboarding and eKYC verification (DIGI-KYC)
+      - Automated sanction list and PEP screening with customer risk assessment (DIGI-COMPLY)
+      - Secure mobile transaction requests and remittance integration (DIGI Mobile App / DIGI-TRANS)
+      - Virtual branch visit scheduling and mobile queue management (DIGI-Q)
+    industries: [General insurance, Life insurance, Takaful, Medical insurance, Banking and financial services (BFSI)]
+    source_urls: [https://ainsurtek.com/dg/, https://ainsurtek.com/services/, https://ainsurtek.com/products/]
+    evidence_date: 2026-12-07
+  - key: ai-connect
     name: AI Connect
+    kind: product
+    category: Product
     summary: >-
-      AI Connect is a product shown in the AInsurtech product catalogue. Feature detail has not
-      been verified from an official product page; confirm with the product owner before
-      proposing.
-  - <<: *product
-    key: ctax
+      AI Connect is AInsurtech's employee whistleblowing and feedback portal for the insurtech
+      sector. It provides a safe, secure space for employees to express concerns, share insights,
+      and support organizational transparency, accountability, and continuous improvement.
+    use_cases:
+      - Secure internal employee whistleblowing and anonymous concern reporting
+      - Organizational governance, transparency, and actionable employee feedback portal
+    industries: [General insurance, Life insurance, Takaful, Medical insurance, Insurance broking, Banking and financial services (BFSI)]
+    exclusions:
+      - Not an external customer chatbot or website API connector (use Alif & Mehr for customer-facing AI assistant or Custom Development / OZCO for integrations)
+    source_urls: [https://ainsurtek.com/ai-connect/, https://ainsurtek.com/products/]
+    evidence_date: 2026-12-07
+  - key: ctax
     name: CTAX
+    kind: product
+    category: Product
     summary: >-
-      CTAX is a product shown in the AInsurtech product catalogue. Feature detail has not been
-      verified from an official product page; confirm with the product owner before proposing.
-  - <<: *product
-    key: cris
+      CTAX (Tax Tool) is AInsurtech's corporate taxation software solution tailored for the UAE
+      Corporate Tax regime (effective June 2023). It streamlines and simplifies corporate tax
+      planning, tax management, and regulatory compliance for businesses operating in the UAE.
+    use_cases:
+      - UAE Corporate Tax calculation, planning, and compliance management
+    industries: [General insurance, Life insurance, Takaful, Medical insurance, Banking and financial services (BFSI)]
+    source_urls: [https://ainsurtek.com/ctax/, https://ainsurtek.com/products/]
+    evidence_date: 2026-12-07
+  - key: cris
     name: CRIS
+    kind: product
+    category: Product
     summary: >-
-      CRIS is a product shown in the AInsurtech product catalogue. Feature detail has not been
-      verified from an official product page; confirm with the product owner before proposing.
-  - <<: *product
-    key: ozco
+      CRIS is AInsurtech's credit portfolio risk rating and segmentation solution. It categorizes
+      customers within a credit portfolio by quality and risk characteristics to standardize risk
+      management, guide targeted management actions, and align returns with underlying risk and
+      cost.
+    use_cases:
+      - Credit portfolio customer risk rating and segmentation
+      - Risk-adjusted profitability and credit quality management
+    industries: [Banking and financial services (BFSI), General insurance, Takaful]
+    source_urls: [https://ainsurtek.com/cris/, https://ainsurtek.com/products/]
+    evidence_date: 2026-12-07
+  - key: ozco
     name: OZCO
+    kind: product
+    category: Product
     summary: >-
-      OZCO is a product shown in the AInsurtech product catalogue. Feature detail has not been
-      verified from an official product page; confirm with the product owner before proposing.
+      OZCO (Ozone Connector), developed by AJMS Global, is a CBUAE-approved Open Finance
+      integration gateway that bridges legacy financial systems with the UAE's mandatory Open
+      Finance framework. It provides a plug-and-play API hub supporting Account Information (AIS),
+      Payment Initiation (PIS), and Insurance Quotes (IQS), includes the Heimdall headless
+      authorization system for customer consent and unified KYC data sharing, and uses OAuth 2.0
+      and mTLS security.
+    use_cases:
+      - UAE Open Finance compliance and plug-and-play API hub for banks, insurers, and FinTechs
+      - Support for Account Information (AIS), Payment Initiation (PIS), and Insurance Quotes (IQS)
+      - Headless customer consent management and unified KYC sharing (Heimdall) with OAuth 2.0 and mTLS
+    industries: [General insurance, Life insurance, Medical insurance, Takaful, Insurance broking, Banking and financial services (BFSI)]
+    integration_needs:
+      - Legacy core system API/gateway connection and OAuth 2.0 / mTLS certificates
+    source_urls: [https://ainsurtek.com/ozco/, https://ainsurtek.com/products/]
+    evidence_date: 2026-12-07
 
   # ----------------------------------------------------------------------- services
+  - key: service-ifrs17-implementation
+    name: IFRS 17 Implementations
+    kind: service
+    category: Service
+    summary: >-
+      End-to-end IFRS 17 (ADPT) product implementation delivered by domain consultants, technical
+      consultants, and actuaries using a milestone-driven methodology: Project Kick-off, Project
+      Planning, Business Process Study (Gap Analysis), Software Installation, Customer Solution
+      Setup, Reports Delivery, Core Implementation Group Training (CIG), Customer Solution
+      Acceptance (CSA), and Project Closure & Live Run handover. Includes ADPT integration via
+      Excel upload, database-agnostic API/ETL staging database, or direct on-premise Core DB ETL
+      staging tables.
+    use_cases:
+      - Full-lifecycle IFRS 17 (ADPT) implementation and gap analysis
+      - Core system data integration via Excel templates, scheduled API/ETL staging DB, or direct Core DB ETL
+      - Core Implementation Group Training (CIG), UAT/CSA, and live-run handover
+    industries: [General insurance, Life insurance, Takaful, Medical insurance]
+    source_urls: [https://ainsurtek.com/services/, https://ainsurtek.com/adpt/]
+    evidence_date: 2026-12-07
+  - key: service-custom-development
+    name: Custom Software & Report Development
+    kind: service
+    category: Service
+    summary: >-
+      Bespoke software and custom report development services tailored to client business
+      functionality, security, and regulatory needs. AInsurtech builds localized, cost-effective
+      software modules that integrate seamlessly with core systems and deploys an ETL layer on
+      top of legacy systems to extract multi-layer data into interactive dashboards and
+      regulatory reports without modifying the core system.
+    use_cases:
+      - Bespoke software modules integrated with existing websites or core insurance systems
+      - Custom regulatory and management report development via an ETL layer over legacy systems
+      - Interactive dashboards without altering legacy core system code
+    industries: [General insurance, Takaful, Life insurance, Medical insurance, Insurance broking, Banking and financial services (BFSI)]
+    integration_needs:
+      - Read/API or staging access to legacy/core systems or existing web applications
+    source_urls: [https://ainsurtek.com/services/]
+    evidence_date: 2026-12-07
+  - key: service-aml-rollout
+    name: AML Product Rollout (DIGI Suite)
+    kind: service
+    category: Service
+    summary: >-
+      End-to-end AML and digital onboarding rollout leveraging partner Remitex Technologies Ltd's
+      DIGI suite across the customer lifecycle—from onboarding (DIGI-KYC) and sanctions/PEP
+      monitoring (DIGI-COMPLY) to secure mobile requests and remittances (DIGI Mobile App,
+      DIGI-TRANS) and virtual branch queuing (DIGI-Q). Deployable standalone or integrated at the
+      financial institution level.
+    use_cases:
+      - Turnkey AML/KYC compliance and digital customer onboarding rollout
+      - Integration of daily sanction screening and PEP checks into existing FI workflows
+      - Branch virtual queue modernization (DIGI-Q) and digital remittance requests
+    industries: [General insurance, Life insurance, Takaful, Medical insurance, Banking and financial services (BFSI)]
+    source_urls: [https://ainsurtek.com/services/, https://ainsurtek.com/dg/]
+    evidence_date: 2026-12-07
   - key: service-management-consulting
     name: Management consulting
     kind: service
     category: Service
-    summary: AInsurtech lists management consulting among its services.
-    source_urls: [https://ainsurtek.com/, https://ainsurtek.com/about-us/]
-    evidence_date: 2026-12-05
+    summary: >-
+      Strategic management consulting covering tailored organizational strategy, sustainability
+      integration, complex deal and distress advisory, Business Process Solutions (BPS),
+      specialized IFRS 17 training for insurance professionals, and human-centric HR talent
+      management consulting.
+    use_cases:
+      - Organizational strategy, sustainability advisory, and deal/distress advisory
+      - IFRS 17 training programs for insurance finance and actuarial teams
+      - HR consulting and talent management
+    industries: [General insurance, Takaful, Life insurance, Medical insurance, Insurance broking]
+    source_urls: [https://ainsurtek.com/management-consulting/, https://ainsurtek.com/services/, https://ainsurtek.com/about-us/]
+    evidence_date: 2026-12-07
   - key: service-actuarial
     name: Actuarial services
     kind: service
     category: Service
-    summary: AInsurtech lists actuarial services among its services.
+    summary: >-
+      Comprehensive actuarial services led by appointed actuaries, covering regulatory
+      compliance, Risk Improvement (RI) strategy optimization, insurance and financial product
+      development, competitive product pricing, and IFRS 17 Managed Services.
+    use_cases:
+      - Appointed actuary services and regulatory compliance
+      - Insurance product design, pricing, and Risk Improvement (RI) optimization
+      - IFRS 17 Managed Services
     industries: [General insurance, Life insurance, Takaful, Medical insurance]
-    source_urls: [https://ainsurtek.com/, https://ainsurtek.com/about-us/]
-    evidence_date: 2026-12-05
+    source_urls: [https://ainsurtek.com/actuarial/, https://ainsurtek.com/services/, https://ainsurtek.com/about-us/]
+    evidence_date: 2026-12-07
   - key: service-tax
     name: Tax services
     kind: service
     category: Service
-    summary: AInsurtech lists tax services among its services and has a tax services page.
-    source_urls: [https://ainsurtek.com/tax/]
-    evidence_date: 2026-12-05
+    summary: >-
+      Comprehensive tax advisory covering direct tax liability optimization, transfer pricing and
+      arm's-length documentation, indirect tax management (sales tax, VAT, GST), and
+      international cross-border tax strategy.
+    use_cases:
+      - Direct tax, VAT/GST/indirect tax, transfer pricing, and cross-border tax advisory
+    source_urls: [https://ainsurtek.com/tax/, https://ainsurtek.com/services/]
+    evidence_date: 2026-12-07
   - key: service-technology
     name: Technology services
     kind: service
     category: Service
     summary: >-
-      AInsurtech offers technology services. The technology page describes insurance core and
-      broking systems, compliance, payment solutions, ERP, business intelligence, IFRS 9 and
-      IFRS 17, digitalisation, mobility and AI.
-    source_urls: [https://ainsurtek.com/technology/]
-    evidence_date: 2026-12-05
+      Technology services and AI-driven insurtech/fintech delivery encompassing iCOR Insurance
+      and Broking Solutions, FinTech Solutions, Compliance solutions, ERP for Insurance, Payment
+      Solutions, Business Intelligence, IFRS 9 & 17 Solutions, Digitalization, Mobility, and AI
+      (smart risk assessment, fraud detection, and customer experience).
+    use_cases:
+      - Core insurance and broking system modernization
+      - AI-driven risk assessment, fraud detection, and digital customer experience
+      - Payment, ERP, BI, compliance, and mobility implementations
+    industries: [General insurance, Takaful, Life insurance, Medical insurance, Insurance broking, Banking and financial services (BFSI)]
+    source_urls: [https://ainsurtek.com/technology/, https://ainsurtek.com/services/]
+    evidence_date: 2026-12-07
   - key: service-grc
     name: Governance, risk and compliance services
     kind: service
     category: Service
     summary: >-
-      AInsurtech lists governance, risk and compliance (GRC) among its services and has a GRC
-      services page.
-    source_urls: [https://ainsurtek.com/grc/]
-    evidence_date: 2026-12-05
+      Governance, Risk & Compliance (GRC) services covering IFRS Advisory, Regulatory Consulting,
+      proactive Risk Advisory, Compliance Advisory, and technology-enabled Project Governance for
+      transparency and accountability across the project lifecycle.
+    use_cases:
+      - IFRS Advisory and regulatory compliance consulting
+      - Enterprise risk management and project governance frameworks
+    source_urls: [https://ainsurtek.com/grc/, https://ainsurtek.com/services/]
+    evidence_date: 2026-12-07
   - key: service-business-process
     name: Business process solutions
     kind: service
     category: Service
-    summary: AInsurtech lists business process solutions among its services.
-    source_urls: [https://ainsurtek.com/, https://ainsurtek.com/about-us/]
-    evidence_date: 2026-12-05
+    summary: >-
+      Business Process Solutions (BPS) as a service providing skilled staff, systems, and software
+      to manage IT-enabled insurance back-office processes against measurable metrics—covering
+      New Business onboarding, HR Management, Customer Experience, Claims Management (submission
+      to resolution), and Compliance & Reporting.
+    use_cases:
+      - Outsourced insurance back-office operations with SLA/performance metrics
+      - New business onboarding, claims processing, customer experience, HR, and compliance reporting
+    industries: [General insurance, Takaful, Life insurance, Medical insurance, Insurance broking]
+    source_urls: [https://ainsurtek.com/bps/, https://ainsurtek.com/services/, https://ainsurtek.com/about-us/]
+    evidence_date: 2026-12-07
   - key: service-esg
     name: ESG-related services
     kind: service
     category: Service
-    summary: AInsurtech lists ESG-related services among its services.
-    source_urls: [https://ainsurtek.com/, https://ainsurtek.com/about-us/]
-    evidence_date: 2026-12-05
+    summary: >-
+      Environmental, Social, and Governance (ESG) advisory helping organizations assess and
+      disclose sustainability and ethical practices across environmental footprint (carbon
+      emissions, resource consumption), social dimensions (labor practices, community engagement,
+      diversity), and governance (board accountability, ethics, regulatory compliance).
+    use_cases:
+      - ESG assessment, sustainability strategy, and stakeholder disclosure frameworks
+    source_urls: [https://ainsurtek.com/esg/, https://ainsurtek.com/services/, https://ainsurtek.com/about-us/]
+    evidence_date: 2026-12-07
 
   # ----------------------------------------------------------------------- technology capabilities
   - &tech
@@ -199,50 +480,47 @@ capabilities:
     kind: technology
     category: Technology capability
     summary: >-
-      The AInsurtech technology page describes insurance core systems and broking systems as a
-      technology capability. Scope for a specific client needs confirmation.
+      iCOR Insurance Solution and iCOR Broking Solution optimizing core insurance processes,
+      client management, policy issuance, underwriting, and claims handling. Scope for a specific
+      client needs confirmation.
     industries: [General insurance, Life insurance, Takaful, Medical insurance, Insurance broking]
     source_urls: [https://ainsurtek.com/technology/]
-    evidence_date: 2026-12-05
+    evidence_date: 2026-12-07
   - <<: *tech
     key: tech-compliance
     name: Compliance solutions
-    summary: The AInsurtech technology page describes compliance as a technology capability.
+    summary: Compliance technology solutions ensuring businesses adhere to regulatory standards and mitigate legal risk.
   - <<: *tech
     key: tech-payment-solutions
     name: Payment solutions
-    summary: The AInsurtech technology page describes payment solutions as a technology capability.
+    summary: Secure financial transaction framework ensuring seamless payment flows for insurance and financial businesses.
   - <<: *tech
     key: tech-erp
     name: ERP
-    summary: >-
-      The AInsurtech technology page describes ERP (enterprise resource planning) as a technology
-      capability.
+    summary: ERP for Insurance streamlining enterprise operations, fostering collaboration, and supporting informed decision-making.
   - <<: *tech
     key: tech-business-intelligence
     name: Business intelligence
-    summary: >-
-      The AInsurtech technology page describes business intelligence (BI, reporting and
-      dashboards) as a technology capability.
+    summary: Business intelligence (BI), reporting, and dashboards (including RAPD) extracting actionable insights from operational data.
   - <<: *tech
     key: tech-ifrs-9-17
     name: IFRS 9 and IFRS 17
     summary: >-
-      The AInsurtech technology page describes IFRS 9 and IFRS 17 as a technology capability.
-      Regulatory scope for a specific client needs SME validation.
+      IFRS 9 and IFRS 17 technology solutions (CECL and ADPT) ensuring financial reporting and
+      actuarial compliance with international accounting standards. Regulatory scope for a
+      specific client needs SME validation.
   - <<: *tech
     key: tech-digitalisation
     name: Digitalisation
-    summary: The AInsurtech technology page describes digitalisation as a technology capability.
+    summary: Digitalisation capabilities digitizing insurance and financial business processes and customer journeys.
   - <<: *tech
     key: tech-mobility
     name: Mobility
-    summary: >-
-      The AInsurtech technology page describes mobility (mobile solutions) as a technology
-      capability.
+    summary: Mobility (mobile solutions including iMAP) providing iOS and Android access to insurance systems.
   - <<: *tech
     key: tech-ai
     name: Artificial intelligence
     summary: >-
-      The AInsurtech technology page describes AI (artificial intelligence) as a technology
-      capability.
+      Artificial intelligence capabilities (including Alif & Mehr interactive 3D AI assistant,
+      AI-driven risk assessment, fraud detection, and automated KYC/operations) optimizing
+      customer experience and operational efficiency.

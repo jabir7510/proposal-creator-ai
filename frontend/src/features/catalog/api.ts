@@ -65,3 +65,14 @@ export function useImportCatalogue() {
       }),
   });
 }
+
+export function useScrapeCatalogue() {
+  return useMutation({
+    mutationFn: (body: { base_url?: string; update_existing?: boolean } = {}) =>
+      apiRequest<JobAccepted>("/admin/capabilities/scrape-jobs", {
+        method: "POST",
+        json: body,
+        headers: { "Idempotency-Key": crypto.randomUUID() },
+      }),
+  });
+}

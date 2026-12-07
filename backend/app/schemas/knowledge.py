@@ -42,6 +42,11 @@ class CapabilityCreate(CapabilityFields):
     key: Key
 
 
+class CapabilityScrapeRequest(InputSchema):
+    base_url: SourceUrl = Field(default=HttpUrl("https://ainsurtek.com/"))
+    update_existing: bool = False
+
+
 class CapabilityUpdate(InputSchema):
     non_nullable = frozenset(
         {
